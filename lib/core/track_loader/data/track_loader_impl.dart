@@ -1,0 +1,30 @@
+import 'package:music_player/core/track_loader/domain/track.dart';
+import 'package:music_player/core/track_loader/domain/track_loader.dart';
+import 'package:music_player/core/track_metadata/domain/track_metadata_service.dart';
+import 'package:music_player/core/track_tags/domain/track_tags_service.dart';
+
+class TrackLoaderImpl implements TrackLoader {
+  final TrackMetadataService metadataService;
+  final TrackTagsService tagsService;
+
+  TrackLoaderImpl({
+    required this.metadataService,
+    required this.tagsService,
+  });
+
+  @override
+  Future<List<Track>> loadTracks(List<String> paths) {
+    return Future.wait(
+      paths.map((path) async {
+        final metadata = await metadataService.getTrackMetadata(path);
+        final tags = await tagsService.getTrackTags(path);
+
+        return Track(
+          path: path,
+          metadata: metadata,
+          tags: tags,
+        );
+      }),
+    );
+  }
+}

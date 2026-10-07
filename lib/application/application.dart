@@ -1,0 +1,67 @@
+import 'package:flutter/material.dart';
+import 'package:music_player/application/dependencies.dart';
+import 'package:music_player/core/track_loader/domain/track_loader.dart';
+import 'package:music_player/core/track_metadata/domain/track_metadata_service.dart';
+import 'package:music_player/core/track_repository/domain/track_repository.dart';
+import 'package:music_player/core/track_tags/domain/track_tags_service.dart';
+import 'package:music_player/features/folders/presentation/folders_page.dart';
+import 'package:music_player/features/tags/presentation/tags_page.dart';
+import 'package:music_player/features/tracks/presentation/tracks_page.dart';
+import 'package:music_player/shared/features/track_player/presentation/track_player.dart';
+import 'package:provider/provider.dart';
+
+class Application extends StatelessWidget {
+  final ApplicationDependencies dependencies;
+
+  const Application({ super.key, required this.dependencies });
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiProvider(
+      providers: [
+        Provider<TrackRepository>.value(value: dependencies.trackRepository),
+        Provider<TrackMetadataService>.value(value: dependencies.trackMetadataService),
+        Provider<TrackTagsService>.value(value: dependencies.trackTagsService),
+        Provider<TrackLoader>.value(value: dependencies.trackLoader),
+        ChangeNotifierProvider(create: (_) => TagsPageProvider(tagsService: dependencies.trackTagsService)),
+        ChangeNotifierProvider(create: (_) => TrackPlayerProvider(trackPlayerService: dependencies.trackPlayerService)),
+      ],
+      child: MaterialApp(
+        title: 'Music Player',
+        theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: Colors.lightBlue)),
+        home: const HomePage(),
+      ),
+    );
+  }
+}
+
+class HomePage extends StatelessWidget {
+  const HomePage({ super.key });
+
+  @override
+  Widget build(BuildContext context) {
+    return DefaultTabController(
+      length: 3,
+      child: Scaffold(
+        appBar: AppBar(
+          backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+          title: Text('Music player'),
+          bottom: const TabBar(
+            tabs: [
+              Tab(icon: Icon(Icons.folder), text: 'Folders'),
+              Tab(icon: Icon(Icons.music_note), text: 'Tracks'),
+              Tab(icon: Icon(Icons.tag), text: 'Tags'),
+            ],
+          ),
+        ),
+        body: TabBarView(
+          children: [
+            FoldersPage(),
+            TracksPage(),
+            TagsPage(),
+          ],
+        ),
+      ),
+    );
+  }
+}

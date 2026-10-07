@@ -1,0 +1,108 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_colorpicker/flutter_colorpicker.dart';
+
+class TagEdition extends StatefulWidget {
+  final Function(String name, Color color) onConfirm;
+  final VoidCallback onCancel;
+
+  final String? name;
+  final Color? color;
+
+  const TagEdition({
+    super.key,
+    required this.onConfirm,
+    required this.onCancel,
+    this.name,
+    this.color,
+  });
+
+  @override
+  State<StatefulWidget> createState() => _TagEditionState();
+}
+
+class _TagEditionState extends State<TagEdition> {
+  late TextEditingController _controller;
+  late Color _color;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.name ?? '');
+    _color = widget.color ?? Colors.blue;
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        IconButton(
+          icon: Icon(Icons.color_lens),
+          onPressed: () async {
+            final selectedColor = await showDialog<Color>(
+              context: context,
+              builder: (context) => AlertDialog(
+                title: Text('Select a color'),
+                content: SingleChildScrollView(
+                  child: BlockPicker(
+                    pickerColor: _color,
+                    onColorChanged: (color) {
+                      Navigator.of(context).pop(color);
+                    },
+                  ),
+                ),
+              ),
+            );
+
+            if (selectedColor != null) {
+              setState(() {
+                _color = selectedColor;
+              });
+            }
+          }
+        ),
+        Expanded(
+          child: TextField(
+            controller: _controller,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(
+              border: InputBorder.none,
+              hintText: 'Tag name',
+              hintStyle: TextStyle(color: Colors.grey.withAlpha(200)),
+            ),
+            onChanged: (_) => setState(() {}),
+          ),
+        ),
+        IconButton(
+          icon: Icon(Icons.check),
+          iconSize: 36.0,
+          onPressed: _controller.text.isEmpty ? null : () {
+            setState(() {
+              widget.onConfirm(_controller.text, _color);
+              
+              _controller.clear();
+              _color = Colors.blue;
+            });
+          },
+        ),
+        IconButton(
+          icon: Icon(Icons.close),
+          iconSize: 36.0,
+          onPressed: () {
+            setState(() {
+              widget.onCancel();
+
+              _controller.clear();
+              _color = Colors.blue;
+            });
+          },
+        ),
+      ]
+    );
+  }
+}
