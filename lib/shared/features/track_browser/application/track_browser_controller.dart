@@ -41,9 +41,6 @@ class TrackBrowserController extends ChangeNotifier {
     _trackPaths = [];
     _tracks.clear();
     _error = null;
-
-    notifyListeners();
-
     _isLoading = true;
     notifyListeners();
 
@@ -65,7 +62,6 @@ class TrackBrowserController extends ChangeNotifier {
 
     _isLoading = true;
     _error = null;
-
     notifyListeners();
 
     try {
