@@ -123,42 +123,54 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
       );
     }
 
-    return CustomScrollView(
-      controller: _scrollController,
-      slivers: [
-        if (widget.mode == TrackBrowserMode.folders)
-          _buildPath(controller),
-        
-        if (widget.mode == TrackBrowserMode.folders)
-          _buildFolders(controller),
+    return PopScope(
+      canPop: !controller.canGoBack,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) {
+          return;
+        }
 
-        _buildTracks(controller),
-
-        if (controller.isLoading)
-          const SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.all(16.0),
-              child: Center(
-                child: CircularProgressIndicator(),
+        controller.goBack();
+      },
+      child: CustomScrollView(
+        controller: _scrollController,
+        slivers: [
+          if (widget.mode == TrackBrowserMode.folders)
+            _buildPath(controller),
+          
+          if (widget.mode == TrackBrowserMode.folders)
+            _buildFolders(controller),
+      
+          _buildTracks(controller),
+      
+          if (controller.isLoading)
+            const SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.all(16.0),
+                child: Center(
+                  child: CircularProgressIndicator(),
+                ),
               ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 
   Widget _buildPath(TrackBrowserController controller) {
     return SliverToBoxAdapter(
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Text(controller.path ?? ''),
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Text(controller.path ?? ''),
+        ),
       ),
     );
   }
 
   Widget _buildFolders(TrackBrowserController controller) {
     return SliverPadding(
-      padding: const EdgeInsets.all(12.0),
+      padding: const EdgeInsets.all(6.0),
       sliver: SliverGrid(
         delegate: SliverChildBuilderDelegate(
           (context, index) {
@@ -175,9 +187,9 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
         ),
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2,
-          childAspectRatio: 1,
-          crossAxisSpacing: 12,
-          mainAxisSpacing: 12,
+          childAspectRatio: 0.79,
+          crossAxisSpacing: 4,
+          mainAxisSpacing: 4,
         ),
       ),
     );

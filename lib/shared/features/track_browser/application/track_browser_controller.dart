@@ -40,8 +40,16 @@ class TrackBrowserController extends ChangeNotifier {
   bool get canGoBack => _history.isNotEmpty;
 
   Future<void> open(String path) async {
-    _history.add(_path ?? path);
+    if (_isLoading) {
+      return;
+    }
+
+    final currentPath = _path;
     await _openPath(path);
+
+    if (currentPath != null && _path == path) {
+      _history.add(currentPath);
+    }
   }
 
   Future<void> goBack() async {

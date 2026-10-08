@@ -18,16 +18,27 @@ class FolderItem extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(12.0),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Expanded(
+          AspectRatio(
+            aspectRatio: 1.0,
             child: Card(
+              color: Color.from(alpha: 1.0, red: 0.89, green: 0.89, blue: 0.898),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(22.0),
+              ),
               child: Center(
-                child: Image.asset('assets/images/music_notes.png', width: 200, height: 200),
+                child: Icon(
+                  Icons.music_note_rounded,
+                  size: 64.0,
+                  color: Colors.white,
+                ),
               ),
             ),
           ),
+          SizedBox(height: 4.0),
           Center(
             child: Column(
               children: [
@@ -37,7 +48,7 @@ class FolderItem extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 Text(
-                  '${trackDirectory.directories.length} items',
+                  '${trackDirectory.tracks.length} tracks',
                   style: TextStyle(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
