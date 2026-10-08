@@ -11,6 +11,7 @@ class TracksPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return TrackBrowser(
       path: ApplicationPaths.musicDirectory,
+      mode: TrackBrowserMode.tracks,
       onTrackTap: (track, tracks) {
         final player = context.read<TrackPlayerProvider>();
 
