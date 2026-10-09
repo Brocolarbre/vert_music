@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:music_player/shared/features/track_browser/application/track_browser_controller.dart';
 import 'package:music_player/shared/features/track_browser/presentation/track_browser.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_player.dart';
 import 'package:music_player/utils/constants/application_paths.dart';
@@ -9,21 +10,23 @@ class FoldersPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TrackBrowser(
-      path: ApplicationPaths.musicDirectory,
-      mode: TrackBrowserMode.folders,
-      onTrackTap: (track, tracks) {
-        final player = context.read<TrackPlayerProvider>();
-
-        player.setTrackList(tracks);
-        player.play();
-
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (context) => TrackPlayer(track: track),
-          ),
-        );
-      }
+    return SafeArea(
+      child: TrackBrowser(
+        path: ApplicationPaths.musicDirectory,
+        mode: TrackBrowserMode.folders,
+        onTrackTap: (track, tracks) {
+          final player = context.read<TrackPlayerProvider>();
+      
+          player.setTrackList(tracks);
+          player.play();
+      
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) => TrackPlayer(track: track),
+            ),
+          );
+        }
+      ),
     );
   }
 }

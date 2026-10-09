@@ -3,15 +3,10 @@ import 'package:music_player/core/track_loader/domain/track.dart';
 import 'package:music_player/core/track_loader/domain/track_loader.dart';
 import 'package:music_player/core/track_repository/domain/track_repository.dart';
 import 'package:music_player/shared/features/track_browser/application/track_browser_controller.dart';
-import 'package:music_player/shared/features/track_browser/presentation/folder_item.dart';
+import 'package:music_player/shared/features/track_browser/presentation/folder_grid_item.dart';
 import 'package:music_player/shared/features/track_player/domain/track_list.dart';
 import 'package:provider/provider.dart';
 import 'track_item.dart';
-
-enum TrackBrowserMode {
-  tracks,
-  folders,
-}
 
 class TrackBrowser extends StatelessWidget {
   final String path;
@@ -31,6 +26,7 @@ class TrackBrowser extends StatelessWidget {
       create: (_) => TrackBrowserController(
         trackRepository: context.read<TrackRepository>(),
         trackLoader: context.read<TrackLoader>(),
+        mode: mode,
       )..open(path),
       child: _TrackBrowserView(
         mode: mode,
@@ -158,45 +154,109 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
   }
 
   Widget _buildPath(TrackBrowserController controller) {
+    final theme = Theme.of(context);
+
     return SliverToBoxAdapter(
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Text(controller.path ?? ''),
+      child: Container(
+        padding: const EdgeInsets.all(12.0),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: theme.dividerColor.withValues(alpha: 0.2),
+              width: 1.0,
+            ),
+          ),
+        ),
+        child: Text(
+          controller.path ?? '',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.bodyLarge,
         ),
       ),
     );
   }
 
   Widget _buildFolders(TrackBrowserController controller) {
-    return SliverPadding(
-      padding: const EdgeInsets.all(6.0),
-      sliver: SliverGrid(
-        delegate: SliverChildBuilderDelegate(
-          (context, index) {
-            final directory = controller.directories[index];
+    if (controller.directories.isEmpty) {
+      return SliverToBoxAdapter(child: const SizedBox.shrink());
+    }
 
-            return FolderItem(
-              trackDirectory: directory,
-              onTap: () {
-                controller.open(directory.path);
-              },
-            );
-          },
-          childCount: controller.directories.length,
-        ),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          childAspectRatio: 0.79,
-          crossAxisSpacing: 4,
-          mainAxisSpacing: 4,
+    final theme = Theme.of(context);
+
+    return SliverToBoxAdapter(
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(left: 4.0, bottom: 8.0),
+                child: Text(
+                'Folders',
+                style: theme.textTheme.headlineMedium,
+              ),
+            ),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: controller.directories.map((directory) {
+                  return FolderGridItem(
+                    trackDirectory: directory,
+                    onTap: () => controller.open(directory.path),
+                  );
+                }).toList(),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 
   Widget _buildTracks(TrackBrowserController controller) {
-    return SliverList(
+    final theme = Theme.of(context);
+
+    return SliverMainAxisGroup(
+    slivers: [
+      if (controller.tracks.isNotEmpty)
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.only(
+              left: 20.0,
+              top: 16.0,
+              bottom: 8.0,
+            ),
+            child: Text(
+              'Tracks',
+              style: theme.textTheme.headlineMedium,
+            ),
+          ),
+        ),
+
+      SliverList(
+        delegate: SliverChildBuilderDelegate(
+          (context, index) {
+            final track = controller.tracks[index];
+
+            return TrackItem(
+              track: track,
+              onTap: () {
+                widget.onTrackTap(
+                  track,
+                  TrackList(controller.tracks, index),
+                );
+              },
+            );
+          },
+          childCount: controller.tracks.length,
+        ),
+      ),
+    ],
+  );
+
+    /*return SliverList(
       delegate: SliverChildBuilderDelegate(
         (context, index) {
           final track = controller.tracks[index];
@@ -210,6 +270,6 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
         },
         childCount: controller.tracks.length,
       ),
-    );
+    );*/
   }
 }

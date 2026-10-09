@@ -4,9 +4,15 @@ import 'package:music_player/core/track_loader/domain/track_loader.dart';
 import 'package:music_player/core/track_repository/domain/track_directory.dart';
 import 'package:music_player/core/track_repository/domain/track_repository.dart';
 
+enum TrackBrowserMode {
+  tracks,
+  folders,
+}
+
 class TrackBrowserController extends ChangeNotifier {
   final TrackRepository trackRepository;
   final TrackLoader trackLoader;
+  final TrackBrowserMode mode;
 
   static const int batchSize = 10;
 
@@ -25,6 +31,7 @@ class TrackBrowserController extends ChangeNotifier {
   TrackBrowserController({
     required this.trackRepository,
     required this.trackLoader,
+    required this.mode,
   });
 
   String? get path => _path;
@@ -47,7 +54,7 @@ class TrackBrowserController extends ChangeNotifier {
     final currentPath = _path;
     await _openPath(path);
 
-    if (currentPath != null && _path == path) {
+    if (currentPath != null && currentPath != path && _path == path) {
       _history.add(currentPath);
     }
   }
@@ -79,7 +86,11 @@ class TrackBrowserController extends ChangeNotifier {
 
     try {
       final directoryFuture = trackRepository.getDirectories(path);
-      final tracksFuture = trackRepository.getTracks(path);
+
+      final tracksFuture = switch (mode) {
+        TrackBrowserMode.tracks => trackRepository.getTracks(path),
+        TrackBrowserMode.folders => null,
+      };
 
       final directory = await directoryFuture;
       
@@ -87,7 +98,10 @@ class TrackBrowserController extends ChangeNotifier {
         return;
       }
 
-      final trackPaths = await tracksFuture;
+      final trackPaths = switch (mode) {
+        TrackBrowserMode.tracks => await tracksFuture!,
+        TrackBrowserMode.folders => directory.tracks,
+      };
 
       if (generationToken != _generationToken) {
         return;
