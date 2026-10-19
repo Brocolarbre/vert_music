@@ -4,6 +4,7 @@ import 'package:music_player/core/track_loader/domain/track_loader.dart';
 import 'package:music_player/core/track_repository/domain/track_repository.dart';
 import 'package:music_player/shared/features/track_browser/application/track_browser_controller.dart';
 import 'package:music_player/shared/features/track_browser/presentation/folder_grid_item.dart';
+import 'package:music_player/shared/features/track_browser/presentation/track_list_view.dart';
 import 'package:music_player/shared/features/track_player/domain/track_list.dart';
 import 'package:music_player/shared/features/track_tags/presentation/edit_track_tags_page.dart';
 import 'package:provider/provider.dart';
@@ -236,52 +237,12 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
   }
 
   Widget _buildTracks(TrackBrowserController controller) {
-    final theme = Theme.of(context);
-
-    return SliverMainAxisGroup(
-      slivers: [
-        if (controller.tracks.isNotEmpty)
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.only(
-                left: 16.0,
-                bottom: 8.0,
-              ),
-              child: Text(
-                'Tracks',
-                style: theme.textTheme.headlineSmall,
-              ),
-            ),
-          ),
-
-        SliverList(
-          delegate: SliverChildBuilderDelegate(
-            (context, index) {
-              final track = controller.tracks[index];
-
-              return TrackItem(
-                track: track,
-                selected: widget.selectionMode ? widget.selectedTrackPaths.contains(track.path) : false,
-                onSelectionToggle: widget.selectionMode
-                  ? () => widget.onSelectionChanged?.call(track.path)
-                  : null,
-                onTap: () {
-                  widget.onTrackTap?.call(
-                    track,
-                    TrackList(controller.tracks, index),
-                  );
-                },
-                onEditTags: () {
-                  Navigator.of(context).push(MaterialPageRoute(
-                    builder: (_) => EditTrackTagsPage(track: track),
-                  ));
-                },
-              );
-            },
-            childCount: controller.tracks.length,
-          ),
-        ),
-      ],
+    return TrackListView(
+      tracks: controller.tracks,
+      onTrackTap: widget.onTrackTap,
+      selectionMode: widget.selectionMode,
+      selectedTrackPaths: widget.selectedTrackPaths,
+      onSelectionChanged: widget.onSelectionChanged,
     );
   }
 }
