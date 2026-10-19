@@ -5,8 +5,10 @@ import 'package:music_player/core/track_tags/domain/track_tags_service.dart';
 import 'package:music_player/features/tags/presentation/tag_edition_bar.dart';
 import 'package:music_player/features/tags/presentation/tag_main_bar.dart';
 import 'package:music_player/features/tags/presentation/tag_selection_bar.dart';
+import 'package:music_player/shared/features/track_browser/presentation/select_tracks_page.dart';
 import 'package:music_player/shared/widgets/tag_selection_view.dart';
 import 'package:music_player/utils/color_utils.dart';
+import 'package:music_player/utils/constants/application_paths.dart';
 import 'package:provider/provider.dart';
 
 class TagsPageProvider extends ChangeNotifier {
@@ -57,7 +59,7 @@ class TagsPageProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> assignTags(List<String> tracks, List<TrackTag> tags) async {
+  Future<void> addTagsToTracks(List<String> tracks, List<TrackTag> tags) async {
     for (var track in tracks) {
       for (var tag in tags) {
         await tagsService.addTrackTag(track, tag.name);
@@ -65,6 +67,21 @@ class TagsPageProvider extends ChangeNotifier {
     }
     _tracksTags = await tagsService.getTracksTags();
 
+    notifyListeners();
+  }
+
+  Future<void> setTagTracks(TrackTag tag, Set<String> tracks) async {
+    final currentlyAssigned = _tracksTags.entries.where((entry) => entry.value.any((existingTag) => existingTag.name == tag.name)).map((entry) => entry.key).toSet();
+
+    for (final path in tracks.difference(currentlyAssigned)) {
+      await tagsService.addTrackTag(path, tag.name);
+    }
+
+    for (final path in currentlyAssigned.difference(tracks)) {
+      await tagsService.removeTrackTag(path, tag.name);
+    }
+
+    _tracksTags = await tagsService.getTracksTags();
     notifyListeners();
   }
 }
@@ -119,9 +136,8 @@ class _TagsPage extends State<TagsPage> {
                     onConfirm: (name, color) async {
                       final String colorCode = ColorUtils.colorToHexadecimal(color);
                       await state.createTag(TrackTag(name: name, color: colorCode));
-                      if (!mounted) {
-                        return;
-                      }
+                      if (!mounted) return;
+
                       setState(() {
                         _tagBarState = TagBarState.main;
                       });
@@ -150,19 +166,43 @@ class _TagsPage extends State<TagsPage> {
                       });
                     },
                     name: _selectedTags.first,
-                    color: Color(int.parse(state.tags.firstWhere((tag) => tag.name == _selectedTags.first).color.substring(1, 7), radix: 16) + 0xFF000000),
+                    color: ColorUtils.hexadecimalToColor(state.tags.firstWhere((tag) => tag.name == _selectedTags.first).color),
                   );
                 case TagBarState.selection:
                   return TagSelection(
                     selectedTagsCount: _selectedTags.length,
                     onAssign: () async {
-                      final selectedTracks = await Navigator.of(context).push<List<String>>(
+                      final selectedTagObjects = _selectedTags.map((name) => state.tags.firstWhere((tag) => tag.name == name));
+                      final initiallySelectedTracks = <String>{};
+
+                      if (selectedTagObjects.length == 1) {
+                        final tagName = selectedTagObjects.single.name;
+
+                        for (final entry in state.tracksTags.entries) {
+                          if (entry.value.any((tag) => tag.name == tagName)) {
+                            initiallySelectedTracks.add(entry.key);
+                          }
+                        }
+                      }
+
+                      final selectedTracks = await Navigator.of(context).push<Set<String>>(
                         MaterialPageRoute(
-                          builder: (_) => Placeholder(),
+                          builder: (_) => SelectTracksPage(
+                            path: ApplicationPaths.musicDirectory,
+                            initiallySelectedTrackPaths: initiallySelectedTracks,
+                          ),
                         ),
                       );
 
-                      state.assignTags(selectedTracks ?? [], _selectedTags.map((selectedTag) => state.tags.firstWhere((tag) => tag.name == selectedTag)).toList());
+                      if (selectedTracks == null || !mounted) {
+                        return;
+                      }
+
+                      if (selectedTagObjects.length == 1) {
+                        await state.setTagTracks(selectedTagObjects.single, selectedTracks);
+                      } else {
+                        await state.addTagsToTracks(selectedTracks.toList(), selectedTagObjects.toList());
+                      }
 
                       setState(() {
                         _selectedTags.clear();
