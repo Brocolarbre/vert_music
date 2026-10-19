@@ -6,26 +6,33 @@ class TrackItem extends StatelessWidget {
   final Track track;
   final VoidCallback onTap;
   final VoidCallback onEditTags;
+  final bool selected;
+  final VoidCallback? onSelectionToggle;
 
   const TrackItem({
     super.key,
     required this.track,
     required this.onTap,
     required this.onEditTags,
+    this.selected = false,
+    this.onSelectionToggle,
   });
   
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isSelectionMode = onSelectionToggle != null;
 
     return InkWell(
-      onTap: onTap,
+      onTap: isSelectionMode ? onSelectionToggle : onTap,
       child: Row(
         children: [
           SizedBox(
             width: 40.0,
             child: Center(
-              child: Text('-'),
+              child: isSelectionMode
+                  ? Checkbox(value: selected, onChanged: (_) => onSelectionToggle!())
+                  : Text('-'),
             ),
           ),
           Expanded(
@@ -62,50 +69,33 @@ class TrackItem extends StatelessWidget {
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
-                    SizedBox(width: 8.0),
-                    PopupMenuButton(
-                      icon: Icon(
-                        Icons.more_vert,
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                      padding: EdgeInsets.zero,
-                      onSelected: (value) {
-                        switch (value) {
-                          case 'edit_tags':
-                            onEditTags();
-                            break;
-                        }
-                      },
-                      itemBuilder: (_) => [
-                        const PopupMenuItem(
-                          value: 'edit_tags',
-                          child: Text('Edit tags'),
+                    if (!isSelectionMode) ...[
+                      SizedBox(width: 8.0),
+                      PopupMenuButton(
+                        icon: Icon(
+                          Icons.more_vert,
+                          color: theme.colorScheme.onSurfaceVariant,
                         ),
-                        //const PopupMenuDivider(),
-                      ],
-                      style: IconButton.styleFrom(
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        minimumSize: Size.zero,
+                        padding: EdgeInsets.zero,
+                        onSelected: (value) {
+                          switch (value) {
+                            case 'edit_tags':
+                              onEditTags();
+                              break;
+                          }
+                        },
+                        itemBuilder: (_) => [
+                          const PopupMenuItem(
+                            value: 'edit_tags',
+                            child: Text('Edit tags'),
+                          ),
+                        ],
+                        style: IconButton.styleFrom(
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          minimumSize: Size.zero,
+                        ),
                       ),
-                    ),
-                    /*IconButton(
-                      icon: Icon(
-                        Icons.more_vert,
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                      onPressed: () {
-                        
-                      },
-                      style: IconButton.styleFrom(
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        minimumSize: Size.zero,
-                      ),
-                      padding: EdgeInsets.zero,
-                    ),*/
-                    /*Icon(
-                      Icons.more_vert,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),*/
+                    ],
                   ],
                 ),
               ),
