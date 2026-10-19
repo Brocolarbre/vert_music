@@ -12,13 +12,20 @@ import 'track_item.dart';
 class TrackBrowser extends StatelessWidget {
   final String path;
   final TrackBrowserMode mode;
-  final Function(Track track, TrackList tracks) onTrackTap;
+  final Function(Track track, TrackList tracks)? onTrackTap;
+
+  final bool selectionMode;
+  final Set<String> selectedTrackPaths;
+  final ValueChanged<String>? onSelectionChanged;
 
   const TrackBrowser({
     super.key,
     required this.path,
     required this.mode,
-    required this.onTrackTap,
+    this.onTrackTap,
+    this.selectionMode = false,
+    this.selectedTrackPaths = const {},
+    this.onSelectionChanged,
   });
 
   @override
@@ -32,6 +39,9 @@ class TrackBrowser extends StatelessWidget {
       child: _TrackBrowserView(
         mode: mode,
         onTrackTap: onTrackTap,
+        selectionMode: selectionMode,
+        selectedTrackPaths: selectedTrackPaths,
+        onSelectionChanged: onSelectionChanged,
       ),
     );
   }
@@ -39,11 +49,18 @@ class TrackBrowser extends StatelessWidget {
 
 class _TrackBrowserView extends StatefulWidget {
   final TrackBrowserMode mode;
-  final Function(Track track, TrackList tracks) onTrackTap;
+  final Function(Track track, TrackList tracks)? onTrackTap;
+
+  final bool selectionMode;
+  final Set<String> selectedTrackPaths;
+  final ValueChanged<String>? onSelectionChanged;
 
   const _TrackBrowserView({
     required this.mode,
     required this.onTrackTap,
+    required this.selectionMode,
+    required this.selectedTrackPaths,
+    required this.onSelectionChanged,
   });
 
   @override
@@ -244,8 +261,12 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
 
               return TrackItem(
                 track: track,
+                selected: widget.selectionMode ? widget.selectedTrackPaths.contains(track.path) : false,
+                onSelectionToggle: widget.selectionMode
+                  ? () => widget.onSelectionChanged?.call(track.path)
+                  : null,
                 onTap: () {
-                  widget.onTrackTap(
+                  widget.onTrackTap?.call(
                     track,
                     TrackList(controller.tracks, index),
                   );
