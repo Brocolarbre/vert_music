@@ -5,6 +5,7 @@ import 'package:music_player/core/track_repository/domain/track_repository.dart'
 import 'package:music_player/shared/features/track_browser/application/track_browser_controller.dart';
 import 'package:music_player/shared/features/track_browser/presentation/folder_grid_item.dart';
 import 'package:music_player/shared/features/track_player/domain/track_list.dart';
+import 'package:music_player/shared/features/track_tags/presentation/edit_track_tags_page.dart';
 import 'package:provider/provider.dart';
 import 'track_item.dart';
 
@@ -191,10 +192,12 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.only(left: 4.0, bottom: 8.0),
-                child: Text(
+              padding: const EdgeInsets.only(
+                bottom: 8.0
+              ),
+              child: Text(
                 'Folders',
-                style: theme.textTheme.headlineMedium,
+                style: theme.textTheme.headlineSmall,
               ),
             ),
             SingleChildScrollView(
@@ -219,57 +222,45 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
     final theme = Theme.of(context);
 
     return SliverMainAxisGroup(
-    slivers: [
-      if (controller.tracks.isNotEmpty)
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.only(
-              left: 20.0,
-              top: 16.0,
-              bottom: 8.0,
-            ),
-            child: Text(
-              'Tracks',
-              style: theme.textTheme.headlineMedium,
+      slivers: [
+        if (controller.tracks.isNotEmpty)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.only(
+                left: 16.0,
+                bottom: 8.0,
+              ),
+              child: Text(
+                'Tracks',
+                style: theme.textTheme.headlineSmall,
+              ),
             ),
           ),
-        ),
 
-      SliverList(
-        delegate: SliverChildBuilderDelegate(
-          (context, index) {
-            final track = controller.tracks[index];
+        SliverList(
+          delegate: SliverChildBuilderDelegate(
+            (context, index) {
+              final track = controller.tracks[index];
 
-            return TrackItem(
-              track: track,
-              onTap: () {
-                widget.onTrackTap(
-                  track,
-                  TrackList(controller.tracks, index),
-                );
-              },
-            );
-          },
-          childCount: controller.tracks.length,
-        ),
-      ),
-    ],
-  );
-
-    /*return SliverList(
-      delegate: SliverChildBuilderDelegate(
-        (context, index) {
-          final track = controller.tracks[index];
-
-          return TrackItem(
-            track: track,
-            onTap: () {
-              widget.onTrackTap(track, TrackList(controller.tracks, index));
+              return TrackItem(
+                track: track,
+                onTap: () {
+                  widget.onTrackTap(
+                    track,
+                    TrackList(controller.tracks, index),
+                  );
+                },
+                onEditTags: () {
+                  Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => EditTrackTagsPage(track: track),
+                  ));
+                },
+              );
             },
-          );
-        },
-        childCount: controller.tracks.length,
-      ),
-    );*/
+            childCount: controller.tracks.length,
+          ),
+        ),
+      ],
+    );
   }
 }

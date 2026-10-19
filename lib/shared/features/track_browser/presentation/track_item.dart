@@ -5,11 +5,13 @@ import 'package:music_player/utils/time_utils.dart';
 class TrackItem extends StatelessWidget {
   final Track track;
   final VoidCallback onTap;
+  final VoidCallback onEditTags;
 
   const TrackItem({
     super.key,
     required this.track,
     required this.onTap,
+    required this.onEditTags,
   });
   
   @override
@@ -27,42 +29,89 @@ class TrackItem extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: Container(
-              padding: const EdgeInsets.symmetric(
-                vertical: 14.0,
-                horizontal: 12.0,
-              ),
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(
-                    color: theme.dividerColor.withValues(alpha: 0.2),
-                    width: 1.0,
+            child: Padding(
+              padding: const EdgeInsets.only(right: 16.0),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 14.0,
+                  horizontal: 0.0,
+                ),
+                decoration: BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(
+                      color: theme.dividerColor.withValues(alpha: 0.2),
+                      width: 1.0,
+                    ),
                   ),
                 ),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(child:
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(child:
+                      Text(
+                        track.metadata.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyLarge,
+                      ),
+                    ),
+                    SizedBox(width: 16.0),
                     Text(
-                      track.metadata.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyLarge,
+                      TimeUtils.timeToString(track.metadata.duration),
+                      style: TextStyle(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
-                  ),
-                  SizedBox(width: 16.0),
-                  Text(
-                    TimeUtils.timeToString(track.metadata.duration),
-                    style: TextStyle(
+                    SizedBox(width: 8.0),
+                    PopupMenuButton(
+                      icon: Icon(
+                        Icons.more_vert,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                      padding: EdgeInsets.zero,
+                      onSelected: (value) {
+                        switch (value) {
+                          case 'edit_tags':
+                            onEditTags();
+                            break;
+                        }
+                      },
+                      itemBuilder: (_) => [
+                        const PopupMenuItem(
+                          value: 'edit_tags',
+                          child: Text('Edit tags'),
+                        ),
+                        //const PopupMenuDivider(),
+                      ],
+                      style: IconButton.styleFrom(
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        minimumSize: Size.zero,
+                      ),
+                    ),
+                    /*IconButton(
+                      icon: Icon(
+                        Icons.more_vert,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                      onPressed: () {
+                        
+                      },
+                      style: IconButton.styleFrom(
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        minimumSize: Size.zero,
+                      ),
+                      padding: EdgeInsets.zero,
+                    ),*/
+                    /*Icon(
+                      Icons.more_vert,
                       color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
+                    ),*/
+                  ],
+                ),
               ),
             ),
           ),
-          SizedBox(width: 12.0),
+          SizedBox(width: 3.0),
         ],
       ),
     );

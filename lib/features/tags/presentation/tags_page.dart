@@ -5,7 +5,7 @@ import 'package:music_player/core/track_tags/domain/track_tags_service.dart';
 import 'package:music_player/features/tags/presentation/tag_edition_bar.dart';
 import 'package:music_player/features/tags/presentation/tag_main_bar.dart';
 import 'package:music_player/features/tags/presentation/tag_selection_bar.dart';
-import 'package:music_player/shared/widgets/tag_item.dart';
+import 'package:music_player/shared/widgets/tag_selection_view.dart';
 import 'package:music_player/utils/color_utils.dart';
 import 'package:provider/provider.dart';
 
@@ -187,26 +187,18 @@ class _TagsPage extends State<TagsPage> {
             })
           ),
           Expanded(
-            child: Align(
-              alignment: Alignment.topLeft,
-              child: SingleChildScrollView(
-                child: Wrap(
-                  children: state.tags.map((tag) => Padding(
-                    padding: const EdgeInsets.all(2.0),
-                    child: TagItem(tag: tag, selected: _selectedTags.contains(tag.name), onTap: () {
-                      setState(() {
-                        if (_selectedTags.contains(tag.name)) {
-                          _selectedTags.remove(tag.name);
-                        } else {
-                          _selectedTags.add(tag.name);
-                        }
+            child: TagSelectionView(
+              tags: state.tags,
+              selectedTags: _selectedTags.toSet(),
+              onToggle: (tagName) {
+                setState(() {
+                  if (!_selectedTags.remove(tagName)) {
+                    _selectedTags.add(tagName);
+                  }
 
-                        _tagBarState = _selectedTags.isNotEmpty ? TagBarState.selection : TagBarState.main;
-                      });
-                    }),
-                  )).toList(),
-                ),
-              ),
+                  _tagBarState = _selectedTags.isNotEmpty ? TagBarState.selection : TagBarState.main;
+                });
+              },
             ),
           ),
         ],
