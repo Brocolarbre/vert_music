@@ -14,7 +14,7 @@ class EditTrackTagsPage extends StatefulWidget {
   });
 
   @override
-  State<StatefulWidget> createState() => _EditTrackTagsPageState();
+  State<EditTrackTagsPage> createState() => _EditTrackTagsPageState();
 }
 
 class _EditTrackTagsPageState extends State<EditTrackTagsPage> {

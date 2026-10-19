@@ -6,9 +6,7 @@ import 'package:music_player/shared/features/track_browser/application/track_bro
 import 'package:music_player/shared/features/track_browser/presentation/folder_grid_item.dart';
 import 'package:music_player/shared/features/track_browser/presentation/track_list_view.dart';
 import 'package:music_player/shared/features/track_player/domain/track_list.dart';
-import 'package:music_player/shared/features/track_tags/presentation/edit_track_tags_page.dart';
 import 'package:provider/provider.dart';
-import 'track_item.dart';
 
 class TrackBrowser extends StatelessWidget {
   final String path;
@@ -65,7 +63,7 @@ class _TrackBrowserView extends StatefulWidget {
   });
 
   @override
-  State<StatefulWidget> createState() => _TrackBrowserViewState();
+  State<_TrackBrowserView> createState() => _TrackBrowserViewState();
 }
 
 class _TrackBrowserViewState extends State<_TrackBrowserView> {

@@ -17,7 +17,7 @@ class TagEdition extends StatefulWidget {
   });
 
   @override
-  State<StatefulWidget> createState() => _TagEditionState();
+  State<TagEdition> createState() => _TagEditionState();
 }
 
 class _TagEditionState extends State<TagEdition> {

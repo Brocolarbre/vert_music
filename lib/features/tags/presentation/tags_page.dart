@@ -90,7 +90,7 @@ class TagsPage extends StatefulWidget {
   const TagsPage({super.key});
 
   @override
-  State<StatefulWidget> createState() => _TagsPage();
+  State<TagsPage> createState() => _TagsPage();
 }
 
 enum TagBarState {

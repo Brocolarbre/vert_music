@@ -5,6 +5,7 @@ import 'package:music_player/core/track_metadata/domain/track_metadata_service.d
 import 'package:music_player/core/track_repository/domain/track_repository.dart';
 import 'package:music_player/core/track_tags/domain/track_tags_service.dart';
 import 'package:music_player/features/folders/presentation/folders_page.dart';
+import 'package:music_player/features/tag_playlists/presentation/tag_playlists_page.dart';
 import 'package:music_player/features/tags/presentation/tags_page.dart';
 import 'package:music_player/features/tracks/presentation/tracks_page.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_player.dart';
@@ -41,7 +42,7 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 3,
+      length: 4,
       child: Scaffold(
         appBar: AppBar(
           backgroundColor: Theme.of(context).colorScheme.inversePrimary,
@@ -50,6 +51,7 @@ class HomePage extends StatelessWidget {
             tabs: [
               Tab(icon: Icon(Icons.folder), text: 'Folders'),
               Tab(icon: Icon(Icons.music_note), text: 'Tracks'),
+              Tab(icon: Icon(Icons.queue_music), text: 'Tag playlists'),
               Tab(icon: Icon(Icons.tag), text: 'Tags'),
             ],
           ),
@@ -58,6 +60,7 @@ class HomePage extends StatelessWidget {
           children: [
             FoldersPage(),
             TracksPage(),
+            TagPlaylistsPage(),
             TagsPage(),
           ],
         ),
