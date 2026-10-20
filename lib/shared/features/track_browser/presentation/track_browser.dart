@@ -216,18 +216,22 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
                 style: theme.textTheme.headlineSmall,
               ),
             ),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: controller.directories.map((directory) {
+            SizedBox(
+              height: 144.0,
+              child: ListView.builder(
+                scrollDirection: Axis.horizontal,
+                itemCount: controller.directories.length,
+                itemBuilder: (context, index) {
+                  final directory = controller.directories[index];
+
                   return FolderGridItem(
+                    key: ValueKey(directory.path),
                     trackDirectory: directory,
                     onTap: () => controller.open(directory.path),
                   );
-                }).toList(),
+                },
               ),
-            ),
+            )
           ],
         ),
       ),
