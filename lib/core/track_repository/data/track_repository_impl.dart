@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:music_player/core/track_repository/data/track_repository_cache_data_source.dart';
 import 'package:music_player/core/track_repository/data/track_repository_data_source.dart';
 import 'package:music_player/core/track_repository/domain/track_directory.dart';
@@ -14,6 +16,11 @@ class TrackRepositoryImpl implements TrackRepository {
 
   Future<void>? _initialization;
   Future<void> _pendingWrites = Future.value();
+
+  Timer? _saveTimer;
+  bool _saveScheduled = false;
+
+  static const Duration _saveDebounce = Duration(milliseconds: 400);
 
   Future<void> _initialize() {
     return _initialization ??= _loadPersistentCache();
@@ -79,13 +86,28 @@ class TrackRepositoryImpl implements TrackRepository {
     final directories = await _dataSource.findDirectories(path);
     _directoryCache.set(directories.path, directories);
 
-    // todo: debouncing
-    _pendingWrites = _pendingWrites.then((_) async {
-      await _persistentDataSource.save(_directoryCache.data());
-    });
-
-    await _pendingWrites;
+    _scheduleCacheSave();
 
     return directories;
+  }
+
+  void _scheduleCacheSave() {
+    _saveScheduled = true;
+
+    _saveTimer?.cancel();
+    _saveTimer = Timer(_saveDebounce, () {
+      _saveTimer = null;
+      _enqueueCacheSave();
+    });
+  }
+
+  void _enqueueCacheSave() {
+    if (!_saveScheduled) return;
+
+    _saveScheduled = false;
+
+    final snapshot = Map<String, TrackDirectory>.from(_directoryCache.data());
+
+    _pendingWrites = _pendingWrites.then((_) => _persistentDataSource.save(snapshot)).catchError((Object error, StackTrace stackTrace) {});
   }
 }

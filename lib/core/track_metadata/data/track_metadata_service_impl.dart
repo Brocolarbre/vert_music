@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:music_player/core/track_metadata/data/track_metadata_cache_data_source.dart';
 import 'package:music_player/core/track_metadata/data/track_metadata_data_source.dart';
 import 'package:music_player/core/track_metadata/domain/track_metadata.dart';
@@ -11,6 +13,11 @@ class TrackMetadataServiceImpl implements TrackMetadataService {
 
   Future<void>? _initialization;
   Future<void> _pendingWrites = Future.value();
+
+  Timer? _saveTimer;
+  bool _saveScheduled = false;
+
+  static const Duration _saveDebounce = Duration(milliseconds: 400);
 
   Future<void> _initialize() {
     return _initialization ??= _loadPersistentCache();
@@ -34,15 +41,46 @@ class TrackMetadataServiceImpl implements TrackMetadataService {
     }
 
     final metadata = await _dataSource.loadTrackMetadata(path);
+
+    final existing = _cache.get(path);
+    if (existing != null) {
+      return existing;
+    }
+
     _cache.set(path, metadata);
-
-    // todo: debouncing
-    _pendingWrites = _pendingWrites.then((_) async {
-      await _persistentDataSource.save(_cache.data());
-    });
-
-    await _pendingWrites;
+    _scheduleCacheSave();
 
     return metadata;
+  }
+
+  void _scheduleCacheSave() {
+    _saveScheduled = true;
+
+    _saveTimer?.cancel();
+    _saveTimer = Timer(_saveDebounce, () {
+      _saveTimer = null;
+      _enqueueCacheSave();
+    });
+  }
+
+  void _enqueueCacheSave() {
+    if (!_saveScheduled) return;
+
+    _saveScheduled = false;
+
+    final snapshot = Map<String, TrackMetadata>.from(_cache.data());
+
+    _pendingWrites = _pendingWrites.then((_) => _persistentDataSource.save(snapshot)).catchError((Object error, StackTrace stackTrace) {});
+  }
+
+  Future<void> flushCache() async {
+    _saveTimer?.cancel();
+    _saveTimer = null;
+
+    if (_saveScheduled) {
+      _enqueueCacheSave();
+    }
+
+    await _pendingWrites;
   }
 }
