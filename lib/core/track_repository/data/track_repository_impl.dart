@@ -1,3 +1,4 @@
+import 'package:music_player/core/track_repository/data/track_repository_cache_data_source.dart';
 import 'package:music_player/core/track_repository/data/track_repository_data_source.dart';
 import 'package:music_player/core/track_repository/domain/track_directory.dart';
 import 'package:music_player/core/track_repository/domain/track_repository.dart';
@@ -7,13 +8,49 @@ import 'package:permission_handler/permission_handler.dart';
 
 class TrackRepositoryImpl implements TrackRepository {
   final TrackRepositoryDataSource _dataSource = TrackRepositoryDataSource();
+  final TrackRepositoryCacheDataSource _persistentDataSource = TrackRepositoryCacheDataSource();
   final Cache<String, List<String>> _trackCache = Cache();
   final Cache<String, TrackDirectory> _directoryCache = Cache();
 
+  Future<void>? _initialization;
+  Future<void> _pendingWrites = Future.value();
+
+  Future<void> _initialize() {
+    return _initialization ??= _loadPersistentCache();
+  }
+
+  Future<void> _loadPersistentCache() async {
+    final directories = await _persistentDataSource.load();
+
+    for (final directory in directories.values) {
+      _restoreTrackCache(directory);
+    }
+  }
+
+  void _restoreTrackCache(TrackDirectory directory) {
+    _trackCache.set(directory.path, _collectTracks(directory));
+    _directoryCache.set(directory.path, directory);
+
+    for (final subdirectory in directory.directories) {
+      _restoreTrackCache(subdirectory);
+    }
+  }
+
+  List<String> _collectTracks(TrackDirectory directory) {
+  return [
+    ...directory.tracks,
+    for (final subdirectory in directory.directories)
+      ..._collectTracks(subdirectory),
+  ];
+}
+
   @override
   Future<List<String>> getTracks(String path) async {
-    if (_trackCache.contains(path)) {
-      return _trackCache.get(path)!;
+    await _initialize();
+
+    final cached = _trackCache.get(path);
+    if (cached != null) {
+      return cached;
     }
 
     if (!await PermissionUtils.requestPermission(Permission.audio)) {
@@ -28,8 +65,11 @@ class TrackRepositoryImpl implements TrackRepository {
 
   @override
   Future<TrackDirectory> getDirectories(String path) async {
-    if (_directoryCache.contains(path)) {
-      return _directoryCache.get(path)!;
+    await _initialize();
+    
+    final cached = _directoryCache.get(path);
+    if (cached != null) {
+      return cached;
     }
 
     if (!await PermissionUtils.requestPermission(Permission.audio)) {
@@ -37,7 +77,14 @@ class TrackRepositoryImpl implements TrackRepository {
     }
 
     final directories = await _dataSource.findDirectories(path);
-    _directoryCache.set(path, directories);
+    _directoryCache.set(directories.path, directories);
+
+    // todo: debouncing
+    _pendingWrites = _pendingWrites.then((_) async {
+      await _persistentDataSource.save(_directoryCache.data());
+    });
+
+    await _pendingWrites;
 
     return directories;
   }
