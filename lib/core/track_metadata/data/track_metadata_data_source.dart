@@ -8,7 +8,7 @@ import 'package:path/path.dart';
 class TrackMetadataDataSource {
   Future<TrackMetadata> loadTrackMetadata(String path) async {
     try {
-      final metadata = readMetadata(File(path), getImage: true);
+      final metadata = readMetadata(File(path), getImage: false);
 
       return TrackMetadata(
         title: basenameWithoutExtension(path),
