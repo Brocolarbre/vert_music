@@ -15,7 +15,7 @@ class TagPlaylistsServiceImpl implements TagPlaylistsService {
   @override
   Future<List<TagPlaylist>> getTagPlaylists() async {
     await _load();
-    return _tagPlaylists;
+    return List.unmodifiable(_tagPlaylists);
   }
 
   @override

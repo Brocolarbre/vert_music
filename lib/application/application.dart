@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/application/dependencies.dart';
+import 'package:music_player/core/tag_playlists_repository/domain/tag_playlists_service.dart';
 import 'package:music_player/core/track_loader/domain/track_loader.dart';
 import 'package:music_player/core/track_metadata/domain/track_metadata_service.dart';
 import 'package:music_player/core/track_repository/domain/track_repository.dart';
@@ -23,6 +24,7 @@ class Application extends StatelessWidget {
         Provider<TrackRepository>.value(value: dependencies.trackRepository),
         Provider<TrackMetadataService>.value(value: dependencies.trackMetadataService),
         Provider<TrackTagsService>.value(value: dependencies.trackTagsService),
+        Provider<TagPlaylistsService>.value(value: dependencies.tagPlaylistsService),
         Provider<TrackLoader>.value(value: dependencies.trackLoader),
         ChangeNotifierProvider(create: (_) => TagsPageProvider(tagsService: dependencies.trackTagsService)),
         ChangeNotifierProvider(create: (_) => TrackPlayerProvider(trackPlayerService: dependencies.trackPlayerService)),
