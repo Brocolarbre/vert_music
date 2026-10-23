@@ -179,7 +179,45 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
 
   Future<void> _editPlaylist(String name, String newName, Color newColor, TagFilter newFilter) async {
     final tagPlaylistsService = context.read<TagPlaylistsRepository>();
-    await tagPlaylistsService.editTagPlaylist(_getTagPlaylistFromName(name), TagPlaylist(name: newName, color: ColorUtils.colorToHexadecimal(newColor), filter: newFilter));
+    final normalizedName = newName.trim();
+
+    if (normalizedName.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Playlist name cannot be empty.'),
+        ),
+      );
+      return;
+    }
+
+    if (_tagPlaylists.any((tagPlaylist) => tagPlaylist.name == normalizedName && tagPlaylist.name != name)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('A playlist with this name already exists.'),
+        ),
+      );
+      return;
+    }
+
+    await tagPlaylistsService.editTagPlaylist(
+      _getTagPlaylistFromName(name),
+      TagPlaylist(
+        name: normalizedName,
+        color: ColorUtils.colorToHexadecimal(newColor),
+        filter: newFilter,
+      ),
+    );
+
+    if (!mounted) return;
+
+    final updatedTagPlaylists = await tagPlaylistsService.getTagPlaylists();
+
+    if (!mounted) return;
+
+    setState(() {
+      _tagPlaylists = updatedTagPlaylists;
+      _activePlaylist = normalizedName;
+    });
   }
 
   Future<void> _removePlaylist(String name) async {
