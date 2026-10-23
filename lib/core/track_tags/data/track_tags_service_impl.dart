@@ -15,10 +15,8 @@ class TrackTagsServiceImpl implements TrackTagsService {
 
   TrackTagsServiceImpl({ required this.tagsPath, required this.tracksTagsPath });
 
-  Future<void> load() async {
-    if (_loaded) {
-      return;
-    }
+  Future<void> _load() async {
+    if (_loaded) return;
 
     _tags = await _dataSource.loadTags(tagsPath);
     _trackTags = await _dataSource.loadTrackTags(tracksTagsPath);
@@ -28,13 +26,13 @@ class TrackTagsServiceImpl implements TrackTagsService {
 
   @override
   Future<List<TrackTag>> getTags() async {
-    await load();
+    await _load();
     return _tags.values.toList();
   }
 
   @override
   Future<List<TrackTag>> getTrackTags(String trackPath) async {
-    await load();
+    await _load();
 
     final tagNames = _trackTags[trackPath] ?? [];
     return tagNames.map((name) => _tags[name]).whereType<TrackTag>().toList();
@@ -42,7 +40,7 @@ class TrackTagsServiceImpl implements TrackTagsService {
 
   @override
   Future<Map<String, List<TrackTag>>> getTracksTags() async {
-    await load();
+    await _load();
 
     return {
       for (final entry in _trackTags.entries)
@@ -52,14 +50,14 @@ class TrackTagsServiceImpl implements TrackTagsService {
 
   @override
   Future<List<String>> getTagTracks(TrackTag tag) async {
-    await load();
+    await _load();
 
     return _trackTags.entries.where((entry) => entry.value.contains(tag.name)).map((entry) => entry.key).toList();
   }
 
   @override
   Future<void> addTrackTag(String trackPath, String tagName) async {
-    await load();
+    await _load();
 
     final tags = _trackTags.putIfAbsent(trackPath, () => []);
 
@@ -71,7 +69,7 @@ class TrackTagsServiceImpl implements TrackTagsService {
 
   @override
   Future<void> removeTrackTag(String trackPath, String tagName) async {
-    await load();
+    await _load();
 
     final tags = _trackTags[trackPath];
 
@@ -90,7 +88,7 @@ class TrackTagsServiceImpl implements TrackTagsService {
 
   @override
   Future<void> createTag(TrackTag tag) async {
-    await load();
+    await _load();
 
     _tags[tag.name] = tag;
 
@@ -99,7 +97,7 @@ class TrackTagsServiceImpl implements TrackTagsService {
 
   @override
   Future<void> removeTag(TrackTag tag) async {
-    await load();
+    await _load();
 
     _tags.remove(tag.name);
 
@@ -113,7 +111,7 @@ class TrackTagsServiceImpl implements TrackTagsService {
 
   @override
   Future<void> editTag(TrackTag tag, TrackTag newTag) async {
-    await load();
+    await _load();
 
     if (tag.name != newTag.name) {
       for (final tags in _trackTags.values) {

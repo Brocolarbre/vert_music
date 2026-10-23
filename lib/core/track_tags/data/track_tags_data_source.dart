@@ -6,8 +6,10 @@ import 'package:music_player/utils/file_utils.dart';
 class TrackTagsDataSource {
   Future<Map<String, TrackTag>> loadTags(String path) async {
     try {
-      String fileContent = await FileUtils.readFileString(path);
-      Map<String, dynamic> json = jsonDecode(fileContent.isNotEmpty ? fileContent : '{}');
+      String file = await FileUtils.readFileString(path);
+      if (file.isEmpty) return {};
+
+      Map<String, dynamic> json = jsonDecode(file);
       return json.map((key, value) => MapEntry(key, TrackTag(name: key, color: value['color'])));
     } catch (error) {
       return {};
@@ -16,8 +18,10 @@ class TrackTagsDataSource {
 
   Future<Map<String, List<String>>> loadTrackTags(String path) async {
     try {
-      String fileContent = await FileUtils.readFileString(path);
-      Map<String, dynamic> json = jsonDecode(fileContent.isNotEmpty ? fileContent : '{}');
+      String file = await FileUtils.readFileString(path);
+      if (file.isEmpty) return {};
+
+      Map<String, dynamic> json = jsonDecode(file);
       return json.map((key, value) => MapEntry(key, List<String>.from(value)));
     } catch (error) {
       return {};

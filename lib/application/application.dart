@@ -45,15 +45,17 @@ class HomePage extends StatelessWidget {
       length: 4,
       child: Scaffold(
         appBar: AppBar(
-          backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+          backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
           title: Text('Music player'),
           bottom: const TabBar(
             tabs: [
-              Tab(icon: Icon(Icons.folder), text: 'Folders'),
-              Tab(icon: Icon(Icons.music_note), text: 'Tracks'),
-              Tab(icon: Icon(Icons.queue_music), text: 'Tag playlists'),
-              Tab(icon: Icon(Icons.tag), text: 'Tags'),
+              Tab(text: 'Folders'),
+              Tab(text: 'Tracks'),
+              Tab(text: 'Tag playlists'),
+              Tab(text: 'Tags'),
             ],
+            isScrollable: true,
+            tabAlignment: TabAlignment.center,
           ),
         ),
         body: TabBarView(
