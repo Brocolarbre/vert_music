@@ -33,6 +33,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
   String? _activePlaylist;
 
   bool _isCreatingTagPlaylist = false;
+  bool _isEditingTagPlaylist = false;
 
   bool _isLoading = true;
   Object? _error;
@@ -108,11 +109,17 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
         _selectedTags.add(tagName);
       }
 
-      _activePlaylist = null;
+      if (!_isEditingTagPlaylist) {
+        _activePlaylist = null;
+      }
     });
   }
 
-  Future<void> _createPlaylist(String name, Color color) async {
+  TagPlaylist _getTagPlaylistFromName(String name) {
+    return _tagPlaylists.firstWhere((tagPlaylist) => tagPlaylist.name == name);
+  }
+
+  Future<void> _createPlaylist(String name, Color color, TagFilter filter) async {
     final normalizedName = name.trim();
 
     if (normalizedName.isEmpty) {
@@ -145,10 +152,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
     final tagPlaylist = TagPlaylist(
       name: normalizedName,
       color: ColorUtils.colorToHexadecimal(color),
-      filter: TagFilter(
-        tags: Set<String>.unmodifiable(_selectedTags),
-        mode: _selectedMatchMode,
-      ),
+      filter: filter,
     );
 
     final tagPlaylistsService = context.read<TagPlaylistsService>();
@@ -173,9 +177,14 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
     );
   }
 
+  Future<void> _editPlaylist(String name, String newName, Color newColor, TagFilter newFilter) async {
+    final tagPlaylistsService = context.read<TagPlaylistsService>();
+    await tagPlaylistsService.editTagPlaylist(_getTagPlaylistFromName(name), TagPlaylist(name: newName, color: ColorUtils.colorToHexadecimal(newColor), filter: newFilter));
+  }
+
   Future<void> _removePlaylist(String name) async {
     final tagPlaylistsService = context.read<TagPlaylistsService>();
-    await tagPlaylistsService.removeTagPlaylist(_tagPlaylists.firstWhere((item) => item.name == name));
+    await tagPlaylistsService.removeTagPlaylist(_getTagPlaylistFromName(name));
 
     if (!mounted) return;
 
@@ -211,7 +220,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                if (!_isCreatingTagPlaylist) ...[
+                if (!_isCreatingTagPlaylist && !_isEditingTagPlaylist) ...[
                   Row(
                     children: [
                       DropdownButton<String>(
@@ -245,9 +254,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                           : (tagPlaylistName) {
                             if (tagPlaylistName == null) return;
 
-                            final tagPlaylist = _tagPlaylists.firstWhere(
-                              (item) => item.name == tagPlaylistName,
-                            );
+                            final tagPlaylist = _getTagPlaylistFromName(tagPlaylistName);
 
                             setState(() {
                               _selectedTags = Set.from(tagPlaylist.filter.tags);
@@ -256,13 +263,24 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                             });
                           },
                       ),
-                      if (_activePlaylist != null)
+                      if (_activePlaylist != null) ...[
                         IconButton(
+                          visualDensity: VisualDensity.compact,
                           onPressed: () {
                             _removePlaylist(_activePlaylist!);
                           },
                           icon: Icon(Icons.delete),
                         ),
+                        IconButton(
+                          visualDensity: VisualDensity.compact,
+                          onPressed: () {
+                            setState(() {
+                            _isEditingTagPlaylist = true;
+                          });
+                          },
+                          icon: Icon(Icons.edit),
+                        ),
+                      ]
                     ],
                   ),
                   FilledButton(
@@ -279,18 +297,40 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                   Expanded(
                     child: LabelEditor(
                       onConfirm: (name, color) async {
-                        await _createPlaylist(name, color);
+                        if (_isCreatingTagPlaylist) {
+                          await _createPlaylist(name, color, TagFilter(
+                            tags: Set<String>.unmodifiable(_selectedTags),
+                            mode: _selectedMatchMode,
+                          ));
+                        } else {
+                          await _editPlaylist(_activePlaylist!, name, color, TagFilter(
+                            tags: Set<String>.unmodifiable(_selectedTags),
+                            mode: _selectedMatchMode,
+                          ));
+                        }
+
                         if (!mounted) return;
                     
                         setState(() {
                           _isCreatingTagPlaylist = false;
+                          _isEditingTagPlaylist = false;
                         });
                       },
                       onCancel: () {
                         setState(() {
+                          if (_isEditingTagPlaylist) {
+                            final tagPlaylist = _getTagPlaylistFromName(_activePlaylist!);
+
+                            _selectedTags = Set.from(tagPlaylist.filter.tags);
+                            _selectedMatchMode = tagPlaylist.filter.mode;
+                          }
+
                           _isCreatingTagPlaylist = false;
+                          _isEditingTagPlaylist = false;
                         });
                       },
+                      name: _isEditingTagPlaylist ? _activePlaylist! : null,
+                      color: _isEditingTagPlaylist ? ColorUtils.hexadecimalToColor(_tagPlaylists.firstWhere((tagPlaylist) => tagPlaylist.name == _activePlaylist!).color) : null,
                       hint: 'Tag playlist name',
                     ),
                   ),
@@ -318,7 +358,9 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                   : (selection) {
                       setState(() {
                         _selectedMatchMode = selection.first;
-                        _activePlaylist = null;
+                        if (!_isEditingTagPlaylist) {
+                          _activePlaylist = null;
+                        }
                       });
                     },
             ),
