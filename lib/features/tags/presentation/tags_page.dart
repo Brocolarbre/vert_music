@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:music_player/core/track_tags/domain/track_tag.dart';
 import 'package:music_player/core/track_tags/domain/track_tags_service.dart';
-import 'package:music_player/features/tags/presentation/tag_edition_bar.dart';
+import 'package:music_player/shared/widgets/label_editor.dart';
 import 'package:music_player/features/tags/presentation/tag_main_bar.dart';
 import 'package:music_player/features/tags/presentation/tag_selection_bar.dart';
 import 'package:music_player/shared/features/track_browser/presentation/select_tracks_page.dart';
@@ -132,7 +132,7 @@ class _TagsPage extends State<TagsPage> {
                     }
                   );
                 case TagBarState.creation:
-                  return TagEdition(
+                  return LabelEditor(
                     onConfirm: (name, color) async {
                       final String colorCode = ColorUtils.colorToHexadecimal(color);
                       await state.createTag(TrackTag(name: name, color: colorCode));
@@ -147,9 +147,10 @@ class _TagsPage extends State<TagsPage> {
                         _tagBarState = TagBarState.main;
                       });
                     },
+                    hint: 'Tag name',
                   );
                 case TagBarState.edition:
-                  return TagEdition(
+                  return LabelEditor(
                     onConfirm: (name, color) {
                       final String colorCode = ColorUtils.colorToHexadecimal(color);
                       state.editTag(TrackTag(name: _selectedTags.first, color: ''), TrackTag(name: name, color: colorCode));
@@ -167,6 +168,7 @@ class _TagsPage extends State<TagsPage> {
                     },
                     name: _selectedTags.first,
                     color: ColorUtils.hexadecimalToColor(state.tags.firstWhere((tag) => tag.name == _selectedTags.first).color),
+                    hint: 'Tag name',
                   );
                 case TagBarState.selection:
                   return TagSelection(

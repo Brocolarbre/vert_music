@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:music_player/core/tag_playlists_repository/domain/tag_filter.dart';
+import 'package:music_player/core/tag_playlists_repository/domain/tag_playlist.dart';
+import 'package:music_player/core/tag_playlists_repository/domain/tag_playlists_service.dart';
 import 'package:music_player/core/track_loader/domain/track.dart';
 import 'package:music_player/core/track_loader/domain/track_loader.dart';
 import 'package:music_player/core/track_repository/domain/track_repository.dart';
 import 'package:music_player/core/track_tags/domain/track_tag.dart';
 import 'package:music_player/core/track_tags/domain/track_tags_service.dart';
-import 'package:music_player/features/tag_playlists/domain/tag_filter.dart';
 import 'package:music_player/features/tag_playlists/domain/tag_filtering.dart';
-import 'package:music_player/features/tag_playlists/domain/tag_playlist_preset.dart';
 import 'package:music_player/shared/features/track_browser/presentation/track_list_view.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_player.dart';
+import 'package:music_player/shared/widgets/label_editor.dart';
 import 'package:music_player/shared/widgets/tag_selection_view.dart';
+import 'package:music_player/utils/color_utils.dart';
 import 'package:music_player/utils/constants/application_paths.dart';
 import 'package:provider/provider.dart';
 
@@ -23,11 +26,13 @@ class TagPlaylistsPage extends StatefulWidget {
 class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
   List<TrackTag> _tags = [];
   List<Track> _tracks = [];
+  List<TagPlaylist> _tagPlaylists = [];
 
-  final Set<String> _selectedTags = {};
+  Set<String> _selectedTags = {};
+  TagMatchMode _selectedMatchMode = TagMatchMode.all;
+  String? _activePlaylist;
 
-  TagMatchMode _matchMode = TagMatchMode.all;
-  TagPlaylistPreset? _activePlaylist;
+  bool _isCreatingTagPlaylist = false;
 
   bool _isLoading = true;
   Object? _error;
@@ -50,29 +55,31 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
     });
 
     try {
-      final repository = context.read<TrackRepository>();
-      final loader = context.read<TrackLoader>();
-      final tagsService = context.read<TrackTagsService>();
+      final trackRepository = context.read<TrackRepository>();
+      final trackLoader = context.read<TrackLoader>();
+      final trackTagsService = context.read<TrackTagsService>();
+      final tagPlaylistsService = context.read<TagPlaylistsService>();
 
       final results = await Future.wait([
-        tagsService.getTags(),
-        repository.getTracks(ApplicationPaths.musicDirectory),
+        trackTagsService.getTags(),
+        tagPlaylistsService.getTagPlaylists(),
+        trackRepository.getTracks(ApplicationPaths.musicDirectory),
       ]);
 
       final tags = results[0] as List<TrackTag>;
-      final paths = results[1] as List<String>;
+      final tagPlaylists = results[1] as List<TagPlaylist>;
+      final paths = results[2] as List<String>;
 
-      final tracks = await loader.loadTracks(paths);
+      final tracks = await trackLoader.loadTracks(paths);
 
       if (!mounted) return;
 
       setState(() {
         _tags = tags;
         _tracks = tracks;
+        _tagPlaylists = tagPlaylists;
 
-        _selectedTags.removeWhere(
-          (name) => !tags.any((tag) => tag.name == name),
-        );
+        _selectedTags.removeWhere((name) => !tags.any((tag) => tag.name == name));
 
         _isLoading = false;
       });
@@ -86,17 +93,13 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
     }
   }
 
-  TagFilter get _currentFilter {
-    final playlist = _activePlaylist;
-
-    return TagFilter(
-      tags: playlist?.tagNames ?? _selectedTags.toSet(),
-      mode: playlist?.matchMode ?? _matchMode,
+  List<Track> _getFilteredTracks() {
+    final filter = TagFilter(
+      tags: _selectedTags,
+      mode: _selectedMatchMode,
     );
-  }
 
-  List<Track> get _filteredTracks {
-    return filterTracks(_tracks, _currentFilter);
+    return filterTracks(_tracks, filter);
   }
 
   void _toggleTag(String tagName) {
@@ -109,7 +112,27 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
     });
   }
 
-  void _createPlaylist() {
+  Future<void> _createPlaylist(String name, Color color) async {
+    final normalizedName = name.trim();
+
+    if (normalizedName.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Playlist name cannot be empty.'),
+        ),
+      );
+      return;
+    }
+
+    if (_tagPlaylists.any((tagPlaylist) => tagPlaylist.name == normalizedName)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('A playlist with this name already exists.'),
+        ),
+      );
+      return;
+    }
+
     if (_selectedTags.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -119,18 +142,55 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
       return;
     }
 
+    final tagPlaylist = TagPlaylist(
+      name: normalizedName,
+      color: ColorUtils.colorToHexadecimal(color),
+      filter: TagFilter(
+        tags: Set<String>.unmodifiable(_selectedTags),
+        mode: _selectedMatchMode,
+      ),
+    );
+
+    final tagPlaylistsService = context.read<TagPlaylistsService>();
+    await tagPlaylistsService.createTagPlaylist(tagPlaylist);
+
+    if (!mounted) return;
+
+    final updatedTagPlaylists = await tagPlaylistsService.getTagPlaylists();
     setState(() {
-      _activePlaylist = TagPlaylistPreset(
-        name: _selectedTags.join(' + '),
-        tagNames: Set<String>.unmodifiable(_selectedTags),
-        matchMode: _matchMode,
-      );
+      _activePlaylist = tagPlaylist.name;
+      _tagPlaylists = updatedTagPlaylists;
     });
+
+    if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          'Playlist "${_activePlaylist!.name}" created.',
+          'Playlist "${tagPlaylist.name}" created.',
+        ),
+      ),
+    );
+  }
+
+  Future<void> _removePlaylist(String name) async {
+    final tagPlaylistsService = context.read<TagPlaylistsService>();
+    await tagPlaylistsService.removeTagPlaylist(_tagPlaylists.firstWhere((item) => item.name == name));
+
+    if (!mounted) return;
+
+    final updatedTagPlaylists = await tagPlaylistsService.getTagPlaylists();
+    setState(() {
+      _activePlaylist = null;
+      _tagPlaylists = updatedTagPlaylists;
+    });
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Playlist $name removed.',
         ),
       ),
     );
@@ -138,8 +198,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final filteredTracks = _filteredTracks;
-    final playlist = _activePlaylist;
+    final filteredTracks = _getFilteredTracks();
 
     return SafeArea(
       child: Column(
@@ -150,26 +209,91 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
               vertical: 4.0,
             ),
             child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Expanded(
-                  child: Text(
-                    playlist == null
-                      ? 'Choose tags for your playlist'
-                      : playlist.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleMedium,
+                if (!_isCreatingTagPlaylist) ...[
+                  Row(
+                    children: [
+                      DropdownButton<String>(
+                        hint: const Text('Select a playlist'),
+                        value: _activePlaylist,
+                        items: _tagPlaylists.map((tagPlaylist) {
+                          return DropdownMenuItem<String>(
+                            value: tagPlaylist.name,
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 12.0,
+                                  height: 12.0,
+                                  decoration: BoxDecoration(
+                                    color: ColorUtils.hexadecimalToColor(tagPlaylist.color),
+                                    shape: BoxShape.rectangle,
+                                    borderRadius: BorderRadiusGeometry.circular(6.0),
+                                  ),
+                                ),
+                                SizedBox(width: 8.0),
+                                Text(
+                                  tagPlaylist.name,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            ),
+                          );
+                        }).toList(),
+                        onChanged: _isLoading
+                          ? null
+                          : (tagPlaylistName) {
+                            if (tagPlaylistName == null) return;
+
+                            final tagPlaylist = _tagPlaylists.firstWhere(
+                              (item) => item.name == tagPlaylistName,
+                            );
+
+                            setState(() {
+                              _selectedTags = Set.from(tagPlaylist.filter.tags);
+                              _selectedMatchMode = tagPlaylist.filter.mode;
+                              _activePlaylist = tagPlaylistName;
+                            });
+                          },
+                      ),
+                      if (_activePlaylist != null)
+                        IconButton(
+                          onPressed: () {
+                            _removePlaylist(_activePlaylist!);
+                          },
+                          icon: Icon(Icons.delete),
+                        ),
+                    ],
                   ),
-                ),
-                IconButton(
-                  tooltip: 'Reload tags and tracks',
-                  onPressed: _isLoading ? null : _loadData,
-                  icon: const Icon(Icons.refresh),
-                ),
-                FilledButton(
-                  onPressed: _isLoading ? null : _createPlaylist,
-                  child: const Text('Create playlist'),
-                ),
+                  FilledButton(
+                    onPressed: _isLoading
+                      ? null
+                      : () {
+                        setState(() {
+                          _isCreatingTagPlaylist = true;
+                        });
+                      },
+                    child: const Text('Create playlist'),
+                  ),
+                ] else
+                  Expanded(
+                    child: LabelEditor(
+                      onConfirm: (name, color) async {
+                        await _createPlaylist(name, color);
+                        if (!mounted) return;
+                    
+                        setState(() {
+                          _isCreatingTagPlaylist = false;
+                        });
+                      },
+                      onCancel: () {
+                        setState(() {
+                          _isCreatingTagPlaylist = false;
+                        });
+                      },
+                      hint: 'Tag playlist name',
+                    ),
+                  ),
               ],
             ),
           ),
@@ -188,12 +312,12 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                   icon: Icon(Icons.filter_alt),
                 ),
               ],
-              selected: {_matchMode},
+              selected: {_selectedMatchMode},
               onSelectionChanged: _isLoading
                   ? null
                   : (selection) {
                       setState(() {
-                        _matchMode = selection.first;
+                        _selectedMatchMode = selection.first;
                         _activePlaylist = null;
                       });
                     },

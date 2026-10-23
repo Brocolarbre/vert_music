@@ -1,26 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 
-class TagEdition extends StatefulWidget {
+class LabelEditor extends StatefulWidget {
   final Function(String name, Color color) onConfirm;
   final VoidCallback onCancel;
 
   final String? name;
   final Color? color;
 
-  const TagEdition({
+  final String? hint;
+
+  const LabelEditor({
     super.key,
     required this.onConfirm,
     required this.onCancel,
     this.name,
     this.color,
+    this.hint,
   });
 
   @override
-  State<TagEdition> createState() => _TagEditionState();
+  State<LabelEditor> createState() => _TagEditionState();
 }
 
-class _TagEditionState extends State<TagEdition> {
+class _TagEditionState extends State<LabelEditor> {
   late TextEditingController _controller;
   late Color _color;
 
@@ -72,7 +75,7 @@ class _TagEditionState extends State<TagEdition> {
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
               border: InputBorder.none,
-              hintText: 'Tag name',
+              hintText: widget.hint,
               hintStyle: TextStyle(color: Colors.grey.withAlpha(200)),
             ),
             onChanged: (_) => setState(() {}),
