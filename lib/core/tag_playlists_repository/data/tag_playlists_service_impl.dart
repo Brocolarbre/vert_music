@@ -1,0 +1,52 @@
+import 'package:music_player/core/tag_playlists_repository/data/tag_playlists_data_source.dart';
+import 'package:music_player/core/tag_playlists_repository/domain/tag_playlist.dart';
+import 'package:music_player/core/tag_playlists_repository/domain/tag_playlists_service.dart';
+
+class TagPlaylistsServiceImpl implements TagPlaylistsService {
+  final String path;
+  final TagPlaylistsDataSource _dataSource = TagPlaylistsDataSource();
+
+  List<TagPlaylist> _tagPlaylists = [];
+
+  bool _loaded = false;
+
+  TagPlaylistsServiceImpl({ required this.path });
+
+  @override
+  Future<List<TagPlaylist>> getTagPlaylists() async {
+    await _load();
+    return _tagPlaylists;
+  }
+
+  @override
+  Future<void> createTagPlaylist(TagPlaylist playlist) async {
+    await _load();
+    _tagPlaylists.add(playlist);
+    await _save();
+  }
+
+  @override
+  Future<void> removeTagPlaylist(TagPlaylist playlist) async {
+    await _load();
+    _tagPlaylists.remove(playlist);
+    await _save();
+  }
+
+  @override
+  Future<void> editTagPlaylist(TagPlaylist playlist, TagPlaylist newPlaylist) async {
+    await _load();
+    _tagPlaylists[_tagPlaylists.indexOf(playlist)] = newPlaylist;
+    await _save();
+  }
+
+  Future<void> _load() async {
+    if (_loaded) return;
+
+    _tagPlaylists = await _dataSource.load(path);
+    _loaded = true;
+  }
+
+  Future<void> _save() async {
+    await _dataSource.save(path, _tagPlaylists);
+  }
+}
