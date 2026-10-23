@@ -1,8 +1,8 @@
 import 'package:music_player/core/tag_playlists_repository/data/tag_playlists_data_source.dart';
 import 'package:music_player/core/tag_playlists_repository/domain/tag_playlist.dart';
-import 'package:music_player/core/tag_playlists_repository/domain/tag_playlists_service.dart';
+import 'package:music_player/core/tag_playlists_repository/domain/tag_playlists_repository.dart';
 
-class TagPlaylistsServiceImpl implements TagPlaylistsService {
+class TagPlaylistsRepositoryImpl implements TagPlaylistsRepository {
   final String path;
   final TagPlaylistsDataSource _dataSource = TagPlaylistsDataSource();
 
@@ -10,7 +10,7 @@ class TagPlaylistsServiceImpl implements TagPlaylistsService {
 
   bool _loaded = false;
 
-  TagPlaylistsServiceImpl({ required this.path });
+  TagPlaylistsRepositoryImpl({ required this.path });
 
   @override
   Future<List<TagPlaylist>> getTagPlaylists() async {

@@ -1,6 +1,6 @@
 import 'package:music_player/core/tag_playlists_repository/domain/tag_playlist.dart';
 
-abstract class TagPlaylistsService {
+abstract class TagPlaylistsRepository {
   Future<List<TagPlaylist>> getTagPlaylists();
 
   Future<void> createTagPlaylist(TagPlaylist playlist);

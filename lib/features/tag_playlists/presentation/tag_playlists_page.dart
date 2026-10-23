@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/core/tag_playlists_repository/domain/tag_filter.dart';
 import 'package:music_player/core/tag_playlists_repository/domain/tag_playlist.dart';
-import 'package:music_player/core/tag_playlists_repository/domain/tag_playlists_service.dart';
+import 'package:music_player/core/tag_playlists_repository/domain/tag_playlists_repository.dart';
 import 'package:music_player/core/track_loader/domain/track.dart';
 import 'package:music_player/core/track_loader/domain/track_loader.dart';
 import 'package:music_player/core/track_repository/domain/track_repository.dart';
@@ -59,11 +59,11 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
       final trackRepository = context.read<TrackRepository>();
       final trackLoader = context.read<TrackLoader>();
       final trackTagsService = context.read<TrackTagsService>();
-      final tagPlaylistsService = context.read<TagPlaylistsService>();
+      final tagPlaylistsRepository = context.read<TagPlaylistsRepository>();
 
       final results = await Future.wait([
         trackTagsService.getTags(),
-        tagPlaylistsService.getTagPlaylists(),
+        tagPlaylistsRepository.getTagPlaylists(),
         trackRepository.getTracks(ApplicationPaths.musicDirectory),
       ]);
 
@@ -155,7 +155,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
       filter: filter,
     );
 
-    final tagPlaylistsService = context.read<TagPlaylistsService>();
+    final tagPlaylistsService = context.read<TagPlaylistsRepository>();
     await tagPlaylistsService.createTagPlaylist(tagPlaylist);
 
     if (!mounted) return;
@@ -178,12 +178,12 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
   }
 
   Future<void> _editPlaylist(String name, String newName, Color newColor, TagFilter newFilter) async {
-    final tagPlaylistsService = context.read<TagPlaylistsService>();
+    final tagPlaylistsService = context.read<TagPlaylistsRepository>();
     await tagPlaylistsService.editTagPlaylist(_getTagPlaylistFromName(name), TagPlaylist(name: newName, color: ColorUtils.colorToHexadecimal(newColor), filter: newFilter));
   }
 
   Future<void> _removePlaylist(String name) async {
-    final tagPlaylistsService = context.read<TagPlaylistsService>();
+    final tagPlaylistsService = context.read<TagPlaylistsRepository>();
     await tagPlaylistsService.removeTagPlaylist(_getTagPlaylistFromName(name));
 
     if (!mounted) return;
