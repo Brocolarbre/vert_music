@@ -330,7 +330,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                         });
                       },
                       name: _isEditingTagPlaylist ? _activePlaylist! : null,
-                      color: _isEditingTagPlaylist ? ColorUtils.hexadecimalToColor(_tagPlaylists.firstWhere((tagPlaylist) => tagPlaylist.name == _activePlaylist!).color) : null,
+                      color: _isEditingTagPlaylist ? ColorUtils.hexadecimalToColor(_getTagPlaylistFromName(_activePlaylist!).color) : null,
                       hint: 'Tag playlist name',
                     ),
                   ),
