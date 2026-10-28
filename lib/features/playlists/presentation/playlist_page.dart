@@ -1,30 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/core/playlists_repository/domain/playlist.dart';
-import 'package:music_player/core/track_loader/domain/track.dart';
-import 'package:music_player/core/track_loader/domain/track_loader.dart';
+import 'package:music_player/shared/features/track_browser/application/track_batch_loader.dart';
 import 'package:music_player/shared/features/track_browser/presentation/track_list_view.dart';
+import 'package:music_player/shared/features/track_player/presentation/track_player.dart';
 import 'package:provider/provider.dart';
-
-class PlaylistPageController extends ChangeNotifier {
-  final TrackLoader trackLoader;
-
-  final List<Track> _tracks = [];
-
-  List<Track> get tracks => _tracks;
-
-  PlaylistPageController({
-    required this.trackLoader,
-  });
-
-  Future<void> loadTracks(List<String> tracks) async {
-    final loadedTracks = await trackLoader.loadTracks(tracks);
-
-    _tracks.clear();
-    _tracks.addAll(loadedTracks);
-    
-    notifyListeners();
-  }
-}
 
 class PlaylistPage extends StatefulWidget {
   final Playlist playlist;
@@ -39,23 +18,120 @@ class PlaylistPage extends StatefulWidget {
 }
 
 class _PlaylistPageState extends State<PlaylistPage> {
+  late final ScrollController _scrollController;
+
   @override
   void initState() {
     super.initState();
-    _loadTracks();
+
+    _scrollController = ScrollController()..addListener(_onScroll);
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadUntilScrollable();
+    });
   }
 
-  void _loadTracks() {
-    context.read<PlaylistPageController>().loadTracks(widget.playlist.tracks.toList());
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+
+    final loader = context.read<TrackBatchLoader>();
+
+    if (loader.error != null) return;
+
+    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
+      loader.loadNextBatch();
+    }
+  }
+
+  Future<void> _loadUntilScrollable() async {
+    final loader = context.read<TrackBatchLoader>();
+
+    while (mounted) {
+      await WidgetsBinding.instance.endOfFrame;
+
+      if (!mounted) return;
+      if (loader.error != null) return;
+      if (loader.isLoading) continue;
+      if (!loader.hasMore) return;
+      if (!_scrollController.hasClients) return;
+      if (_scrollController.position.maxScrollExtent > 0) return;
+
+      await loader.loadNextBatch();
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final PlaylistPageController state = context.watch<PlaylistPageController>();
-
-    return SafeArea(
-      child: TrackListView(
-        tracks: state.tracks,
+    final loader = context.watch<TrackBatchLoader>();
+    
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(widget.playlist.name),
+      ),
+      body: SafeArea(
+        child: CustomScrollView(
+          controller: _scrollController,
+          slivers: [
+            TrackListView(
+              tracks: loader.tracks,
+              onTrackTap: (track, tracks) {
+                final player = context.read<TrackPlayerProvider>();
+      
+                player.setTrackList(tracks);
+                player.play();
+            
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => TrackPlayer(track: track),
+                  ),
+                );
+              },
+              showHeading: false,
+            ),
+            if (loader.error != null)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    children: [
+                      Text('Could not load tracks: ${loader.error}'),
+                      const SizedBox(height: 8),
+                      FilledButton(
+                        onPressed: loader.isLoading
+                            ? null
+                            : loader.loadNextBatch,
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            else if (loader.isLoading)
+              const SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Center(
+                    child: CircularProgressIndicator(),
+                  ),
+                ),
+              )
+            else if (loader.tracks.isEmpty && !loader.hasMore)
+              const SliverToBoxAdapter(
+                child: Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Text('This playlist is empty.'),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
