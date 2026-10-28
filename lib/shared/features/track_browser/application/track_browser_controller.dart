@@ -3,6 +3,7 @@ import 'package:music_player/core/track_loader/domain/track.dart';
 import 'package:music_player/core/track_loader/domain/track_loader.dart';
 import 'package:music_player/core/track_repository/domain/track_directory.dart';
 import 'package:music_player/core/track_repository/domain/track_repository.dart';
+import 'package:music_player/shared/features/track_browser/application/track_batch_loader.dart';
 
 enum TrackBrowserMode {
   tracks,
@@ -19,12 +20,14 @@ class TrackBrowserController extends ChangeNotifier {
   int _generationToken = 0;
   bool _isLoading = false;
   Object? _error;
+  bool _disposed = false;
 
   String? _path;
 
   List<TrackDirectory> _directories = [];
   List<String> _trackPaths = [];
-  final List<Track> _tracks = [];
+
+  TrackBatchLoader? _batchLoader;
 
   final List<String> _history = [];
 
@@ -37,19 +40,33 @@ class TrackBrowserController extends ChangeNotifier {
   String? get path => _path;
 
   List<TrackDirectory> get directories => List.unmodifiable(_directories);
-  List<Track> get tracks => List.unmodifiable(_tracks);
+  List<Track> get tracks => _batchLoader?.tracks ?? const [];
   List<String> get trackPaths => List.unmodifiable(_trackPaths);
 
-  bool get isLoading => _isLoading;
-  Object? get error => _error;
+  bool get isLoading => _isLoading || (_batchLoader?.isLoading ?? false);
+  Object? get error => _error ?? _batchLoader?.error;
 
-  bool get hasMore => _tracks.length < _trackPaths.length;
+  bool get hasMore => _batchLoader?.hasMore ?? false;
   bool get canGoBack => _history.isNotEmpty;
 
-  Future<void> open(String path) async {
-    if (_isLoading) {
-      return;
+  void _onBatchLoaderChanged() {
+    if (!_disposed) {
+      notifyListeners();
     }
+  }
+
+  void _replaceBatchLoader(TrackBatchLoader? loader) {
+    final previous = _batchLoader;
+
+    previous?.removeListener(_onBatchLoaderChanged);
+    _batchLoader = loader;
+    previous?.dispose();
+
+    loader?.addListener(_onBatchLoaderChanged);
+  }
+
+  Future<void> open(String path) async {
+    if (isLoading) return;
 
     final currentPath = _path;
     await _openPath(path);
@@ -60,28 +77,25 @@ class TrackBrowserController extends ChangeNotifier {
   }
 
   Future<void> goBack() async {
-    if (_history.isEmpty) {
-      return;
-    }
+    if (_history.isEmpty) return;
 
     final path = _history.removeLast();
     await _openPath(path);
   }
 
   Future<void> _openPath(String path) async {
-    if (_isLoading) {
-      return;
-    }
+    if (_isLoading) return;
 
     final generationToken = ++_generationToken;
 
     _path = path;
     _directories = [];
     _trackPaths = [];
-    _tracks.clear();
     _error = null;
-    _isLoading = true;
 
+    _replaceBatchLoader(null);
+
+    _isLoading = true;
     notifyListeners();
 
     try {
@@ -94,35 +108,35 @@ class TrackBrowserController extends ChangeNotifier {
 
       final directory = await directoryFuture;
       
-      if (generationToken != _generationToken) {
-        return;
-      }
+      if (generationToken != _generationToken) return;
 
-      final trackPaths = switch (mode) {
+      final paths = switch (mode) {
         TrackBrowserMode.tracks => await tracksFuture!,
         TrackBrowserMode.folders => directory.tracks,
       };
 
-      if (generationToken != _generationToken) {
-        return;
-      }
+      if (generationToken != _generationToken) return;
 
       _directories = directory.directories;
-      _trackPaths = trackPaths;
+      _trackPaths = paths;
 
-      await _loadNextBatch(generationToken);
+      final batchLoader = TrackBatchLoader(
+        tracksToLoad: paths,
+        batchSize: batchSize,
+        trackLoader: trackLoader,
+      );
 
-      if (generationToken != _generationToken) {
-        return;
-      }
+      _replaceBatchLoader(batchLoader);
+
+      await batchLoader.loadNextBatch();
+
+      if (generationToken != _generationToken) return;
     } catch (error) {
-      if (generationToken != _generationToken) {
-        return;
-      }
+      if (generationToken != _generationToken) return;
 
       _error = error;
     } finally {
-      if (generationToken == _generationToken) {
+      if (!_disposed && generationToken == _generationToken) {
         _isLoading = false;
         notifyListeners();
       }
@@ -130,45 +144,20 @@ class TrackBrowserController extends ChangeNotifier {
   }
 
   Future<void> loadNextBatch() async {
-    if (_isLoading || !hasMore) {
-      return;
-    }
+    if (_isLoading || !hasMore) return;
 
-    final generationToken = _generationToken;
-
-    _isLoading = true;
-    _error = null;
-    
-    notifyListeners();
-
-    try {
-      await _loadNextBatch(generationToken);
-    } catch (error) {
-      if (generationToken == _generationToken) {
-        _error = error;
-      }
-    } finally {
-      if (generationToken == _generationToken) {
-        _isLoading = false;
-        notifyListeners();
-      }
-    }
+    await _batchLoader?.loadNextBatch();
   }
 
-  Future<void> _loadNextBatch(int generationToken) async {
-    final start = _tracks.length;
+  @override
+  void dispose() {
+    _disposed = true;
+    _generationToken++;
 
-    final paths = _trackPaths.skip(start).take(batchSize).toList();
-    if (paths.isEmpty) {
-      return;
-    }
+    _batchLoader?.removeListener(_onBatchLoaderChanged);
+    _batchLoader?.dispose();
+    _batchLoader = null;
 
-    final batch = await trackLoader.loadTracks(paths);
-
-    if (generationToken != _generationToken) {
-      return;
-    }
-
-    _tracks.addAll(batch);
+    super.dispose();
   }
 }
