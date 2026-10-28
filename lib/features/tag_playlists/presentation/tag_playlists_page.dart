@@ -256,70 +256,79 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
               vertical: 4.0,
             ),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              //mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 if (!_isCreatingTagPlaylist && !_isEditingTagPlaylist) ...[
-                  Row(
-                    children: [
-                      DropdownButton<String>(
-                        hint: const Text('Select a playlist'),
-                        value: _activePlaylist,
-                        items: _tagPlaylists.map((tagPlaylist) {
-                          return DropdownMenuItem<String>(
-                            value: tagPlaylist.name,
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 12.0,
-                                  height: 12.0,
-                                  decoration: BoxDecoration(
-                                    color: ColorUtils.hexadecimalToColor(tagPlaylist.color),
-                                    shape: BoxShape.rectangle,
-                                    borderRadius: BorderRadiusGeometry.circular(6.0),
-                                  ),
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: DropdownButton<String>(
+                            isExpanded: true,
+                            hint: const Text('Select a playlist'),
+                            value: _activePlaylist,
+                            items: _tagPlaylists.map((tagPlaylist) {
+                              return DropdownMenuItem<String>(
+                                value: tagPlaylist.name,
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 12.0,
+                                      height: 12.0,
+                                      decoration: BoxDecoration(
+                                        color: ColorUtils.hexadecimalToColor(
+                                          tagPlaylist.color,
+                                        ),
+                                        borderRadius: BorderRadius.circular(2.0),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8.0),
+                                    Expanded(
+                                      child: Text(
+                                        tagPlaylist.name,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                SizedBox(width: 8.0),
-                                Text(
-                                  tagPlaylist.name,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ],
-                            ),
-                          );
-                        }).toList(),
-                        onChanged: _isLoading
-                          ? null
-                          : (tagPlaylistName) {
-                            if (tagPlaylistName == null) return;
-
-                            final tagPlaylist = _getTagPlaylistFromName(tagPlaylistName);
-
-                            setState(() {
-                              _selectedTags = Set.from(tagPlaylist.filter.tags);
-                              _selectedMatchMode = tagPlaylist.filter.mode;
-                              _activePlaylist = tagPlaylistName;
+                              );
+                            }).toList(),
+                            onChanged: _isLoading
+                                ? null
+                                : (tagPlaylistName) {
+                                    if (tagPlaylistName == null) return;
+                    
+                                    final tagPlaylist = _getTagPlaylistFromName(tagPlaylistName);
+                    
+                                    setState(() {
+                                      _selectedTags = Set.from(tagPlaylist.filter.tags);
+                                      _selectedMatchMode = tagPlaylist.filter.mode;
+                                      _activePlaylist = tagPlaylistName;
+                                    });
+                                  },
+                          ),
+                        ),
+                        if (_activePlaylist != null) ...[
+                          IconButton(
+                            visualDensity: VisualDensity.compact,
+                            onPressed: () {
+                              _removePlaylist(_activePlaylist!);
+                            },
+                            icon: Icon(Icons.delete),
+                          ),
+                          IconButton(
+                            visualDensity: VisualDensity.compact,
+                            onPressed: () {
+                              setState(() {
+                              _isEditingTagPlaylist = true;
                             });
-                          },
-                      ),
-                      if (_activePlaylist != null) ...[
-                        IconButton(
-                          visualDensity: VisualDensity.compact,
-                          onPressed: () {
-                            _removePlaylist(_activePlaylist!);
-                          },
-                          icon: Icon(Icons.delete),
-                        ),
-                        IconButton(
-                          visualDensity: VisualDensity.compact,
-                          onPressed: () {
-                            setState(() {
-                            _isEditingTagPlaylist = true;
-                          });
-                          },
-                          icon: Icon(Icons.edit),
-                        ),
-                      ]
-                    ],
+                            },
+                            icon: Icon(Icons.edit),
+                          ),
+                        ]
+                      ],
+                    ),
                   ),
                   FilledButton(
                     onPressed: _isLoading
