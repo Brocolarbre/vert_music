@@ -3,9 +3,11 @@ import 'package:music_player/core/track_loader/domain/track.dart';
 import 'package:music_player/core/track_loader/domain/track_loader.dart';
 import 'package:music_player/core/track_repository/domain/track_repository.dart';
 import 'package:music_player/shared/features/track_browser/application/track_browser_controller.dart';
-import 'package:music_player/shared/features/track_browser/presentation/folder_grid_item.dart';
+import 'package:music_player/shared/features/track_browser/domain/collection_item_data.dart';
+import 'package:music_player/shared/features/track_browser/presentation/collection_list_view.dart';
 import 'package:music_player/shared/features/track_browser/presentation/track_list_view.dart';
 import 'package:music_player/shared/features/track_player/domain/track_list.dart';
+import 'package:path/path.dart' as p;
 import 'package:provider/provider.dart';
 
 class TrackBrowser extends StatelessWidget {
@@ -218,20 +220,16 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
             ),
             SizedBox(
               height: 144.0,
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                itemCount: controller.directories.length,
-                itemBuilder: (context, index) {
-                  final directory = controller.directories[index];
-
-                  return FolderGridItem(
-                    key: ValueKey(directory.path),
-                    trackDirectory: directory,
+              child: CollectionListView(
+                collections: controller.directories.map(
+                  (directory) => CollectionItemData(
+                    title: p.basename(directory.path),
+                    subtitle: '${directory.tracks.length} tracks',
+                    icon: Icons.folder,
                     onTap: () => controller.open(directory.path),
-                  );
-                },
+                  )).toList(),
               ),
-            )
+            ),
           ],
         ),
       ),

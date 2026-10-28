@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-class FolderDescriptionWidget extends StatelessWidget {
+class CollectionDescription extends StatelessWidget {
   final String title;
-  final int trackCount;
+  final String subtitle;
 
-  const FolderDescriptionWidget({
+  const CollectionDescription({
     super.key,
     required this.title,
-    required this.trackCount,
+    required this.subtitle,
   });
 
   @override
@@ -24,9 +24,11 @@ class FolderDescriptionWidget extends StatelessWidget {
           textAlign: TextAlign.left,
         ),
         Text(
-          '$trackCount tracks',
-          style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+          subtitle,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.left,
+          style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
         ),
       ],
     );

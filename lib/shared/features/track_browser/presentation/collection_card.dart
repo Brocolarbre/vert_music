@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 
-class FolderCardWidget extends StatelessWidget {
-  const FolderCardWidget({ super.key });
+class CollectionCard extends StatelessWidget {
+  final IconData icon;
+
+  const CollectionCard({
+    super.key,
+    required this.icon,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +21,7 @@ class FolderCardWidget extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(24.0),
             child: Icon(
-              Icons.folder,
+              icon,
               size: 32.0,
               color: Colors.white,
             ),
