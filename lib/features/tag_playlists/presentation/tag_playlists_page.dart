@@ -10,8 +10,8 @@ import 'package:music_player/core/track_tags/domain/track_tags_service.dart';
 import 'package:music_player/features/tag_playlists/domain/tag_filtering.dart';
 import 'package:music_player/shared/features/track_browser/presentation/track_list_view.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_player.dart';
-import 'package:music_player/shared/widgets/label_editor.dart';
-import 'package:music_player/shared/widgets/tag_selection_view.dart';
+import 'package:music_player/shared/widgets/label/label_editor.dart';
+import 'package:music_player/shared/widgets/tag/tag_selection_view.dart';
 import 'package:music_player/utils/color_utils.dart';
 import 'package:music_player/utils/constants/application_paths.dart';
 import 'package:provider/provider.dart';
@@ -95,10 +95,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
   }
 
   List<Track> _getFilteredTracks() {
-    final filter = TagFilter(
-      tags: _selectedTags,
-      mode: _selectedMatchMode,
-    );
+    final filter = TagFilter(tags: _selectedTags, mode: _selectedMatchMode);
 
     return filterTracks(_tracks, filter);
   }
@@ -119,14 +116,12 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
     return _tagPlaylists.firstWhere((tagPlaylist) => tagPlaylist.name == name);
   }
 
-  Future<void> _createPlaylist(String name, Color color, TagFilter filter) async {
+  Future<void> _createTagPlaylist(String name, Color color, TagFilter filter) async {
     final normalizedName = name.trim();
 
     if (normalizedName.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Playlist name cannot be empty.'),
-        ),
+        const SnackBar(content: Text('Playlist name cannot be empty.')),
       );
       return;
     }
@@ -169,23 +164,17 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
     if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Playlist "${tagPlaylist.name}" created.',
-        ),
-      ),
+      SnackBar(content: Text('Playlist "${tagPlaylist.name}" created.')),
     );
   }
 
-  Future<void> _editPlaylist(String name, String newName, Color newColor, TagFilter newFilter) async {
+  Future<void> _editTagPlaylist(String name, String newName, Color newColor, TagFilter newFilter) async {
     final tagPlaylistsService = context.read<TagPlaylistsRepository>();
     final normalizedName = newName.trim();
 
     if (normalizedName.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Playlist name cannot be empty.'),
-        ),
+        const SnackBar(content: Text('Playlist name cannot be empty.')),
       );
       return;
     }
@@ -220,7 +209,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
     });
   }
 
-  Future<void> _removePlaylist(String name) async {
+  Future<void> _removeTagPlaylist(String name) async {
     final tagPlaylistsService = context.read<TagPlaylistsRepository>();
     await tagPlaylistsService.removeTagPlaylist(_getTagPlaylistFromName(name));
 
@@ -234,13 +223,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
 
     if (!mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Playlist $name removed.',
-        ),
-      ),
-    );
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Playlist $name removed.')));
   }
 
   @override
@@ -251,12 +234,8 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 8.0,
-              vertical: 4.0,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
             child: Row(
-              //mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 if (!_isCreatingTagPlaylist && !_isEditingTagPlaylist) ...[
                   Expanded(
@@ -298,9 +277,9 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                                 ? null
                                 : (tagPlaylistName) {
                                     if (tagPlaylistName == null) return;
-                    
+
                                     final tagPlaylist = _getTagPlaylistFromName(tagPlaylistName);
-                    
+
                                     setState(() {
                                       _selectedTags = Set.from(tagPlaylist.filter.tags);
                                       _selectedMatchMode = tagPlaylist.filter.mode;
@@ -313,7 +292,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                           IconButton(
                             visualDensity: VisualDensity.compact,
                             onPressed: () {
-                              _removePlaylist(_activePlaylist!);
+                              _removeTagPlaylist(_activePlaylist!);
                             },
                             icon: Icon(Icons.delete),
                           ),
@@ -321,23 +300,23 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                             visualDensity: VisualDensity.compact,
                             onPressed: () {
                               setState(() {
-                              _isEditingTagPlaylist = true;
-                            });
+                                _isEditingTagPlaylist = true;
+                              });
                             },
                             icon: Icon(Icons.edit),
                           ),
-                        ]
+                        ],
                       ],
                     ),
                   ),
                   FilledButton(
                     onPressed: _isLoading
-                      ? null
-                      : () {
-                        setState(() {
-                          _isCreatingTagPlaylist = true;
-                        });
-                      },
+                        ? null
+                        : () {
+                            setState(() {
+                              _isCreatingTagPlaylist = true;
+                            });
+                          },
                     child: const Text('Create playlist'),
                   ),
                 ] else
@@ -345,19 +324,28 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                     child: LabelEditor(
                       onConfirm: (name, color) async {
                         if (_isCreatingTagPlaylist) {
-                          await _createPlaylist(name, color, TagFilter(
-                            tags: Set<String>.unmodifiable(_selectedTags),
-                            mode: _selectedMatchMode,
-                          ));
+                          await _createTagPlaylist(
+                            name,
+                            color,
+                            TagFilter(
+                              tags: Set<String>.unmodifiable(_selectedTags),
+                              mode: _selectedMatchMode,
+                            ),
+                          );
                         } else {
-                          await _editPlaylist(_activePlaylist!, name, color, TagFilter(
-                            tags: Set<String>.unmodifiable(_selectedTags),
-                            mode: _selectedMatchMode,
-                          ));
+                          await _editTagPlaylist(
+                            _activePlaylist!,
+                            name,
+                            color,
+                            TagFilter(
+                              tags: Set<String>.unmodifiable(_selectedTags),
+                              mode: _selectedMatchMode,
+                            ),
+                          );
                         }
 
                         if (!mounted) return;
-                    
+
                         setState(() {
                           _isCreatingTagPlaylist = false;
                           _isEditingTagPlaylist = false;
@@ -366,7 +354,9 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                       onCancel: () {
                         setState(() {
                           if (_isEditingTagPlaylist) {
-                            final tagPlaylist = _getTagPlaylistFromName(_activePlaylist!);
+                            final tagPlaylist = _getTagPlaylistFromName(
+                              _activePlaylist!,
+                            );
 
                             _selectedTags = Set.from(tagPlaylist.filter.tags);
                             _selectedMatchMode = tagPlaylist.filter.mode;
@@ -377,7 +367,9 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                         });
                       },
                       name: _isEditingTagPlaylist ? _activePlaylist! : null,
-                      color: _isEditingTagPlaylist ? ColorUtils.hexadecimalToColor(_getTagPlaylistFromName(_activePlaylist!).color) : null,
+                      color: _isEditingTagPlaylist
+                          ? ColorUtils.hexadecimalToColor(_getTagPlaylistFromName(_activePlaylist!).color)
+                          : null,
                       hint: 'Tag playlist name',
                     ),
                   ),
@@ -417,18 +409,18 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
             child: _isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : _error != null
-                    ? const SizedBox.shrink()
-                    : TagSelectionView(
-                        tags: _tags,
-                        selectedTags: _selectedTags,
-                        onToggle: _toggleTag,
-                      ),
+                ? const SizedBox.shrink()
+                : TagSelectionView(
+                    tags: _tags,
+                    selectedTags: _selectedTags,
+                    onToggle: _toggleTag,
+                  ),
           ),
           const Divider(height: 1.0),
           Expanded(
             child: _isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : _error != null
+                ? const Center(child: CircularProgressIndicator())
+                : _error != null
                 ? Center(
                     child: Padding(
                       padding: const EdgeInsets.all(16.0),
@@ -446,30 +438,28 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                     ),
                   )
                 : filteredTracks.isEmpty
-                    ? const Center(
-                        child: Text('No tracks match the selected tags.'),
-                      )
-                    : CustomScrollView(
-                        slivers: [
-                          TrackListView(
-                            tracks: filteredTracks,
-                            onTrackTap: (track, trackList) {
-                              final player = context.read<TrackPlayerProvider>();
+                ? const Center(
+                    child: Text('No tracks match the selected tags.'),
+                  )
+                : CustomScrollView(
+                    slivers: [
+                      TrackListView(
+                        tracks: filteredTracks,
+                        onTrackTap: (track, trackList) {
+                          final player = context.read<TrackPlayerProvider>();
 
-                              player.setTrackList(trackList);
-                              player.play();
+                          player.setTrackList(trackList);
+                          player.play();
 
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => TrackPlayer(
-                                    track: track,
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ],
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => TrackPlayer(track: track),
+                            ),
+                          );
+                        },
                       ),
+                    ],
+                  ),
           ),
         ],
       ),

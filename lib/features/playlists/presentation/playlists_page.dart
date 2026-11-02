@@ -61,28 +61,57 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
   @override
   Widget build(BuildContext context) {
     return SafeArea(
-      child: CollectionGridView(
-        collections: _playlists.map(
-          (playlist) => CollectionItemData(
-            title: playlist.name,
-            subtitle: '${playlist.tracks.length} tracks',
-            icon: Icons.format_list_bulleted,
-            onTap: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => ChangeNotifierProvider(
-                    create: (_) => TrackBatchLoader(
-                      tracksToLoad: playlist.tracks.toList(),
-                      batchSize: 10,
-                      trackLoader: context.read<TrackLoader>(),
-                    )..loadNextBatch(),
-                    child: PlaylistPage(playlist: playlist),
-                  ),
+      child: Column(
+        children: [
+          if (_isLoading)
+            Center(
+              child: CircularProgressIndicator(),
+            )
+          else if (_error != null)
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('Could not load playlists: $_error'),
+                    const SizedBox(height: 8),
+                    FilledButton(
+                      onPressed: _isLoading ? null : _loadData,
+                      child: const Text('Retry'),
+                    ),
+                  ],
                 ),
-              );
-            },
-          )
-        ).toList(),
+              ),
+            )
+          else if (_playlists.isEmpty)
+            Center(
+              child: Text('No playlists found.'),
+            ),
+          CollectionGridView(
+            collections: _playlists.map(
+              (playlist) => CollectionItemData(
+                title: playlist.name,
+                subtitle: '${playlist.tracks.length} tracks',
+                icon: Icons.format_list_bulleted,
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => ChangeNotifierProvider(
+                        create: (_) => TrackBatchLoader(
+                          tracksToLoad: playlist.tracks.toList(),
+                          batchSize: 10,
+                          trackLoader: context.read<TrackLoader>(),
+                        )..loadNextBatch(),
+                        child: PlaylistPage(playlist: playlist),
+                      ),
+                    ),
+                  );
+                },
+              )
+            ).toList(),
+          ),
+        ],
       ),
     );
   }

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:music_player/core/track_loader/domain/track.dart';
 import 'package:music_player/core/track_tags/domain/track_tag.dart';
 import 'package:music_player/core/track_tags/domain/track_tags_service.dart';
-import 'package:music_player/shared/widgets/tag_selection_view.dart';
+import 'package:music_player/shared/widgets/tag/tag_selection_view.dart';
 import 'package:provider/provider.dart';
 
 class EditTrackTagsPage extends StatefulWidget {
