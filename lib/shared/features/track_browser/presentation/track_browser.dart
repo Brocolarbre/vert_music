@@ -219,7 +219,7 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
               ),
             ),
             SizedBox(
-              height: 144.0,
+              height: 148.0,
               child: CollectionListView(
                 collections: controller.directories.map(
                   (directory) => CollectionItemData(
@@ -227,6 +227,7 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
                     subtitle: '${directory.tracks.length} tracks',
                     icon: Icons.folder,
                     onTap: () => controller.open(directory.path),
+                    onLongPress: () {},
                   )).toList(),
               ),
             ),

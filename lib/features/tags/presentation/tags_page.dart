@@ -2,10 +2,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:music_player/core/track_tags/domain/track_tag.dart';
 import 'package:music_player/core/track_tags/domain/track_tags_service.dart';
+import 'package:music_player/shared/features/track_browser/presentation/track_selector.dart';
 import 'package:music_player/shared/widgets/label/label_editor.dart';
 import 'package:music_player/features/tags/presentation/tag_main_bar.dart';
 import 'package:music_player/features/tags/presentation/tag_selection_bar.dart';
-import 'package:music_player/shared/features/track_browser/presentation/select_tracks_page.dart';
 import 'package:music_player/shared/widgets/tag/tag_selection_view.dart';
 import 'package:music_player/utils/color_utils.dart';
 import 'package:music_player/utils/constants/application_paths.dart';
@@ -187,11 +187,27 @@ class _TagsPage extends State<TagsPage> {
                         }
                       }
 
-                      final selectedTracks = await Navigator.of(context).push<Set<String>>(
+                      Set<String>? selectedTracks;
+
+                      await Navigator.of(context).push(
                         MaterialPageRoute(
-                          builder: (_) => SelectTracksPage(
-                            path: ApplicationPaths.musicDirectory,
-                            initiallySelectedTrackPaths: initiallySelectedTracks,
+                          builder: (_) => Scaffold(
+                            appBar: AppBar(
+                              title: Text('Select tracks'),
+                            ),
+                            body: SafeArea(
+                              child: TrackSelector(
+                                path: ApplicationPaths.musicDirectory,
+                                initiallySelectedTracks: initiallySelectedTracks,
+                                onConfirm: (tracks) {
+                                  selectedTracks = tracks;
+                                  Navigator.of(context).pop();
+                                },
+                                onCancel: () {
+                                  Navigator.of(context).pop();
+                                },
+                              ),
+                            ),
                           ),
                         ),
                       );
@@ -201,9 +217,9 @@ class _TagsPage extends State<TagsPage> {
                       }
 
                       if (selectedTagObjects.length == 1) {
-                        await state.setTagTracks(selectedTagObjects.single, selectedTracks);
+                        await state.setTagTracks(selectedTagObjects.single, selectedTracks!);
                       } else {
-                        await state.addTagsToTracks(selectedTracks.toList(), selectedTagObjects.toList());
+                        await state.addTagsToTracks(selectedTracks!.toList(), selectedTagObjects.toList());
                       }
 
                       setState(() {
