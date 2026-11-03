@@ -244,11 +244,12 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
     if (!mounted) return false;
 
     final updatedTagPlaylists = await playlistsRepository.getPlaylists();
+
+    if (!mounted) return false;
+
     setState(() {
       _playlists = updatedTagPlaylists;
     });
-
-    if (!mounted) return false;
 
     _displaySnackBar('Playlist "${playlist.name}" created.');
     return true;
@@ -265,12 +266,13 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
     if (!mounted) return;
 
     final updatedPlaylists = await playlistsRepository.getPlaylists();
+
+    if (!mounted) return;
+    
     setState(() {
       _selectedPlaylists.clear();
       _playlists = updatedPlaylists;
     });
-
-    if (!mounted) return;
 
     if (playlistsToRemove.length == 1) {
       _displaySnackBar('Playlist "${playlistsToRemove.first}" removed.');

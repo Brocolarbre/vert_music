@@ -289,8 +289,6 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
   }
 
   Future<void> _loadData() async {
-    if (!mounted) return;
-
     setState(() {
       _isLoading = true;
       _error = null;
@@ -397,12 +395,13 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
     if (!mounted) return;
 
     final updatedTagPlaylists = await tagPlaylistsRepository.getTagPlaylists();
+
+    if (!mounted) return;
+
     setState(() {
       _activePlaylist = tagPlaylist.name;
       _tagPlaylists = updatedTagPlaylists;
     });
-
-    if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('Playlist "${tagPlaylist.name}" created.')),
@@ -457,12 +456,13 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
     if (!mounted) return;
 
     final updatedTagPlaylists = await tagPlaylistsRepository.getTagPlaylists();
+
+    if (!mounted) return;
+
     setState(() {
       _activePlaylist = null;
       _tagPlaylists = updatedTagPlaylists;
     });
-
-    if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Playlist $name removed.')));
   }

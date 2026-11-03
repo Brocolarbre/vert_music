@@ -7,28 +7,20 @@ import 'package:path_provider/path_provider.dart';
 
 class TrackMetadataCacheDataSource {
   Future<Map<String, TrackMetadata>> load() async {
-    try {
-      final file = await _getCacheFile();
-      if (!await file.exists()) return {};
+    final file = await _getCacheFile();
+    if (!await file.exists()) return {};
 
-      final json = await file.readAsString();
-      if (json.isEmpty) return {};
+    final json = await file.readAsString();
+    if (json.isEmpty) return {};
 
-      final decoded = jsonDecode(json) as Map<String, dynamic>;
-      final result = <String, TrackMetadata>{};
+    final decoded = jsonDecode(json) as Map<String, dynamic>;
+    final result = <String, TrackMetadata>{};
 
-      for (final entry in decoded.entries) {
-        try {
-          result[entry.key] = TrackMetadataMapper.fromJson(Map<String, dynamic>.from(entry.value as Map));
-        } catch (_) {
-
-        }
-      }
-
-      return result;
-    } catch (_) {
-      return {};
+    for (final entry in decoded.entries) {
+      result[entry.key] = TrackMetadataMapper.fromJson(Map<String, dynamic>.from(entry.value as Map));
     }
+
+    return result;
   }
 
   Future<void> save(Map<String, TrackMetadata> metadata) async {

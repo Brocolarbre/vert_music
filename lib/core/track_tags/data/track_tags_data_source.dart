@@ -5,35 +5,27 @@ import 'package:music_player/utils/file_utils.dart';
 
 class TrackTagsDataSource {
   Future<Map<String, TrackTag>> loadTags(String path) async {
-    try {
-      String file = await FileUtils.readFileString(path);
-      if (file.isEmpty) return {};
+    String file = await FileUtils.readFileString(path);
+    if (file.isEmpty) return {};
 
-      Map<String, dynamic> json = jsonDecode(file);
-      return json.map((key, value) => MapEntry(key, TrackTag(name: key, color: value['color'])));
-    } catch (error) {
-      return {};
-    }
+    Map<String, dynamic> json = jsonDecode(file);
+    return json.map((key, value) => MapEntry(key, TrackTag(name: key, color: value['color'])));
   }
 
   Future<Map<String, List<String>>> loadTracksTags(String path) async {
-    try {
-      String file = await FileUtils.readFileString(path);
-      if (file.isEmpty) return {};
+    String file = await FileUtils.readFileString(path);
+    if (file.isEmpty) return {};
 
-      Map<String, dynamic> json = jsonDecode(file);
-      return json.map((key, value) => MapEntry(key, List<String>.from(value)));
-    } catch (error) {
-      return {};
-    }
+    Map<String, dynamic> json = jsonDecode(file);
+    return json.map((key, value) => MapEntry(key, List<String>.from(value)));
   }
 
-  Future<bool> saveTags(String path, List<TrackTag> tags) async {
+  Future<void> saveTags(String path, List<TrackTag> tags) async {
     final json = { for (final tag in tags) tag.name: { 'color': tag.color, } };
-    return FileUtils.writeFileString(path, jsonEncode(json));
+    FileUtils.writeFileString(path, jsonEncode(json));
   }
 
-  Future<bool> saveTracksTags(String path, Map<String, List<String>> tracksTags) async {
-    return FileUtils.writeFileString(path, jsonEncode(tracksTags));
+  Future<void> saveTracksTags(String path, Map<String, List<String>> tracksTags) async {
+    FileUtils.writeFileString(path, jsonEncode(tracksTags));
   }
 }

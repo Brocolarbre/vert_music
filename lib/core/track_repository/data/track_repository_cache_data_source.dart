@@ -7,22 +7,18 @@ import 'package:path_provider/path_provider.dart';
 
 class TrackRepositoryCacheDataSource {
   Future<Map<String, TrackDirectory>> load() async {
-    try {
-      final file = await _getCacheFile();
-      if (!await file.exists()) return {};
+    final file = await _getCacheFile();
+    if (!await file.exists()) return {};
 
-      final json = await file.readAsString();
-      if (json.isEmpty) return {};
+    final json = await file.readAsString();
+    if (json.isEmpty) return {};
 
-      final decoded = jsonDecode(json) as Map<String, dynamic>;
+    final decoded = jsonDecode(json) as Map<String, dynamic>;
 
-      return {
-        for (final entry in decoded.entries)
-          entry.key: TrackDirectoryMapper.fromJson(Map<String, dynamic>.from(entry.value as Map)),
-      };
-    } catch (_) {
-      return {};
-    }
+    return {
+      for (final entry in decoded.entries)
+        entry.key: TrackDirectoryMapper.fromJson(Map<String, dynamic>.from(entry.value as Map)),
+    };
   }
 
   Future<void> save(Map<String, TrackDirectory> directories) async {

@@ -14,16 +14,12 @@ class FileUtils {
     return file.readAsString();
   }
 
-  static Future<bool> writeFileString(String path, String content) async {
-    try {
-      Directory directory = await getApplicationDocumentsDirectory();
-      File file = File('${directory.path}/$path');
-      await file.parent.create(recursive: true);
-      await file.writeAsString(content);
-      return true;
-    } catch (error) {
-      return false;
-    }
+  static Future<void> writeFileString(String path, String content) async {
+    Directory directory = await getApplicationDocumentsDirectory();
+    File file = File('${directory.path}/$path');
+
+    await file.parent.create(recursive: true);
+    await file.writeAsString(content);
   }
 
   static Future<Uint8List> readFileBytes(String path) async {
@@ -37,15 +33,11 @@ class FileUtils {
     return file.readAsBytes();
   }
 
-  static Future<bool> writeFileBytes(String path, Uint8List content) async {
-    try {
-      Directory directory = await getApplicationDocumentsDirectory();
-      File file = File('${directory.path}/$path');
-      await file.parent.create(recursive: true);
-      await file.writeAsBytes(content);
-      return true;
-    } catch (error) {
-      return false;
-    }
+  static Future<void> writeFileBytes(String path, Uint8List content) async {
+    Directory directory = await getApplicationDocumentsDirectory();
+    File file = File('${directory.path}/$path');
+
+    await file.parent.create(recursive: true);
+    await file.writeAsBytes(content);
   }
 }

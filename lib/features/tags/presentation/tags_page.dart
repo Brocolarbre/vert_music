@@ -31,6 +31,7 @@ class _TagsPage extends State<TagsPage> {
   @override
   void initState() {
     super.initState();
+    
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<TagsPageController>().load();
     });
@@ -145,6 +146,8 @@ class _TagsPage extends State<TagsPage> {
                       } else {
                         await state.addTagsToTracks(selectedTracks!.toList(), selectedTagObjects.toList());
                       }
+
+                      if (!mounted) return;
 
                       setState(() {
                         _selectedTags.clear();

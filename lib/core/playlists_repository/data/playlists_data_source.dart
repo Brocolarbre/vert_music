@@ -6,19 +6,15 @@ import 'package:music_player/utils/file_utils.dart';
 
 class PlaylistsDataSource {
   Future<List<Playlist>> load(String path) async {
-    try {
-      String file = await FileUtils.readFileString(path);
-      if (file.isEmpty) return [];
+    String file = await FileUtils.readFileString(path);
+    if (file.isEmpty) return [];
 
-      final List<dynamic> json = jsonDecode(file);
-      return json.map((item) => PlaylistMapper.fromJson(item as Map<String, dynamic>)).toList();
-    } catch (error) {
-      return [];
-    }
+    final List<dynamic> json = jsonDecode(file);
+    return json.map((item) => PlaylistMapper.fromJson(item as Map<String, dynamic>)).toList();
   }
 
-  Future<bool> save(String path, List<Playlist> playlists) async {
+  Future<void> save(String path, List<Playlist> playlists) async {
     final json = playlists.map((playlist) => PlaylistMapper.toJson(playlist)).toList();
-    return FileUtils.writeFileString(path, jsonEncode(json));
+    FileUtils.writeFileString(path, jsonEncode(json));
   }
 }

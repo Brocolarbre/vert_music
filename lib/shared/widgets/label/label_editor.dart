@@ -62,11 +62,11 @@ class _TagEditionState extends State<LabelEditor> {
               ),
             );
 
-            if (selectedColor != null) {
-              setState(() {
-                _color = selectedColor;
-              });
-            }
+            if (selectedColor == null || !mounted) return;
+
+            setState(() {
+              _color = selectedColor;
+            });
           }
         ),
         Expanded(
