@@ -25,6 +25,4 @@ class Cache<K, V> {
   Future<void> save(Future<void> Function(Map<K, V>) write) async {
     await write(_data);
   }
-
-  void map() {}
 }

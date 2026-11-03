@@ -6,14 +6,6 @@ import 'package:music_player/core/track_metadata/domain/track_metadata.dart';
 import 'package:path_provider/path_provider.dart';
 
 class TrackMetadataCacheDataSource {
-  Future<File> _getCacheFile() async {
-    final directory = await getApplicationSupportDirectory();
-    final cacheDirectory = Directory('${directory.path}/cache');
-
-    await cacheDirectory.create(recursive: true);
-    return File('${cacheDirectory.path}/track_metadata.json');
-  }
-
   Future<Map<String, TrackMetadata>> load() async {
     try {
       final file = await _getCacheFile();
@@ -49,5 +41,13 @@ class TrackMetadataCacheDataSource {
     final temporaryFile = File('${file.path}.tmp');
     await temporaryFile.writeAsString(jsonEncode(json), flush: true);
     await temporaryFile.rename(file.path);
+  }
+
+  Future<File> _getCacheFile() async {
+    final directory = await getApplicationSupportDirectory();
+    final cacheDirectory = Directory('${directory.path}/cache');
+
+    await cacheDirectory.create(recursive: true);
+    return File('${cacheDirectory.path}/track_metadata.json');
   }
 }

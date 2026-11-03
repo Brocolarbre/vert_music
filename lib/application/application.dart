@@ -10,8 +10,9 @@ import 'package:music_player/features/folders/presentation/folders_page.dart';
 import 'package:music_player/features/playlists/presentation/playlists_page.dart';
 import 'package:music_player/features/tag_playlists/presentation/tag_playlists_page.dart';
 import 'package:music_player/features/tags/presentation/tags_page.dart';
+import 'package:music_player/features/tags/presentation/tags_page_controller.dart';
 import 'package:music_player/features/tracks/presentation/tracks_page.dart';
-import 'package:music_player/shared/features/track_player/presentation/track_player.dart';
+import 'package:music_player/shared/features/track_player/presentation/track_player_controller.dart';
 import 'package:provider/provider.dart';
 
 class Application extends StatelessWidget {
@@ -29,8 +30,8 @@ class Application extends StatelessWidget {
         Provider<TrackTagsService>.value(value: dependencies.trackTagsService),
         Provider<TagPlaylistsRepository>.value(value: dependencies.tagPlaylistsService),
         Provider<TrackLoader>.value(value: dependencies.trackLoader),
-        ChangeNotifierProvider(create: (_) => TagsPageProvider(tagsService: dependencies.trackTagsService)),
-        ChangeNotifierProvider(create: (_) => TrackPlayerProvider(trackPlayerService: dependencies.trackPlayerService)),
+        ChangeNotifierProvider(create: (_) => TagsPageController(tagsService: dependencies.trackTagsService)),
+        ChangeNotifierProvider(create: (_) => TrackPlayerController(trackPlayerService: dependencies.trackPlayerService)),
       ],
       child: MaterialApp(
         title: 'Music Player',

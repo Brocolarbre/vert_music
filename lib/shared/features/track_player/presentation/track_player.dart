@@ -1,118 +1,8 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:music_player/core/track_loader/domain/track.dart';
-import 'package:music_player/shared/features/track_player/domain/track_list.dart';
-import 'package:music_player/shared/features/track_player/domain/track_player_service.dart';
+import 'package:music_player/shared/features/track_player/presentation/track_player_controller.dart';
 import 'package:music_player/utils/time_utils.dart';
 import 'package:provider/provider.dart';
-
-class TrackPlayerProvider extends ChangeNotifier {
-  final TrackPlayerService trackPlayerService;
-  TrackList trackList = TrackList([], -1);
-  int playProgress = 0;
-  bool playing = false;
-  bool seeking = false;
-  late final StreamSubscription _progressSubscription;
-  late final StreamSubscription _completeSubscription;
-
-  TrackPlayerProvider({ required this.trackPlayerService }) {
-    _progressSubscription = trackPlayerService.progressStream.listen((duration) {
-      if (seeking) {
-        return;
-      }
-
-      playProgress = duration.inMilliseconds;
-      notifyListeners();
-    });
-
-    _completeSubscription = trackPlayerService.completeStream.listen((_) async {
-      if (trackList.tracks.isEmpty) {
-        return;
-      }
-      
-      trackList.selectNextTrack();
-      playProgress = 0;
-      play();
-    });
-  }
-
-  @override
-  void dispose() {
-    _progressSubscription.cancel();
-    _completeSubscription.cancel();
-    trackPlayerService.dispose();
-    super.dispose();
-  }
-
-  Future<void> play() async {
-    if (trackList.tracks.isEmpty) {
-      return;
-    }
-
-    playing = true;
-    notifyListeners();
-    await trackPlayerService.play(trackList.getCurrentTrack());
-  }
-
-  Future<void> pause() async {
-    playing = false;
-    notifyListeners();
-    await trackPlayerService.pause();
-  }
-
-  Future<void> setPlayProgress(int progress) async {
-    playProgress = progress;
-    notifyListeners();
-
-    await trackPlayerService.setPlayProgress(progress);
-    seeking = false;
-    notifyListeners();
-  }
-
-  void setTrackList(TrackList trackList) {
-    this.trackList = trackList;
-    notifyListeners();
-  }
-
-  Future<void> nextTrack() async {
-    if (trackList.tracks.isEmpty) {
-      return;
-    }
-
-    trackList.selectNextTrack();
-
-    playProgress = 0;
-    playing = true;
-
-    notifyListeners();
-
-    await trackPlayerService.play(trackList.getCurrentTrack());
-  }
-
-  Future<void> previousTrack() async {
-    if (trackList.tracks.isEmpty) {
-      return;
-    }
-
-    trackList.selectPreviousTrack();
-
-    playProgress = 0;
-    playing = true;
-
-    notifyListeners();
-    await trackPlayerService.play(trackList.getCurrentTrack());
-  }
-
-  void updatePlayProgress(int progress) {
-    playProgress = progress;
-    notifyListeners();
-  }
-
-  void startSeeking() {
-    seeking = true;
-  }
-}
 
 class TrackPlayer extends StatefulWidget {
   final Track track;
@@ -126,7 +16,7 @@ class TrackPlayer extends StatefulWidget {
 class _TrackPlayerState extends State<TrackPlayer> {
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<TrackPlayerProvider>();
+    final state = context.watch<TrackPlayerController>();
     Track currentTrack = state.trackList.getCurrentTrack();
 
     double sliderValue = currentTrack.metadata.duration > 0 ? (state.playProgress / currentTrack.metadata.duration).clamp(0.0, 1.0) : 0.0;
@@ -230,9 +120,9 @@ class _TrackPlayerState extends State<TrackPlayer> {
                         IconButton(
                           padding: EdgeInsets.all(0.0),
                           iconSize: 48.0,
-                          icon: Icon(state.playing ? Icons.pause : Icons.play_arrow),
+                          icon: Icon(state.isPlaying ? Icons.pause : Icons.play_arrow),
                           onPressed: () {
-                            state.playing ? state.pause() : state.play();
+                            state.isPlaying ? state.pause() : state.play();
                           },
                         ),
                         IconButton(

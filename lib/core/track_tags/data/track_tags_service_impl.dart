@@ -9,20 +9,14 @@ class TrackTagsServiceImpl implements TrackTagsService {
   final TrackTagsDataSource _dataSource = TrackTagsDataSource();
 
   Map<String, TrackTag> _tags = {};
-  Map<String, List<String>> _trackTags = {};
+  Map<String, List<String>> _tracksTags = {};
 
-  bool _loaded = false;
+  bool _isLoaded = false;
 
-  TrackTagsServiceImpl({ required this.tagsPath, required this.tracksTagsPath });
-
-  Future<void> _load() async {
-    if (_loaded) return;
-
-    _tags = await _dataSource.loadTags(tagsPath);
-    _trackTags = await _dataSource.loadTrackTags(tracksTagsPath);
-
-    _loaded = true;
-  }
+  TrackTagsServiceImpl({
+    required this.tagsPath,
+    required this.tracksTagsPath
+  });
 
   @override
   Future<List<TrackTag>> getTags() async {
@@ -34,7 +28,7 @@ class TrackTagsServiceImpl implements TrackTagsService {
   Future<List<TrackTag>> getTrackTags(String trackPath) async {
     await _load();
 
-    final tagNames = _trackTags[trackPath] ?? [];
+    final tagNames = _tracksTags[trackPath] ?? [];
     return tagNames.map((name) => _tags[name]).whereType<TrackTag>().toList();
   }
 
@@ -43,7 +37,7 @@ class TrackTagsServiceImpl implements TrackTagsService {
     await _load();
 
     return {
-      for (final entry in _trackTags.entries)
+      for (final entry in _tracksTags.entries)
         entry.key: entry.value.map((name) => _tags[name]).whereType<TrackTag>().toList(),
     };
   }
@@ -52,14 +46,14 @@ class TrackTagsServiceImpl implements TrackTagsService {
   Future<List<String>> getTagTracks(TrackTag tag) async {
     await _load();
 
-    return _trackTags.entries.where((entry) => entry.value.contains(tag.name)).map((entry) => entry.key).toList();
+    return _tracksTags.entries.where((entry) => entry.value.contains(tag.name)).map((entry) => entry.key).toList();
   }
 
   @override
   Future<void> addTrackTag(String trackPath, String tagName) async {
     await _load();
 
-    final tags = _trackTags.putIfAbsent(trackPath, () => []);
+    final tags = _tracksTags.putIfAbsent(trackPath, () => []);
 
     if (!tags.contains(tagName)) {
       tags.add(tagName);
@@ -71,7 +65,7 @@ class TrackTagsServiceImpl implements TrackTagsService {
   Future<void> removeTrackTag(String trackPath, String tagName) async {
     await _load();
 
-    final tags = _trackTags[trackPath];
+    final tags = _tracksTags[trackPath];
 
     if (tags == null) {
       return;
@@ -80,7 +74,7 @@ class TrackTagsServiceImpl implements TrackTagsService {
     tags.remove(tagName);
 
     if (tags.isEmpty) {
-      _trackTags.remove(trackPath);
+      _tracksTags.remove(trackPath);
     }
 
     await _saveTracksTags();
@@ -101,7 +95,7 @@ class TrackTagsServiceImpl implements TrackTagsService {
 
     _tags.remove(tag.name);
 
-    for (final tags in _trackTags.values) {
+    for (final tags in _tracksTags.values) {
       tags.remove(tag.name);
     }
 
@@ -114,7 +108,7 @@ class TrackTagsServiceImpl implements TrackTagsService {
     await _load();
 
     if (tag.name != newTag.name) {
-      for (final tags in _trackTags.values) {
+      for (final tags in _tracksTags.values) {
         final index = tags.indexOf(tag.name);
 
         if (index != -1) {
@@ -131,11 +125,20 @@ class TrackTagsServiceImpl implements TrackTagsService {
     await _saveTracksTags();
   }
 
+  Future<void> _load() async {
+    if (_isLoaded) return;
+
+    _tags = await _dataSource.loadTags(tagsPath);
+    _tracksTags = await _dataSource.loadTracksTags(tracksTagsPath);
+
+    _isLoaded = true;
+  }
+
   Future<void> _saveTags() async {
     await _dataSource.saveTags(tagsPath, _tags.values.toList());
   }
   
   Future<void> _saveTracksTags() async {
-    await _dataSource.saveTracksTags(tracksTagsPath, _trackTags);
+    await _dataSource.saveTracksTags(tracksTagsPath, _tracksTags);
   }
 }

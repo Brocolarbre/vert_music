@@ -7,6 +7,8 @@ import 'package:music_player/core/track_metadata/domain/track_metadata_service.d
 import 'package:music_player/utils/cache.dart';
 
 class TrackMetadataServiceImpl implements TrackMetadataService {
+  static const Duration _saveDebounce = Duration(milliseconds: 400);
+
   final TrackMetadataDataSource _dataSource = TrackMetadataDataSource();
   final TrackMetadataCacheDataSource _persistentDataSource = TrackMetadataCacheDataSource();
   final Cache<String, TrackMetadata> _cache = Cache();
@@ -15,22 +17,8 @@ class TrackMetadataServiceImpl implements TrackMetadataService {
   Future<void> _pendingWrites = Future.value();
 
   Timer? _saveTimer;
-  bool _saveScheduled = false;
+  bool _isSaveScheduled = false;
 
-  static const Duration _saveDebounce = Duration(milliseconds: 400);
-
-  Future<void> _initialize() {
-    return _initialization ??= _loadPersistentCache();
-  }
-
-  Future<void> _loadPersistentCache() async {
-    final metadata = await _persistentDataSource.load();
-
-    for (final entry in metadata.entries) {
-      _cache.set(entry.key, entry.value);
-    }
-  }
-  
   @override
   Future<TrackMetadata> getTrackMetadata(String path) async {
     await _initialize();
@@ -53,8 +41,31 @@ class TrackMetadataServiceImpl implements TrackMetadataService {
     return metadata;
   }
 
+  Future<void> flushCache() async {
+    _saveTimer?.cancel();
+    _saveTimer = null;
+
+    if (_isSaveScheduled) {
+      _enqueueCacheSave();
+    }
+
+    await _pendingWrites;
+  }
+
+  Future<void> _initialize() {
+    return _initialization ??= _loadPersistentCache();
+  }
+
+  Future<void> _loadPersistentCache() async {
+    final metadata = await _persistentDataSource.load();
+
+    for (final entry in metadata.entries) {
+      _cache.set(entry.key, entry.value);
+    }
+  }
+
   void _scheduleCacheSave() {
-    _saveScheduled = true;
+    _isSaveScheduled = true;
 
     _saveTimer?.cancel();
     _saveTimer = Timer(_saveDebounce, () {
@@ -64,23 +75,12 @@ class TrackMetadataServiceImpl implements TrackMetadataService {
   }
 
   void _enqueueCacheSave() {
-    if (!_saveScheduled) return;
+    if (!_isSaveScheduled) return;
 
-    _saveScheduled = false;
+    _isSaveScheduled = false;
 
     final snapshot = Map<String, TrackMetadata>.from(_cache.data());
 
     _pendingWrites = _pendingWrites.then((_) => _persistentDataSource.save(snapshot)).catchError((Object error, StackTrace stackTrace) {});
-  }
-
-  Future<void> flushCache() async {
-    _saveTimer?.cancel();
-    _saveTimer = null;
-
-    if (_saveScheduled) {
-      _enqueueCacheSave();
-    }
-
-    await _pendingWrites;
   }
 }

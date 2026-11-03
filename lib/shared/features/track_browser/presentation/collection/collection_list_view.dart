@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/shared/features/track_browser/domain/collection_item_data.dart';
-import 'package:music_player/shared/features/track_browser/presentation/vertical_item.dart';
+import 'package:music_player/shared/features/track_browser/presentation/item/vertical_item.dart';
 
 class CollectionListView extends StatelessWidget {
   final List<CollectionItemData> collections;

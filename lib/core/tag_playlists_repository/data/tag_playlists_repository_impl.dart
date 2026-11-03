@@ -7,8 +7,7 @@ class TagPlaylistsRepositoryImpl implements TagPlaylistsRepository {
   final TagPlaylistsDataSource _dataSource = TagPlaylistsDataSource();
 
   List<TagPlaylist> _tagPlaylists = [];
-
-  bool _loaded = false;
+  bool _isLoaded = false;
 
   TagPlaylistsRepositoryImpl({ required this.path });
 
@@ -40,10 +39,10 @@ class TagPlaylistsRepositoryImpl implements TagPlaylistsRepository {
   }
 
   Future<void> _load() async {
-    if (_loaded) return;
+    if (_isLoaded) return;
 
     _tagPlaylists = await _dataSource.load(path);
-    _loaded = true;
+    _isLoaded = true;
   }
 
   Future<void> _save() async {

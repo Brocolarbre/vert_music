@@ -138,7 +138,7 @@ class TestUtils {
           file.delete(recursive: true);
         }
       } catch (error) {
-        throw Exception('Failed to delete file or folder: ${error.toString()}');
+        throw Exception('Failed to delete file or directory: ${error.toString()}');
       }
     }
   }

@@ -9,6 +9,8 @@ import 'package:music_player/utils/permission_utils.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class TrackRepositoryImpl implements TrackRepository {
+  static const Duration _saveDebounce = Duration(milliseconds: 400);
+
   final TrackRepositoryDataSource _dataSource = TrackRepositoryDataSource();
   final TrackRepositoryCacheDataSource _persistentDataSource = TrackRepositoryCacheDataSource();
   final Cache<String, List<String>> _trackCache = Cache();
@@ -18,38 +20,7 @@ class TrackRepositoryImpl implements TrackRepository {
   Future<void> _pendingWrites = Future.value();
 
   Timer? _saveTimer;
-  bool _saveScheduled = false;
-
-  static const Duration _saveDebounce = Duration(milliseconds: 400);
-
-  Future<void> _initialize() {
-    return _initialization ??= _loadPersistentCache();
-  }
-
-  Future<void> _loadPersistentCache() async {
-    final directories = await _persistentDataSource.load();
-
-    for (final directory in directories.values) {
-      _restoreTrackCache(directory);
-    }
-  }
-
-  void _restoreTrackCache(TrackDirectory directory) {
-    _trackCache.set(directory.path, _collectTracks(directory));
-    _directoryCache.set(directory.path, directory);
-
-    for (final subdirectory in directory.directories) {
-      _restoreTrackCache(subdirectory);
-    }
-  }
-
-  List<String> _collectTracks(TrackDirectory directory) {
-  return [
-    ...directory.tracks,
-    for (final subdirectory in directory.directories)
-      ..._collectTracks(subdirectory),
-  ];
-}
+  bool _isSaveScheduled = false;
 
   @override
   Future<List<String>> getTracks(String path) async {
@@ -91,8 +62,37 @@ class TrackRepositoryImpl implements TrackRepository {
     return directories;
   }
 
+  Future<void> _initialize() {
+    return _initialization ??= _loadPersistentCache();
+  }
+
+  Future<void> _loadPersistentCache() async {
+    final directories = await _persistentDataSource.load();
+
+    for (final directory in directories.values) {
+      _restoreTrackCache(directory);
+    }
+  }
+
+  void _restoreTrackCache(TrackDirectory directory) {
+    _trackCache.set(directory.path, _collectTracks(directory));
+    _directoryCache.set(directory.path, directory);
+
+    for (final subdirectory in directory.directories) {
+      _restoreTrackCache(subdirectory);
+    }
+  }
+
+  List<String> _collectTracks(TrackDirectory directory) {
+    return [
+      ...directory.tracks,
+      for (final subdirectory in directory.directories)
+        ..._collectTracks(subdirectory),
+    ];
+  }
+
   void _scheduleCacheSave() {
-    _saveScheduled = true;
+    _isSaveScheduled = true;
 
     _saveTimer?.cancel();
     _saveTimer = Timer(_saveDebounce, () {
@@ -102,9 +102,9 @@ class TrackRepositoryImpl implements TrackRepository {
   }
 
   void _enqueueCacheSave() {
-    if (!_saveScheduled) return;
+    if (!_isSaveScheduled) return;
 
-    _saveScheduled = false;
+    _isSaveScheduled = false;
 
     final snapshot = Map<String, TrackDirectory>.from(_directoryCache.data());
 

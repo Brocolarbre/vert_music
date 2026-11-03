@@ -16,7 +16,7 @@ class TrackTagsDataSource {
     }
   }
 
-  Future<Map<String, List<String>>> loadTrackTags(String path) async {
+  Future<Map<String, List<String>>> loadTracksTags(String path) async {
     try {
       String file = await FileUtils.readFileString(path);
       if (file.isEmpty) return {};

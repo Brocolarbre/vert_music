@@ -30,7 +30,7 @@ class TagSelectionView extends StatelessWidget {
         children: tags.map((tag) {
           return TagItem(
             tag: tag,
-            selected: selectedTags.contains(tag.name),
+            isSelected: selectedTags.contains(tag.name),
             onTap: () => onToggle(tag.name),
           );
         }).toList(),

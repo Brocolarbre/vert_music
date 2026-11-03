@@ -11,13 +11,8 @@ class TrackBatchLoader extends ChangeNotifier {
 
   int _nextPathIndex = 0;
   bool _isLoading = false;
-  bool _disposed = false;
+  bool _isDisposed = false;
   Object? _error;
-
-  List<Track> get tracks => List.unmodifiable(_tracks);
-  bool get hasMore => _nextPathIndex < tracksToLoad.length;
-  bool get isLoading => _isLoading;
-  Object? get error => _error;
 
   TrackBatchLoader({
     required List<String> tracksToLoad,
@@ -29,14 +24,19 @@ class TrackBatchLoader extends ChangeNotifier {
     }
   }
 
+  List<Track> get tracks => List.unmodifiable(_tracks);
+  bool get hasMore => _nextPathIndex < tracksToLoad.length;
+  bool get isLoading => _isLoading;
+  Object? get error => _error;
+
   @override
   void dispose() {
-    _disposed = true;
+    _isDisposed = true;
     super.dispose();
   }
 
   Future<void> loadNextBatch() async {
-    if (_disposed || _isLoading || !hasMore) {
+    if (_isDisposed || _isLoading || !hasMore) {
       return;
     }
 
@@ -51,16 +51,16 @@ class TrackBatchLoader extends ChangeNotifier {
 
       final batch = await trackLoader.loadTracks(paths);
 
-      if (_disposed) return;
+      if (_isDisposed) return;
 
       _tracks.addAll(batch);
       _nextPathIndex = end;
     } catch (error) {
-      if (!_disposed) {
+      if (!_isDisposed) {
         _error = error;
       }
     } finally {
-      if (!_disposed) {
+      if (!_isDisposed) {
         _isLoading = false;
         notifyListeners();
       }

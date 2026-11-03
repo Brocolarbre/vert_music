@@ -4,13 +4,13 @@ import 'package:music_player/utils/color_utils.dart';
 
 class TagItem extends StatelessWidget {
   final TrackTag tag;
-  final bool selected;
+  final bool isSelected;
   final VoidCallback onTap;
 
   const TagItem({
     super.key,
     required this.tag,
-    required this.selected,
+    required this.isSelected,
     required this.onTap,
   });
   
@@ -25,10 +25,10 @@ class TagItem extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border.all(
             width: 1.5,
-            color: selected ? Colors.white : color
+            color: isSelected ? Colors.white : color
           ),
           borderRadius: BorderRadius.circular(24.0),
-          color: selected ? color : Colors.white,
+          color: isSelected ? color : Colors.white,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -37,7 +37,7 @@ class TagItem extends StatelessWidget {
               width: 12.0,
               height: 12.0,
               decoration: BoxDecoration(
-                color: selected ? Colors.white : color,
+                color: isSelected ? Colors.white : color,
                 shape: BoxShape.circle,
               ),
             ),
@@ -45,7 +45,7 @@ class TagItem extends StatelessWidget {
             Text(
               tag.name,
               style: TextStyle(
-                color: selected ? Colors.white : color,
+                color: isSelected ? Colors.white : color,
                 fontWeight: FontWeight.bold,
               ),
             ),

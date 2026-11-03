@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/shared/features/track_browser/domain/collection_item_data.dart';
-import 'package:music_player/shared/features/track_browser/presentation/item_card.dart';
-import 'package:music_player/shared/features/track_browser/presentation/item_description.dart';
+import 'package:music_player/shared/features/track_browser/presentation/item/item_card.dart';
+import 'package:music_player/shared/features/track_browser/presentation/item/item_description.dart';
 
 class VerticalItem extends StatelessWidget {
   final CollectionItemData data;

@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/shared/features/track_browser/application/track_browser_controller.dart';
+import 'package:music_player/shared/features/track_browser/presentation/track_browser_controller.dart';
 import 'package:music_player/shared/features/track_browser/presentation/track_browser.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_player.dart';
+import 'package:music_player/shared/features/track_player/presentation/track_player_controller.dart';
 import 'package:music_player/utils/constants/application_paths.dart';
 import 'package:provider/provider.dart';
 
@@ -12,10 +13,10 @@ class TracksPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return SafeArea(
       child: TrackBrowser(
-        path: ApplicationPaths.musicDirectory,
+        path: ApplicationPaths.musicDirectoryPath,
         mode: TrackBrowserMode.tracks,
         onTrackTap: (track, tracks) {
-          final player = context.read<TrackPlayerProvider>();
+          final player = context.read<TrackPlayerController>();
       
           player.setTrackList(tracks);
           player.play();

@@ -33,67 +33,6 @@ class _EditTrackTagsPageState extends State<EditTrackTagsPage> {
     _loadTags();
   }
 
-  Future<void> _loadTags() async {
-    try {
-      final tags = await context.read<TrackTagsService>().getTags();
-
-      if (!mounted) return;
-
-      setState(() {
-        _tags = tags;
-        _isLoading = false;
-      });
-    } catch(error) {
-      if (!mounted) return;
-
-      setState(() {
-        _error = error;
-        _isLoading = false;
-      });
-    }
-  }
-
-  void _toggleTag(String name) {
-    setState(() {
-      if (!_selectedTags.remove(name)) {
-        _selectedTags.add(name);
-      }
-    });
-  }
-
-  Future<void> _confirm() async {
-    setState(() {
-      _isSaving = true;
-    });
-
-    try {
-      final service = context.read<TrackTagsService>();
-
-      final originalNames = widget.track.tags.map((tag) => tag.name).toSet();
-
-      for (final name in _selectedTags.difference(originalNames)) {
-        await service.addTrackTag(widget.track.path, name);
-      }
-
-      for (final name in originalNames.difference(_selectedTags)) {
-        await service.removeTrackTag(widget.track.path, name);
-      }
-
-      widget.track.tags = _tags.where((tag) => _selectedTags.contains(tag.name)).toList();
-
-      if (!mounted) return;
-
-      Navigator.of(context).pop(true);
-    } catch (error) {
-      if (!mounted) return;
-      
-      setState(() {
-        _isSaving = false;
-        _error = error;
-      });
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -162,5 +101,66 @@ class _EditTrackTagsPageState extends State<EditTrackTagsPage> {
         ),
       ),
     );
+  }
+
+  Future<void> _loadTags() async {
+    try {
+      final tags = await context.read<TrackTagsService>().getTags();
+
+      if (!mounted) return;
+
+      setState(() {
+        _tags = tags;
+        _isLoading = false;
+      });
+    } catch(error) {
+      if (!mounted) return;
+
+      setState(() {
+        _error = error;
+        _isLoading = false;
+      });
+    }
+  }
+
+  void _toggleTag(String name) {
+    setState(() {
+      if (!_selectedTags.remove(name)) {
+        _selectedTags.add(name);
+      }
+    });
+  }
+
+  Future<void> _confirm() async {
+    setState(() {
+      _isSaving = true;
+    });
+
+    try {
+      final service = context.read<TrackTagsService>();
+
+      final originalNames = widget.track.tags.map((tag) => tag.name).toSet();
+
+      for (final name in _selectedTags.difference(originalNames)) {
+        await service.addTrackTag(widget.track.path, name);
+      }
+
+      for (final name in originalNames.difference(_selectedTags)) {
+        await service.removeTrackTag(widget.track.path, name);
+      }
+
+      widget.track.tags = _tags.where((tag) => _selectedTags.contains(tag.name)).toList();
+
+      if (!mounted) return;
+
+      Navigator.of(context).pop(true);
+    } catch (error) {
+      if (!mounted) return;
+      
+      setState(() {
+        _isSaving = false;
+        _error = error;
+      });
+    }
   }
 }

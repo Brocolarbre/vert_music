@@ -18,7 +18,7 @@ class PlaylistsDataSource {
   }
 
   Future<bool> save(String path, List<Playlist> playlists) async {
-    final json = playlists.map((tagPlaylist) => PlaylistMapper.toJson(tagPlaylist)).toList();
+    final json = playlists.map((playlist) => PlaylistMapper.toJson(playlist)).toList();
     return FileUtils.writeFileString(path, jsonEncode(json));
   }
 }

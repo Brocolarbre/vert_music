@@ -6,7 +6,7 @@ class TrackItem extends StatelessWidget {
   final Track track;
   final VoidCallback onTap;
   final VoidCallback onEditTags;
-  final bool selected;
+  final bool isSelected;
   final VoidCallback? onSelectionToggle;
 
   const TrackItem({
@@ -14,7 +14,7 @@ class TrackItem extends StatelessWidget {
     required this.track,
     required this.onTap,
     required this.onEditTags,
-    this.selected = false,
+    this.isSelected = false,
     this.onSelectionToggle,
   });
   
@@ -31,7 +31,7 @@ class TrackItem extends StatelessWidget {
             width: 40.0,
             child: Center(
               child: isSelectionMode
-                  ? Checkbox(value: selected, onChanged: (_) => onSelectionToggle!())
+                  ? Checkbox(value: isSelected, onChanged: (_) => onSelectionToggle!())
                   : Text('-'),
             ),
           ),

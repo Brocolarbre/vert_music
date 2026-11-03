@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/shared/features/track_browser/application/track_browser_controller.dart';
+import 'package:music_player/shared/features/track_browser/presentation/track_browser_controller.dart';
 import 'package:music_player/shared/features/track_browser/presentation/track_browser.dart';
 
 class TrackSelector extends StatefulWidget {
@@ -33,16 +33,6 @@ class _TrackSelectorState extends State<TrackSelector> {
     _selectedTracks = widget.initiallySelectedTracks.toSet();
   }
 
-  void _toggleTrack(String path) {
-    setState(() {
-      if (!_selectedTracks.remove(path)) {
-        _selectedTracks.add(path);
-      }
-    });
-
-    widget.onToggle?.call(path);
-  }
-
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -51,7 +41,7 @@ class _TrackSelectorState extends State<TrackSelector> {
           child: TrackBrowser(
             path: widget.path,
             mode: widget.trackBrowserMode,
-            selectionMode: true,
+            isSelectionEnabled: true,
             selectedTrackPaths: _selectedTracks,
             onSelectionChanged: _toggleTrack,
           ),
@@ -81,5 +71,15 @@ class _TrackSelectorState extends State<TrackSelector> {
           ),
       ],
     );
+  }
+
+  void _toggleTrack(String path) {
+    setState(() {
+      if (!_selectedTracks.remove(path)) {
+        _selectedTracks.add(path);
+      }
+    });
+
+    widget.onToggle?.call(path);
   }
 }

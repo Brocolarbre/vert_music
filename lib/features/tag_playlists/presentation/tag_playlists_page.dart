@@ -8,8 +8,9 @@ import 'package:music_player/core/track_repository/domain/track_repository.dart'
 import 'package:music_player/core/track_tags/domain/track_tag.dart';
 import 'package:music_player/core/track_tags/domain/track_tags_service.dart';
 import 'package:music_player/features/tag_playlists/domain/tag_filtering.dart';
-import 'package:music_player/shared/features/track_browser/presentation/track_list_view.dart';
+import 'package:music_player/shared/features/track_browser/presentation/collection/track_list_view.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_player.dart';
+import 'package:music_player/shared/features/track_player/presentation/track_player_controller.dart';
 import 'package:music_player/shared/widgets/label/label_editor.dart';
 import 'package:music_player/shared/widgets/tag/tag_selection_view.dart';
 import 'package:music_player/utils/color_utils.dart';
@@ -45,185 +46,6 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadData();
     });
-  }
-
-  Future<void> _loadData() async {
-    if (!mounted) return;
-
-    setState(() {
-      _isLoading = true;
-      _error = null;
-    });
-
-    try {
-      final trackRepository = context.read<TrackRepository>();
-      final trackLoader = context.read<TrackLoader>();
-      final trackTagsService = context.read<TrackTagsService>();
-      final tagPlaylistsRepository = context.read<TagPlaylistsRepository>();
-
-      final results = await Future.wait([
-        trackTagsService.getTags(),
-        tagPlaylistsRepository.getTagPlaylists(),
-        trackRepository.getTracks(ApplicationPaths.musicDirectory),
-      ]);
-
-      final tags = results[0] as List<TrackTag>;
-      final tagPlaylists = results[1] as List<TagPlaylist>;
-      final paths = results[2] as List<String>;
-
-      final tracks = await trackLoader.loadTracks(paths);
-
-      if (!mounted) return;
-
-      setState(() {
-        _tags = tags;
-        _tracks = tracks;
-        _tagPlaylists = tagPlaylists;
-
-        _selectedTags.removeWhere((name) => !tags.any((tag) => tag.name == name));
-
-        _isLoading = false;
-      });
-    } catch (error) {
-      if (!mounted) return;
-
-      setState(() {
-        _error = error;
-        _isLoading = false;
-      });
-    }
-  }
-
-  List<Track> _getFilteredTracks() {
-    final filter = TagFilter(tags: _selectedTags, mode: _selectedMatchMode);
-
-    return filterTracks(_tracks, filter);
-  }
-
-  void _toggleTag(String tagName) {
-    setState(() {
-      if (!_selectedTags.remove(tagName)) {
-        _selectedTags.add(tagName);
-      }
-
-      if (!_isEditingTagPlaylist) {
-        _activePlaylist = null;
-      }
-    });
-  }
-
-  TagPlaylist _getTagPlaylistFromName(String name) {
-    return _tagPlaylists.firstWhere((tagPlaylist) => tagPlaylist.name == name);
-  }
-
-  Future<void> _createTagPlaylist(String name, Color color, TagFilter filter) async {
-    final normalizedName = name.trim();
-
-    if (normalizedName.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Playlist name cannot be empty.')),
-      );
-      return;
-    }
-
-    if (_tagPlaylists.any((tagPlaylist) => tagPlaylist.name == normalizedName)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('A playlist with this name already exists.'),
-        ),
-      );
-      return;
-    }
-
-    if (_selectedTags.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Select at least one tag to create a playlist.'),
-        ),
-      );
-      return;
-    }
-
-    final tagPlaylist = TagPlaylist(
-      name: normalizedName,
-      color: ColorUtils.colorToHexadecimal(color),
-      filter: filter,
-    );
-
-    final tagPlaylistsRepository = context.read<TagPlaylistsRepository>();
-    await tagPlaylistsRepository.createTagPlaylist(tagPlaylist);
-
-    if (!mounted) return;
-
-    final updatedTagPlaylists = await tagPlaylistsRepository.getTagPlaylists();
-    setState(() {
-      _activePlaylist = tagPlaylist.name;
-      _tagPlaylists = updatedTagPlaylists;
-    });
-
-    if (!mounted) return;
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Playlist "${tagPlaylist.name}" created.')),
-    );
-  }
-
-  Future<void> _editTagPlaylist(String name, String newName, Color newColor, TagFilter newFilter) async {
-    final tagPlaylistsRepository = context.read<TagPlaylistsRepository>();
-    final normalizedName = newName.trim();
-
-    if (normalizedName.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Playlist name cannot be empty.')),
-      );
-      return;
-    }
-
-    if (_tagPlaylists.any((tagPlaylist) => tagPlaylist.name == normalizedName && tagPlaylist.name != name)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('A playlist with this name already exists.'),
-        ),
-      );
-      return;
-    }
-
-    await tagPlaylistsRepository.editTagPlaylist(
-      _getTagPlaylistFromName(name),
-      TagPlaylist(
-        name: normalizedName,
-        color: ColorUtils.colorToHexadecimal(newColor),
-        filter: newFilter,
-      ),
-    );
-
-    if (!mounted) return;
-
-    final updatedTagPlaylists = await tagPlaylistsRepository.getTagPlaylists();
-
-    if (!mounted) return;
-
-    setState(() {
-      _tagPlaylists = updatedTagPlaylists;
-      _activePlaylist = normalizedName;
-    });
-  }
-
-  Future<void> _removeTagPlaylist(String name) async {
-    final tagPlaylistsRepository = context.read<TagPlaylistsRepository>();
-    await tagPlaylistsRepository.removeTagPlaylist(_getTagPlaylistFromName(name));
-
-    if (!mounted) return;
-
-    final updatedTagPlaylists = await tagPlaylistsRepository.getTagPlaylists();
-    setState(() {
-      _activePlaylist = null;
-      _tagPlaylists = updatedTagPlaylists;
-    });
-
-    if (!mounted) return;
-
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Playlist $name removed.')));
   }
 
   @override
@@ -446,7 +268,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                       TrackListView(
                         tracks: filteredTracks,
                         onTrackTap: (track, trackList) {
-                          final player = context.read<TrackPlayerProvider>();
+                          final player = context.read<TrackPlayerController>();
 
                           player.setTrackList(trackList);
                           player.play();
@@ -464,5 +286,184 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
         ],
       ),
     );
+  }
+
+  Future<void> _loadData() async {
+    if (!mounted) return;
+
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+
+    try {
+      final trackRepository = context.read<TrackRepository>();
+      final trackLoader = context.read<TrackLoader>();
+      final trackTagsService = context.read<TrackTagsService>();
+      final tagPlaylistsRepository = context.read<TagPlaylistsRepository>();
+
+      final results = await Future.wait([
+        trackTagsService.getTags(),
+        tagPlaylistsRepository.getTagPlaylists(),
+        trackRepository.getTracks(ApplicationPaths.musicDirectoryPath),
+      ]);
+
+      final tags = results[0] as List<TrackTag>;
+      final tagPlaylists = results[1] as List<TagPlaylist>;
+      final paths = results[2] as List<String>;
+
+      final tracks = await trackLoader.loadTracks(paths);
+
+      if (!mounted) return;
+
+      setState(() {
+        _tags = tags;
+        _tracks = tracks;
+        _tagPlaylists = tagPlaylists;
+
+        _selectedTags.removeWhere((name) => !tags.any((tag) => tag.name == name));
+
+        _isLoading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+
+      setState(() {
+        _error = error;
+        _isLoading = false;
+      });
+    }
+  }
+
+  List<Track> _getFilteredTracks() {
+    final filter = TagFilter(tags: _selectedTags, mode: _selectedMatchMode);
+
+    return filterTracks(_tracks, filter);
+  }
+
+  void _toggleTag(String tagName) {
+    setState(() {
+      if (!_selectedTags.remove(tagName)) {
+        _selectedTags.add(tagName);
+      }
+
+      if (!_isEditingTagPlaylist) {
+        _activePlaylist = null;
+      }
+    });
+  }
+
+  TagPlaylist _getTagPlaylistFromName(String name) {
+    return _tagPlaylists.firstWhere((tagPlaylist) => tagPlaylist.name == name);
+  }
+
+  Future<void> _createTagPlaylist(String name, Color color, TagFilter filter) async {
+    final normalizedName = name.trim();
+
+    if (normalizedName.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Playlist name cannot be empty.')),
+      );
+      return;
+    }
+
+    if (_tagPlaylists.any((tagPlaylist) => tagPlaylist.name == normalizedName)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('A playlist with this name already exists.'),
+        ),
+      );
+      return;
+    }
+
+    if (_selectedTags.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Select at least one tag to create a playlist.'),
+        ),
+      );
+      return;
+    }
+
+    final tagPlaylist = TagPlaylist(
+      name: normalizedName,
+      color: ColorUtils.colorToHexadecimal(color),
+      filter: filter,
+    );
+
+    final tagPlaylistsRepository = context.read<TagPlaylistsRepository>();
+    await tagPlaylistsRepository.createTagPlaylist(tagPlaylist);
+
+    if (!mounted) return;
+
+    final updatedTagPlaylists = await tagPlaylistsRepository.getTagPlaylists();
+    setState(() {
+      _activePlaylist = tagPlaylist.name;
+      _tagPlaylists = updatedTagPlaylists;
+    });
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Playlist "${tagPlaylist.name}" created.')),
+    );
+  }
+
+  Future<void> _editTagPlaylist(String name, String newName, Color newColor, TagFilter newFilter) async {
+    final tagPlaylistsRepository = context.read<TagPlaylistsRepository>();
+    final normalizedName = newName.trim();
+
+    if (normalizedName.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Playlist name cannot be empty.')),
+      );
+      return;
+    }
+
+    if (_tagPlaylists.any((tagPlaylist) => tagPlaylist.name == normalizedName && tagPlaylist.name != name)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('A playlist with this name already exists.'),
+        ),
+      );
+      return;
+    }
+
+    await tagPlaylistsRepository.editTagPlaylist(
+      _getTagPlaylistFromName(name),
+      TagPlaylist(
+        name: normalizedName,
+        color: ColorUtils.colorToHexadecimal(newColor),
+        filter: newFilter,
+      ),
+    );
+
+    if (!mounted) return;
+
+    final updatedTagPlaylists = await tagPlaylistsRepository.getTagPlaylists();
+
+    if (!mounted) return;
+
+    setState(() {
+      _tagPlaylists = updatedTagPlaylists;
+      _activePlaylist = normalizedName;
+    });
+  }
+
+  Future<void> _removeTagPlaylist(String name) async {
+    final tagPlaylistsRepository = context.read<TagPlaylistsRepository>();
+    await tagPlaylistsRepository.removeTagPlaylist(_getTagPlaylistFromName(name));
+
+    if (!mounted) return;
+
+    final updatedTagPlaylists = await tagPlaylistsRepository.getTagPlaylists();
+    setState(() {
+      _activePlaylist = null;
+      _tagPlaylists = updatedTagPlaylists;
+    });
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Playlist $name removed.')));
   }
 }

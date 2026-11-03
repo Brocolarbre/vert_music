@@ -12,18 +12,18 @@ class TagFilter {
     this.mode = TagMatchMode.all,
   });
 
-  bool matches(Iterable<String> trackTagNames) {
+  bool matches(Iterable<String> trackTags) {
     if (tags.isEmpty) {
       return true;
     }
 
-    final trackTags = trackTagNames.toSet();
+    final trackTagsSet = trackTags.toSet();
 
     switch (mode) {
       case TagMatchMode.all:
-        return tags.every(trackTags.contains);
+        return tags.every(trackTagsSet.contains);
       case TagMatchMode.any:
-        return tags.any(trackTags.contains);
+        return tags.any(trackTagsSet.contains);
     }
   }
 }

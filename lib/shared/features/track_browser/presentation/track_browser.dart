@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:music_player/core/track_loader/domain/track.dart';
 import 'package:music_player/core/track_loader/domain/track_loader.dart';
 import 'package:music_player/core/track_repository/domain/track_repository.dart';
-import 'package:music_player/shared/features/track_browser/application/track_browser_controller.dart';
+import 'package:music_player/shared/features/track_browser/presentation/track_browser_controller.dart';
 import 'package:music_player/shared/features/track_browser/domain/collection_item_data.dart';
-import 'package:music_player/shared/features/track_browser/presentation/collection_list_view.dart';
-import 'package:music_player/shared/features/track_browser/presentation/track_list_view.dart';
+import 'package:music_player/shared/features/track_browser/presentation/collection/collection_list_view.dart';
+import 'package:music_player/shared/features/track_browser/presentation/collection/track_list_view.dart';
 import 'package:music_player/shared/features/track_player/domain/track_list.dart';
 import 'package:path/path.dart' as p;
 import 'package:provider/provider.dart';
@@ -15,7 +15,7 @@ class TrackBrowser extends StatelessWidget {
   final TrackBrowserMode mode;
   final Function(Track track, TrackList tracks)? onTrackTap;
 
-  final bool selectionMode;
+  final bool isSelectionEnabled;
   final Set<String> selectedTrackPaths;
   final ValueChanged<String>? onSelectionChanged;
 
@@ -24,7 +24,7 @@ class TrackBrowser extends StatelessWidget {
     required this.path,
     required this.mode,
     this.onTrackTap,
-    this.selectionMode = false,
+    this.isSelectionEnabled = false,
     this.selectedTrackPaths = const {},
     this.onSelectionChanged,
   });
@@ -40,7 +40,7 @@ class TrackBrowser extends StatelessWidget {
       child: _TrackBrowserView(
         mode: mode,
         onTrackTap: onTrackTap,
-        selectionMode: selectionMode,
+        isSelectionEnabled: isSelectionEnabled,
         selectedTrackPaths: selectedTrackPaths,
         onSelectionChanged: onSelectionChanged,
       ),
@@ -52,14 +52,14 @@ class _TrackBrowserView extends StatefulWidget {
   final TrackBrowserMode mode;
   final Function(Track track, TrackList tracks)? onTrackTap;
 
-  final bool selectionMode;
+  final bool isSelectionEnabled;
   final Set<String> selectedTrackPaths;
   final ValueChanged<String>? onSelectionChanged;
 
   const _TrackBrowserView({
     required this.mode,
     required this.onTrackTap,
-    required this.selectionMode,
+    required this.isSelectionEnabled,
     required this.selectedTrackPaths,
     required this.onSelectionChanged,
   });
@@ -80,46 +80,6 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadUntilScrollable();
     });
-  }
-
-  Future<void> _loadUntilScrollable() async {
-    final controller = context.read<TrackBrowserController>();
-
-    while (mounted) {
-      await WidgetsBinding.instance.endOfFrame;
-
-      if (!mounted) {
-        return;
-      }
-
-      if (controller.isLoading) {
-        continue;
-      }
-
-      if (!controller.hasMore) {
-        return;
-      }
-
-      final isViewportFilled = _scrollController.position.maxScrollExtent > 0;
-
-      if (isViewportFilled) {
-        return;
-      }
-
-      await controller.loadNextBatch();
-    }
-  }
-
-  void _onScroll() {
-    if (!_scrollController.hasClients) {
-      return;
-    }
-
-    final controller = context.read<TrackBrowserController>();
-
-    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
-      controller.loadNextBatch();
-    }
   }
 
   @override
@@ -170,6 +130,46 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
         ],
       ),
     );
+  }
+
+  Future<void> _loadUntilScrollable() async {
+    final controller = context.read<TrackBrowserController>();
+
+    while (mounted) {
+      await WidgetsBinding.instance.endOfFrame;
+
+      if (!mounted) {
+        return;
+      }
+
+      if (controller.isLoading) {
+        continue;
+      }
+
+      if (!controller.hasMore) {
+        return;
+      }
+
+      final isViewportFilled = _scrollController.position.maxScrollExtent > 0;
+
+      if (isViewportFilled) {
+        return;
+      }
+
+      await controller.loadNextBatch();
+    }
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) {
+      return;
+    }
+
+    final controller = context.read<TrackBrowserController>();
+
+    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
+      controller.loadNextBatch();
+    }
   }
 
   Widget _buildPath(TrackBrowserController controller) {
@@ -238,7 +238,7 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
     return TrackListView(
       tracks: controller.tracks,
       onTrackTap: widget.onTrackTap,
-      selectionMode: widget.selectionMode,
+      isSelectionEnabled: widget.isSelectionEnabled,
       selectedTrackPaths: widget.selectedTrackPaths,
       onSelectionChanged: widget.onSelectionChanged,
     );

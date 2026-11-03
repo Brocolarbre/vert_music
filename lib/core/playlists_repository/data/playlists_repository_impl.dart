@@ -8,8 +8,7 @@ class PlaylistsRepositoryImpl implements PlaylistsRepository {
   final PlaylistsDataSource _dataSource = PlaylistsDataSource();
 
   List<Playlist> _playlists = [];
-
-  bool _loaded = false;
+  bool _isLoaded = false;
 
   PlaylistsRepositoryImpl({ required this.path });
 
@@ -46,10 +45,10 @@ class PlaylistsRepositoryImpl implements PlaylistsRepository {
   }
 
   Future<void> _load() async {
-    if (_loaded) return;
+    if (_isLoaded) return;
 
     _playlists = await _dataSource.load(path);
-    _loaded = true;
+    _isLoaded = true;
   }
 
   Future<void> _save() async {

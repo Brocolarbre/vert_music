@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/core/track_loader/domain/track.dart';
-import 'package:music_player/shared/features/track_browser/presentation/track_item.dart';
+import 'package:music_player/shared/features/track_browser/presentation/item/track_item.dart';
 import 'package:music_player/shared/features/track_player/domain/track_list.dart';
 import 'package:music_player/shared/features/track_tags/presentation/edit_track_tags_page.dart';
 
 class TrackListView extends StatelessWidget {
   final List<Track> tracks;
   final Function(Track track, TrackList tracks)? onTrackTap;
-  final bool selectionMode;
+  final bool isSelectionEnabled;
   final Set<String> selectedTrackPaths;
   final ValueChanged<String>? onSelectionChanged;
   final bool showHeading;
@@ -16,7 +16,7 @@ class TrackListView extends StatelessWidget {
     super.key,
     required this.tracks,
     this.onTrackTap,
-    this.selectionMode = false,
+    this.isSelectionEnabled = false,
     this.selectedTrackPaths = const {},
     this.onSelectionChanged,
     this.showHeading = true,
@@ -48,8 +48,8 @@ class TrackListView extends StatelessWidget {
 
               return TrackItem(
                 track: track,
-                selected: selectionMode && selectedTrackPaths.contains(track.path),
-                onSelectionToggle: selectionMode
+                isSelected: isSelectionEnabled && selectedTrackPaths.contains(track.path),
+                onSelectionToggle: isSelectionEnabled
                   ? () => onSelectionChanged?.call(track.path)
                   : null,
                 onTap: () {

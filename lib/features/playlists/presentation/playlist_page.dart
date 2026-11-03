@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/core/playlists_repository/domain/playlist.dart';
-import 'package:music_player/shared/features/track_browser/application/track_batch_loader.dart';
-import 'package:music_player/shared/features/track_browser/presentation/track_list_view.dart';
+import 'package:music_player/shared/features/track_browser/presentation/track_batch_loader.dart';
+import 'package:music_player/shared/features/track_browser/presentation/collection/track_list_view.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_player.dart';
+import 'package:music_player/shared/features/track_player/presentation/track_player_controller.dart';
 import 'package:provider/provider.dart';
 
 class PlaylistPage extends StatefulWidget {
@@ -31,35 +32,6 @@ class _PlaylistPageState extends State<PlaylistPage> {
     });
   }
 
-  void _onScroll() {
-    if (!_scrollController.hasClients) return;
-
-    final loader = context.read<TrackBatchLoader>();
-
-    if (loader.error != null) return;
-
-    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
-      loader.loadNextBatch();
-    }
-  }
-
-  Future<void> _loadUntilScrollable() async {
-    final loader = context.read<TrackBatchLoader>();
-
-    while (mounted) {
-      await WidgetsBinding.instance.endOfFrame;
-
-      if (!mounted) return;
-      if (loader.error != null) return;
-      if (loader.isLoading) continue;
-      if (!loader.hasMore) return;
-      if (!_scrollController.hasClients) return;
-      if (_scrollController.position.maxScrollExtent > 0) return;
-
-      await loader.loadNextBatch();
-    }
-  }
-
   @override
   void dispose() {
     _scrollController.dispose();
@@ -81,7 +53,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
             TrackListView(
               tracks: loader.tracks,
               onTrackTap: (track, tracks) {
-                final player = context.read<TrackPlayerProvider>();
+                final player = context.read<TrackPlayerController>();
       
                 player.setTrackList(tracks);
                 player.play();
@@ -134,5 +106,34 @@ class _PlaylistPageState extends State<PlaylistPage> {
         ),
       ),
     );
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+
+    final loader = context.read<TrackBatchLoader>();
+
+    if (loader.error != null) return;
+
+    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
+      loader.loadNextBatch();
+    }
+  }
+
+  Future<void> _loadUntilScrollable() async {
+    final loader = context.read<TrackBatchLoader>();
+
+    while (mounted) {
+      await WidgetsBinding.instance.endOfFrame;
+
+      if (!mounted) return;
+      if (loader.error != null) return;
+      if (loader.isLoading) continue;
+      if (!loader.hasMore) return;
+      if (!_scrollController.hasClients) return;
+      if (_scrollController.position.maxScrollExtent > 0) return;
+
+      await loader.loadNextBatch();
+    }
   }
 }
