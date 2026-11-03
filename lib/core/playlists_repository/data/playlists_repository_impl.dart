@@ -28,8 +28,13 @@ class PlaylistsRepositoryImpl implements PlaylistsRepository {
 
   @override
   Future<void> removePlaylist(String playlist) async {
+    await removePlaylists({playlist});
+  }
+
+  @override
+  Future<void> removePlaylists(Set<String> playlists) async {
     await _load();
-    _playlists.removeAt(_playlists.indexWhere((item) => item.name == playlist));
+    _playlists.removeWhere((playlist) => playlists.contains(playlist.name));
     await _save();
   }
 

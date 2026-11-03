@@ -150,12 +150,12 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
       filter: filter,
     );
 
-    final tagPlaylistsService = context.read<TagPlaylistsRepository>();
-    await tagPlaylistsService.createTagPlaylist(tagPlaylist);
+    final tagPlaylistsRepository = context.read<TagPlaylistsRepository>();
+    await tagPlaylistsRepository.createTagPlaylist(tagPlaylist);
 
     if (!mounted) return;
 
-    final updatedTagPlaylists = await tagPlaylistsService.getTagPlaylists();
+    final updatedTagPlaylists = await tagPlaylistsRepository.getTagPlaylists();
     setState(() {
       _activePlaylist = tagPlaylist.name;
       _tagPlaylists = updatedTagPlaylists;
@@ -169,7 +169,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
   }
 
   Future<void> _editTagPlaylist(String name, String newName, Color newColor, TagFilter newFilter) async {
-    final tagPlaylistsService = context.read<TagPlaylistsRepository>();
+    final tagPlaylistsRepository = context.read<TagPlaylistsRepository>();
     final normalizedName = newName.trim();
 
     if (normalizedName.isEmpty) {
@@ -188,7 +188,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
       return;
     }
 
-    await tagPlaylistsService.editTagPlaylist(
+    await tagPlaylistsRepository.editTagPlaylist(
       _getTagPlaylistFromName(name),
       TagPlaylist(
         name: normalizedName,
@@ -199,7 +199,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
 
     if (!mounted) return;
 
-    final updatedTagPlaylists = await tagPlaylistsService.getTagPlaylists();
+    final updatedTagPlaylists = await tagPlaylistsRepository.getTagPlaylists();
 
     if (!mounted) return;
 
@@ -210,12 +210,12 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
   }
 
   Future<void> _removeTagPlaylist(String name) async {
-    final tagPlaylistsService = context.read<TagPlaylistsRepository>();
-    await tagPlaylistsService.removeTagPlaylist(_getTagPlaylistFromName(name));
+    final tagPlaylistsRepository = context.read<TagPlaylistsRepository>();
+    await tagPlaylistsRepository.removeTagPlaylist(_getTagPlaylistFromName(name));
 
     if (!mounted) return;
 
-    final updatedTagPlaylists = await tagPlaylistsService.getTagPlaylists();
+    final updatedTagPlaylists = await tagPlaylistsRepository.getTagPlaylists();
     setState(() {
       _activePlaylist = null;
       _tagPlaylists = updatedTagPlaylists;

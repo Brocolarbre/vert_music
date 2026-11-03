@@ -105,12 +105,12 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
       tracks: tracks,
     );
 
-    final tagPlaylistsService = context.read<PlaylistsRepository>();
-    await tagPlaylistsService.createPlaylist(playlist);
+    final playlistsRepository = context.read<PlaylistsRepository>();
+    await playlistsRepository.createPlaylist(playlist);
 
     if (!mounted) return false;
 
-    final updatedTagPlaylists = await tagPlaylistsService.getPlaylists();
+    final updatedTagPlaylists = await playlistsRepository.getPlaylists();
     setState(() {
       _playlists = updatedTagPlaylists;
     });
@@ -119,6 +119,31 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
 
     _displaySnackBar('Playlist "${playlist.name}" created.');
     return true;
+  }
+
+  Future<void> _removePlaylists(Set<String> playlists) async {
+    if (playlists.isEmpty) return;
+
+    final playlistsToRemove = Set.of(playlists);
+
+    final playlistsRepository = context.read<PlaylistsRepository>();
+    await playlistsRepository.removePlaylists(playlistsToRemove);
+
+    if (!mounted) return;
+
+    final updatedPlaylists = await playlistsRepository.getPlaylists();
+    setState(() {
+      _selectedPlaylists.clear();
+      _playlists = updatedPlaylists;
+    });
+
+    if (!mounted) return;
+
+    if (playlistsToRemove.length == 1) {
+      _displaySnackBar('Playlist "${playlistsToRemove.first}" removed.');
+    } else {
+      _displaySnackBar('Removed ${playlistsToRemove.length} playlists.');
+    }
   }
 
   @override
@@ -130,6 +155,13 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
+                if (_selectedPlaylists.isNotEmpty)
+                  IconButton(
+                    onPressed: () async {
+                      await _removePlaylists(_selectedPlaylists);
+                    },
+                    icon: Icon(Icons.delete),
+                  ),
                 IconButton(
                   onPressed: () {
                     setState(() {
