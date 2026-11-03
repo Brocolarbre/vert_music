@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-class CollectionCard extends StatelessWidget {
+class ItemCard extends StatelessWidget {
   final IconData icon;
 
-  const CollectionCard({
+  const ItemCard({
     super.key,
     required this.icon,
   });

@@ -218,18 +218,15 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
                 style: theme.textTheme.headlineSmall,
               ),
             ),
-            SizedBox(
-              height: 148.0,
-              child: CollectionListView(
-                collections: controller.directories.map(
-                  (directory) => CollectionItemData(
-                    title: p.basename(directory.path),
-                    subtitle: '${directory.tracks.length} tracks',
-                    icon: Icons.folder,
-                    onTap: () => controller.open(directory.path),
-                    onLongPress: () {},
-                  )).toList(),
-              ),
+            CollectionListView(
+              collections: controller.directories.map(
+                (directory) => CollectionItemData(
+                  title: p.basename(directory.path),
+                  subtitle: '${directory.tracks.length} tracks',
+                  icon: Icons.folder,
+                  onTap: () => controller.open(directory.path),
+                  onLongPress: () {},
+                )).toList(),
             ),
           ],
         ),

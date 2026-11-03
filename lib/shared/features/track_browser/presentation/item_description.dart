@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-class CollectionDescription extends StatelessWidget {
+class ItemDescription extends StatelessWidget {
   final String title;
   final String subtitle;
 
-  const CollectionDescription({
+  const ItemDescription({
     super.key,
     required this.title,
     required this.subtitle,
