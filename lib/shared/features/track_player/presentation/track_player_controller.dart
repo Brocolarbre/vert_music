@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:music_player/shared/features/track_player/domain/track_list.dart';
 import 'package:music_player/shared/features/track_player/domain/track_player_service.dart';
 

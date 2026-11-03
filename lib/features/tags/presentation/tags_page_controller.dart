@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:music_player/core/track_tags/domain/track_tag.dart';
 import 'package:music_player/core/track_tags/domain/track_tags_service.dart';
 
