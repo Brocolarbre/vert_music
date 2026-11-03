@@ -12,7 +12,9 @@ import 'package:music_player/core/track_tags/data/track_tags_service_impl.dart';
 import 'package:music_player/core/track_tags/domain/track_tags_service.dart';
 import 'package:music_player/shared/features/track_player/data/track_player_service_impl.dart';
 import 'package:music_player/shared/features/track_player/domain/track_player_service.dart';
-import 'package:music_player/utils/constants/application_paths.dart';
+import 'package:music_player/utils/storage/application_files.dart';
+import 'package:music_player/utils/storage/cache_files.dart';
+import 'package:path/path.dart' as p;
 
 class ApplicationDependencies {
   final TrackRepository trackRepository;
@@ -33,12 +35,12 @@ class ApplicationDependencies {
     required this.trackPlayerService,
   });
 
-  factory ApplicationDependencies.create() {
-    final trackRepository = TrackRepositoryImpl();
-    final trackMetadataService = TrackMetadataServiceImpl();
-    final playlistsRepository = PlaylistsRepositoryImpl(path: ApplicationPaths.playlistsPath);
-    final trackTagsService = TrackTagsServiceImpl(tagsPath: ApplicationPaths.tagsPath, tracksTagsPath: ApplicationPaths.tracksTagsPath);
-    final tagPlaylistsRepository = TagPlaylistsRepositoryImpl(path: ApplicationPaths.tagPlaylistsPath);
+  factory ApplicationDependencies.create(String documentsDirectory, String supportDirectory) {
+    final trackRepository = TrackRepositoryImpl(cachePath: p.join(supportDirectory, 'cache', CacheFiles.trackRepository));
+    final trackMetadataService = TrackMetadataServiceImpl(cachePath: p.join(supportDirectory, 'cache', CacheFiles.trackMetadata));
+    final playlistsRepository = PlaylistsRepositoryImpl(path: p.join(documentsDirectory, ApplicationFiles.playlists));
+    final trackTagsService = TrackTagsServiceImpl(tagsPath: p.join(documentsDirectory, ApplicationFiles.tags), tracksTagsPath: p.join(documentsDirectory, ApplicationFiles.tracksTags));
+    final tagPlaylistsRepository = TagPlaylistsRepositoryImpl(path: p.join(documentsDirectory, ApplicationFiles.tagPlaylists));
     final trackLoader = TrackLoaderImpl(metadataService: trackMetadataService, tagsService: trackTagsService);
     final trackPlayerService = TrackPlayerServiceImpl();
 

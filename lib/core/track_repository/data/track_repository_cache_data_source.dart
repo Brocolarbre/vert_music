@@ -3,11 +3,10 @@ import 'dart:io';
 
 import 'package:music_player/core/track_repository/data/track_directory_mapper.dart';
 import 'package:music_player/core/track_repository/domain/track_directory.dart';
-import 'package:path_provider/path_provider.dart';
 
 class TrackRepositoryCacheDataSource {
-  Future<Map<String, TrackDirectory>> load() async {
-    final file = await _getCacheFile();
+  Future<Map<String, TrackDirectory>> load(String path) async {
+    final file = File(path);
     if (!await file.exists()) return {};
 
     final json = await file.readAsString();
@@ -21,8 +20,9 @@ class TrackRepositoryCacheDataSource {
     };
   }
 
-  Future<void> save(Map<String, TrackDirectory> directories) async {
-    final file = await _getCacheFile();
+  Future<void> save(String path, Map<String, TrackDirectory> directories) async {
+    final file = File(path);
+    await file.parent.create(recursive: true);
     final json = <String, dynamic>{
       for (final entry in directories.entries)
         entry.key: TrackDirectoryMapper.toJson(entry.value),
@@ -31,13 +31,5 @@ class TrackRepositoryCacheDataSource {
     final temporaryFile = File('${file.path}.tmp');
     await temporaryFile.writeAsString(jsonEncode(json), flush: true);
     await temporaryFile.rename(file.path);
-  }
-
-  Future<File> _getCacheFile() async {
-    final directory = await getApplicationSupportDirectory();
-    final cacheDirectory = Directory('${directory.path}/cache');
-
-    await cacheDirectory.create(recursive: true);
-    return File('${cacheDirectory.path}/track_repository.json');
   }
 }

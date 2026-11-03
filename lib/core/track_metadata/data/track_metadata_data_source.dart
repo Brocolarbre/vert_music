@@ -7,13 +7,24 @@ import 'package:path/path.dart';
 
 class TrackMetadataDataSource {
   Future<TrackMetadata> loadTrackMetadata(String path) async {
-    final metadata = readMetadata(File(path), getImage: false);
+    final title = basenameWithoutExtension(path);
 
-    return TrackMetadata(
-      title: basenameWithoutExtension(path),
-      artist: metadata.artist ?? 'Unknown artist',
-      duration: metadata.duration?.inMilliseconds ?? 0,
-      image: metadata.pictures.isNotEmpty ? metadata.pictures.first.bytes : Uint8List(0),
-    );
+    try {
+      final metadata = readMetadata(File(path), getImage: false);
+
+      return TrackMetadata(
+        title: title,
+        artist: metadata.artist ?? 'Unknown artist',
+        duration: metadata.duration?.inMilliseconds ?? 0,
+        image: metadata.pictures.isNotEmpty ? metadata.pictures.first.bytes : Uint8List(0),
+      );
+    } catch (_) {
+      return TrackMetadata(
+        title: title,
+        artist: 'Unknown artist',
+        duration: 0,
+        image: Uint8List(0),
+      );
+    }
   }
 }

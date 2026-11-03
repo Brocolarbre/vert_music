@@ -1,17 +1,13 @@
 import 'dart:io';
 
-import 'package:music_player/utils/constants/application_paths.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:music_player/utils/storage/application_directories.dart';
+import 'package:music_player/utils/storage/application_files.dart';
+import 'package:music_player/utils/storage/file_utils.dart';
 
 class TestUtils {
-  static Future<void> createTestFile() async {
-    try {
-      File file = File('${(await getApplicationDocumentsDirectory()).path}/${ApplicationPaths.tagsPath}');
-      if (!await file.exists()) {
-        await file.create();
-      }
-      await file.writeAsString(
-'''
+  static Future<void> createTestData() async {
+    await FileUtils.writeFileAsString('${(await ApplicationDirectories.getPath(ApplicationDirectory.documents))}/${ApplicationFiles.tags}',
+      '''
 {
     "Piano": { "color": "#0070BB" },
     "Guitar": { "color": "#FFEF00" }
@@ -123,22 +119,27 @@ class TestUtils {
 }
 '''*/
     );
-    } catch (error) {
-      throw Exception('Failed to create test file: ${error.toString()}');
-    }
   }
 
   static Future<void> clearApplicationData() async {
-    final directory = Directory((await getApplicationDocumentsDirectory()).path);
-    await for (var file in directory.list()) {
+    await Future.wait([
+      clearDirectoryData(await ApplicationDirectories.getPath(ApplicationDirectory.documents)),
+      clearDirectoryData(await ApplicationDirectories.getPath(ApplicationDirectory.support)),
+      clearDirectoryData(await ApplicationDirectories.getPath(ApplicationDirectory.cache)),
+      clearDirectoryData(await ApplicationDirectories.getPath(ApplicationDirectory.temporary)),
+    ]);
+  }
+
+  static Future<void> clearDirectoryData(String path) async {
+    final directory = Directory(path);
+
+    if (!await directory.exists()) return;
+
+    await for (final entity in directory.list()) {
       try {
-        if (file is File) {
-          await file.delete();
-        } else if (file is Directory) {
-          file.delete(recursive: true);
-        }
+      await entity.delete(recursive: true);
       } catch (error) {
-        throw Exception('Failed to delete file or directory: ${error.toString()}');
+        throw Exception('Failed to delete ${entity.path}: $error');
       }
     }
   }

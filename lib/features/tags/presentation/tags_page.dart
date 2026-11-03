@@ -7,7 +7,7 @@ import 'package:music_player/features/tags/presentation/tag_main_bar.dart';
 import 'package:music_player/features/tags/presentation/tag_selection_bar.dart';
 import 'package:music_player/shared/widgets/tag/tag_selection_view.dart';
 import 'package:music_player/utils/color_utils.dart';
-import 'package:music_player/utils/constants/application_paths.dart';
+import 'package:music_player/utils/storage/external_directories.dart';
 import 'package:provider/provider.dart';
 
 class TagsPage extends StatefulWidget {
@@ -122,7 +122,7 @@ class _TagsPage extends State<TagsPage> {
                             ),
                             body: SafeArea(
                               child: TrackSelector(
-                                path: ApplicationPaths.musicDirectoryPath,
+                                path: ExternalDirectories.music,
                                 initiallySelectedTracks: initiallySelectedTracks,
                                 onConfirm: (tracks) {
                                   selectedTracks = tracks;

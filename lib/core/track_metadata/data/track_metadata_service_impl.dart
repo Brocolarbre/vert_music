@@ -9,6 +9,8 @@ import 'package:music_player/utils/cache.dart';
 class TrackMetadataServiceImpl implements TrackMetadataService {
   static const Duration _saveDebounce = Duration(milliseconds: 400);
 
+  final String cachePath;
+
   final TrackMetadataDataSource _dataSource = TrackMetadataDataSource();
   final TrackMetadataCacheDataSource _persistentDataSource = TrackMetadataCacheDataSource();
   final Cache<String, TrackMetadata> _cache = Cache();
@@ -18,6 +20,8 @@ class TrackMetadataServiceImpl implements TrackMetadataService {
 
   Timer? _saveTimer;
   bool _isSaveScheduled = false;
+
+  TrackMetadataServiceImpl({required this.cachePath});
 
   @override
   Future<TrackMetadata> getTrackMetadata(String path) async {
@@ -57,7 +61,7 @@ class TrackMetadataServiceImpl implements TrackMetadataService {
   }
 
   Future<void> _loadPersistentCache() async {
-    final metadata = await _persistentDataSource.load();
+    final metadata = await _persistentDataSource.load(cachePath);
 
     for (final entry in metadata.entries) {
       _cache.set(entry.key, entry.value);
@@ -81,6 +85,6 @@ class TrackMetadataServiceImpl implements TrackMetadataService {
 
     final snapshot = Map<String, TrackMetadata>.from(_cache.data());
 
-    _pendingWrites = _pendingWrites.then((_) => _persistentDataSource.save(snapshot)).catchError((Object error, StackTrace stackTrace) {});
+    _pendingWrites = _pendingWrites.then((_) => _persistentDataSource.save(cachePath, snapshot));
   }
 }
