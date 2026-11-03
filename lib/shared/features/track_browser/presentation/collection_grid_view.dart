@@ -1,24 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:music_player/shared/features/track_browser/domain/collection_item_data.dart';
 import 'package:music_player/shared/features/track_browser/presentation/collection_grid_item.dart';
 
 class CollectionGridView extends StatelessWidget {
   final List<CollectionItemData> collections;
 
+  final int itemsPerRow;
+  final double spacing;
+
   const CollectionGridView({
     super.key,
     required this.collections,
+    this.itemsPerRow = 2,
+    this.spacing = 12.0,
   });
 
   @override
   Widget build(BuildContext context) {
-    return GridView.builder(
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 12.0,
-        mainAxisSpacing: 12.0,
-        childAspectRatio: 1.0,
-      ),
+    return MasonryGridView.count(
+      crossAxisCount: itemsPerRow,
+      mainAxisSpacing: spacing,
+      crossAxisSpacing: spacing,
       itemCount: collections.length,
       itemBuilder: (context, index) {
         final collection = collections[index];

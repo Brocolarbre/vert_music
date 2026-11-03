@@ -13,42 +13,49 @@ class CollectionGridItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.topCenter,
-      child: InkWell(
-        onTap: data.onTap,
-        onLongPress: data.onLongPress,
-        borderRadius: BorderRadius.circular(12.0),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12.0),
-            border: Border.all(
-              color: data.selected
-              ? Theme.of(context).colorScheme.primary
-              : Colors.transparent,
-              width: 2.0,
-            ),
+    return InkWell(
+      onTap: data.onTap,
+      onLongPress: data.onLongPress,
+      borderRadius: BorderRadius.circular(12.0),
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12.0),
+          border: Border.all(
             color: data.selected
-              ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.1)
-              : Colors.transparent,
+            ? Theme.of(context).colorScheme.primary
+            : Colors.transparent,
+            width: 2.0,
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CollectionCard(icon: data.icon),
-              SizedBox(height: 4.0),
-              SizedBox(
-                width: 100.0,
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 8.0),
+          color: data.selected
+            ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.1)
+            : Colors.transparent,
+        ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                //Expanded(
+                /*SizedBox(
+                  width: constraints.maxWidth,
+                  height: constraints.maxWidth,
+                  child: CollectionCard(icon: data.icon),
+                ),*/
+                AspectRatio(
+                  aspectRatio: 1,
+                  child: CollectionCard(icon: data.icon),
+                ),
+                SizedBox(height: 4.0),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
                   child: CollectionDescription(
                     title: data.title,
                     subtitle: data.subtitle,
                   ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            );
+          },
         ),
       ),
     );

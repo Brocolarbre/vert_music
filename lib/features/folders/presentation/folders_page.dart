@@ -10,6 +10,7 @@ class FoldersPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return Placeholder();
     return SafeArea(
       child: TrackBrowser(
         path: ApplicationPaths.musicDirectory,
