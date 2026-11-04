@@ -26,7 +26,7 @@ enum TagBarState {
 
 class _TagsPage extends State<TagsPage> {
   TagBarState _tagBarState = TagBarState.main;
-  final List<String> _selectedTags = [];
+  final Set<String> _selectedTags = {};
 
   @override
   void initState() {
@@ -78,7 +78,7 @@ class _TagsPage extends State<TagsPage> {
                   return LabelEditor(
                     onConfirm: (name, color) {
                       final String colorCode = ColorUtils.colorToHexadecimal(color);
-                      state.editTag(TrackTag(name: _selectedTags.first, color: ''), TrackTag(name: name, color: colorCode));
+                      state.editTag(_selectedTags.first, TrackTag(name: name, color: colorCode));
                       
                       setState(() {
                         _tagBarState = TagBarState.main;
@@ -142,9 +142,9 @@ class _TagsPage extends State<TagsPage> {
                       }
 
                       if (selectedTagObjects.length == 1) {
-                        await state.setTagTracks(selectedTagObjects.single, selectedTracks!);
+                        await state.setTagTracks(selectedTagObjects.single.name, selectedTracks!);
                       } else {
-                        await state.addTagsToTracks(selectedTracks!.toList(), selectedTagObjects.toList());
+                        await state.addTagsToTracks(selectedTagObjects.map((tag) => tag.name).toSet(), selectedTracks!);
                       }
 
                       if (!mounted) return;
@@ -155,7 +155,7 @@ class _TagsPage extends State<TagsPage> {
                       });
                     },
                     onDelete: () {
-                      state.removeTags(_selectedTags.map((tag) => TrackTag(name: tag, color: '')).toList());
+                      state.removeTags(_selectedTags);
 
                       setState(() {
                         _selectedTags.clear();
@@ -174,7 +174,7 @@ class _TagsPage extends State<TagsPage> {
           Expanded(
             child: TagSelectionView(
               tags: state.tags,
-              selectedTags: _selectedTags.toSet(),
+              selectedTags: _selectedTags,
               onToggle: (tagName) {
                 setState(() {
                   if (!_selectedTags.remove(tagName)) {

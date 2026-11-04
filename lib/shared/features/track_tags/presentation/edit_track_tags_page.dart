@@ -18,7 +18,7 @@ class EditTrackTagsPage extends StatefulWidget {
 }
 
 class _EditTrackTagsPageState extends State<EditTrackTagsPage> {
-  List<TrackTag> _tags = [];
+  Set<TrackTag> _tags = {};
   late final Set<String> _selectedTags;
 
   bool _isLoading = true;
@@ -138,18 +138,12 @@ class _EditTrackTagsPageState extends State<EditTrackTagsPage> {
 
     try {
       final service = context.read<TrackTagsService>();
-
       final originalNames = widget.track.tags.map((tag) => tag.name).toSet();
 
-      for (final name in _selectedTags.difference(originalNames)) {
-        await service.addTrackTag(widget.track.path, name);
-      }
+      await service.addTrackTags(widget.track.path, _selectedTags.difference(originalNames));
+      await service.removeTrackTags(widget.track.path, originalNames.difference(_selectedTags));
 
-      for (final name in originalNames.difference(_selectedTags)) {
-        await service.removeTrackTag(widget.track.path, name);
-      }
-
-      widget.track.tags = _tags.where((tag) => _selectedTags.contains(tag.name)).toList();
+      widget.track.tags = _tags.where((tag) => _selectedTags.contains(tag.name)).toSet();
 
       if (!mounted) return;
 

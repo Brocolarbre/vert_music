@@ -12,20 +12,20 @@ class TrackTagsDataSource {
     return json.map((key, value) => MapEntry(key, TrackTag(name: key, color: value['color'])));
   }
 
-  Future<Map<String, List<String>>> loadTracksTags(String path) async {
+  Future<Map<String, Set<String>>> loadTracksTags(String path) async {
     String file = await FileUtils.readFileAsString(path);
     if (file.isEmpty) return {};
 
     Map<String, dynamic> json = jsonDecode(file);
-    return json.map((key, value) => MapEntry(key, List<String>.from(value)));
+    return json.map((key, value) => MapEntry(key, Set<String>.from(value)));
   }
 
-  Future<void> saveTags(String path, List<TrackTag> tags) async {
+  Future<void> saveTags(String path, Set<TrackTag> tags) async {
     final json = { for (final tag in tags) tag.name: { 'color': tag.color, } };
     FileUtils.writeFileAsString(path, jsonEncode(json));
   }
 
-  Future<void> saveTracksTags(String path, Map<String, List<String>> tracksTags) async {
+  Future<void> saveTracksTags(String path, Map<String, Set<String>> tracksTags) async {
     FileUtils.writeFileAsString(path, jsonEncode(tracksTags));
   }
 }

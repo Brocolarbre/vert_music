@@ -3,7 +3,7 @@ import 'package:music_player/core/track_tags/domain/track_tag.dart';
 import 'package:music_player/shared/widgets/tag/tag_item.dart';
 
 class TagSelectionView extends StatelessWidget {
-  final List<TrackTag> tags;
+  final Set<TrackTag> tags;
   final Set<String> selectedTags;
   final ValueChanged<String> onToggle;
 

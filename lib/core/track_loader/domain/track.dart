@@ -4,7 +4,7 @@ import 'package:music_player/core/track_tags/domain/track_tag.dart';
 class Track {
   String path;
   TrackMetadata metadata;
-  List<TrackTag> tags;
+  Set<TrackTag> tags;
 
   Track({
     required this.path,

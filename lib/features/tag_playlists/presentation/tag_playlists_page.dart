@@ -25,7 +25,7 @@ class TagPlaylistsPage extends StatefulWidget {
 }
 
 class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
-  List<TrackTag> _tags = [];
+  Set<TrackTag> _tags = {};
   List<Track> _tracks = [];
   List<TagPlaylist> _tagPlaylists = [];
 
@@ -306,7 +306,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
         trackRepository.getTracks(ExternalDirectories.music),
       ]);
 
-      final tags = results[0] as List<TrackTag>;
+      final tags = results[0] as Set<TrackTag>;
       final tagPlaylists = results[1] as List<TagPlaylist>;
       final paths = results[2] as List<String>;
 
