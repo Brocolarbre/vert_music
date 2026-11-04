@@ -21,7 +21,7 @@ class PlaylistsPage extends StatefulWidget {
 }
 
 class _PlaylistsPageState extends State<PlaylistsPage> {
-  List<Playlist> _playlists = [];
+  Set<Playlist> _playlists = {};
 
   final Set<String> _selectedPlaylists = {};
   final Set<String> _selectedTracks = {};

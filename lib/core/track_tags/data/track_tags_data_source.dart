@@ -22,10 +22,11 @@ class TrackTagsDataSource {
 
   Future<void> saveTags(String path, Set<TrackTag> tags) async {
     final json = { for (final tag in tags) tag.name: { 'color': tag.color, } };
-    FileUtils.writeFileAsString(path, jsonEncode(json));
+    await FileUtils.writeFileAsString(path, jsonEncode(json));
   }
 
   Future<void> saveTracksTags(String path, Map<String, Set<String>> tracksTags) async {
-    FileUtils.writeFileAsString(path, jsonEncode(tracksTags));
+    final json = tracksTags.map((key, value) => MapEntry(key, value.toList()));
+    await FileUtils.writeFileAsString(path, jsonEncode(json));
   }
 }

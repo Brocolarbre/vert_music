@@ -1,6 +1,6 @@
 class TrackTag {
-  String name;
-  String color;
+  final String name;
+  final String color;
 
   TrackTag({
     required this.name,

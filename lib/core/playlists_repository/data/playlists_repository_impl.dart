@@ -7,15 +7,15 @@ class PlaylistsRepositoryImpl implements PlaylistsRepository {
 
   final PlaylistsDataSource _dataSource = PlaylistsDataSource();
 
-  List<Playlist> _playlists = [];
+  Set<Playlist> _playlists = {};
   bool _isLoaded = false;
 
-  PlaylistsRepositoryImpl({ required this.path });
+  PlaylistsRepositoryImpl({required this.path});
 
   @override
-  Future<List<Playlist>> getPlaylists() async {
+  Future<Set<Playlist>> getPlaylists() async {
     await _load();
-    return List.unmodifiable(_playlists);
+    return Set.unmodifiable(_playlists);
   }
 
   @override
@@ -40,7 +40,12 @@ class PlaylistsRepositoryImpl implements PlaylistsRepository {
   @override
   Future<void> editPlaylist(String playlist, Playlist newPlaylist) async {
     await _load();
-    _playlists[_playlists.indexWhere((item) => item.name == playlist)] = newPlaylist;
+
+    final oldPlaylist = _playlists.firstWhere((item) => item.name == playlist);
+    
+    _playlists.remove(oldPlaylist);
+    _playlists.add(newPlaylist);
+
     await _save();
   }
 
