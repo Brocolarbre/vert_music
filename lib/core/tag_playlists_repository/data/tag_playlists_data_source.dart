@@ -15,6 +15,6 @@ class TagPlaylistsDataSource {
 
   Future<void> save(String path, Set<TagPlaylist> tagPlaylists) async {
     final json = tagPlaylists.map((tagPlaylist) => TagPlaylistMapper.toJson(tagPlaylist)).toList();
-    FileUtils.writeFileAsString(path, jsonEncode(json));
+    await FileUtils.writeFileAsString(path, jsonEncode(json));
   }
 }

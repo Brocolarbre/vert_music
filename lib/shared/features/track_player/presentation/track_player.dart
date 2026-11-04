@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/core/track_loader/domain/track.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_player_controller.dart';
+import 'package:music_player/shared/features/track_player/presentation/track_progress.dart';
 import 'package:music_player/utils/time_utils.dart';
 import 'package:provider/provider.dart';
 
@@ -16,10 +17,8 @@ class TrackPlayer extends StatefulWidget {
 class _TrackPlayerState extends State<TrackPlayer> {
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<TrackPlayerController>();
+    final state = context.read<TrackPlayerController>();
     Track currentTrack = state.trackList.getCurrentTrack();
-
-    double sliderValue = currentTrack.metadata.duration > 0 ? (state.playProgress / currentTrack.metadata.duration).clamp(0.0, 1.0) : 0.0;
 
     return Scaffold(
       body: SafeArea(
@@ -81,30 +80,7 @@ class _TrackPlayerState extends State<TrackPlayer> {
                 padding: const EdgeInsets.symmetric(horizontal: 20.0),
                 child: Column(
                   children: [
-                    SliderTheme(
-                      data: SliderTheme.of(context).copyWith(
-                        padding: EdgeInsets.all(0.0)
-                      ),
-                      child: Slider(
-                        value: sliderValue,
-                        onChangeStart: (value) {
-                          state.startSeeking();
-                        },
-                        onChanged: (value) {
-                          state.updatePlayProgress((value * currentTrack.metadata.duration).toInt());
-                        },
-                        onChangeEnd: (value) {
-                          state.setPlayProgress((value * currentTrack.metadata.duration).toInt());
-                        },
-                      ), 
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(TimeUtils.timeToString(state.playProgress)),
-                        Text(TimeUtils.timeToString(currentTrack.metadata.duration)),
-                      ],
-                    ),
+                    const TrackProgress(),
                     SizedBox(height: 15.0),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,

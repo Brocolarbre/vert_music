@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/shared/features/track_browser/presentation/track_browser_controller.dart';
 import 'package:music_player/shared/features/track_browser/presentation/track_browser.dart';
-import 'package:music_player/shared/features/track_player/presentation/track_player.dart';
-import 'package:music_player/shared/features/track_player/presentation/track_player_controller.dart';
+import 'package:music_player/shared/features/track_player/presentation/track_player_context_extension.dart';
 import 'package:music_player/utils/storage/external_directories.dart';
-import 'package:provider/provider.dart';
 
 class TracksPage extends StatelessWidget {
   const TracksPage({ super.key });
@@ -15,18 +13,7 @@ class TracksPage extends StatelessWidget {
       child: TrackBrowser(
         path: ExternalDirectories.music,
         mode: TrackBrowserMode.tracks,
-        onTrackTap: (track, tracks) {
-          final player = context.read<TrackPlayerController>();
-      
-          player.setTrackList(tracks);
-          player.play();
-      
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => TrackPlayer(track: track),
-            ),
-          );
-        }
+        onTrackTap: context.openTrackPlayer,
       ),
     );
   }

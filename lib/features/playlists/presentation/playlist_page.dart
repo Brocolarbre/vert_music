@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:music_player/core/playlists_repository/domain/playlist.dart';
 import 'package:music_player/shared/features/track_browser/presentation/track_batch_loader.dart';
 import 'package:music_player/shared/features/track_browser/presentation/collection/track_list_view.dart';
-import 'package:music_player/shared/features/track_player/presentation/track_player.dart';
-import 'package:music_player/shared/features/track_player/presentation/track_player_controller.dart';
+import 'package:music_player/shared/features/track_player/presentation/track_player_context_extension.dart';
 import 'package:provider/provider.dart';
 
 class PlaylistPage extends StatefulWidget {
@@ -52,18 +51,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
           slivers: [
             TrackListView(
               tracks: loader.tracks,
-              onTrackTap: (track, tracks) {
-                final player = context.read<TrackPlayerController>();
-      
-                player.setTrackList(tracks);
-                player.play();
-            
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => TrackPlayer(track: track),
-                  ),
-                );
-              },
+              onTrackTap: context.openTrackPlayer,
               showHeading: false,
             ),
             if (loader.error != null)

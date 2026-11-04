@@ -9,8 +9,7 @@ import 'package:music_player/core/track_tags/domain/track_tag.dart';
 import 'package:music_player/core/track_tags/domain/track_tags_service.dart';
 import 'package:music_player/features/tag_playlists/domain/tag_filtering.dart';
 import 'package:music_player/shared/features/track_browser/presentation/collection/track_list_view.dart';
-import 'package:music_player/shared/features/track_player/presentation/track_player.dart';
-import 'package:music_player/shared/features/track_player/presentation/track_player_controller.dart';
+import 'package:music_player/shared/features/track_player/presentation/track_player_context_extension.dart';
 import 'package:music_player/shared/widgets/label/label_editor.dart';
 import 'package:music_player/shared/widgets/tag/tag_selection_view.dart';
 import 'package:music_player/utils/color_utils.dart';
@@ -265,18 +264,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                     slivers: [
                       TrackListView(
                         tracks: filteredTracks.toList(),
-                        onTrackTap: (track, trackList) {
-                          final player = context.read<TrackPlayerController>();
-
-                          player.setTrackList(trackList);
-                          player.play();
-
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => TrackPlayer(track: track),
-                            ),
-                          );
-                        },
+                        onTrackTap: context.openTrackPlayer,
                       ),
                     ],
                   ),
