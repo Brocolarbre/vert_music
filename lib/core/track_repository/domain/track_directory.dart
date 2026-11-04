@@ -1,7 +1,7 @@
 class TrackDirectory {
-  String path;
-  List<String> tracks;
-  List<TrackDirectory> directories;
+  final String path;
+  final Set<String> tracks;
+  final Set<TrackDirectory> directories;
 
   TrackDirectory({
     required this.path,

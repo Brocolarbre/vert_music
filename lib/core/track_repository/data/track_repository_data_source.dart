@@ -4,16 +4,16 @@ import 'package:music_player/core/track_repository/domain/track_directory.dart';
 import 'package:path/path.dart';
 
 class TrackRepositoryDataSource {
-  Future<List<String>> findTracks(String path) async {
-    return await FileSystemEntity.isDirectory(path) ? _findTracksRecursively(Directory(path)) : [];
+  Future<Set<String>> findTracks(String path) async {
+    return await FileSystemEntity.isDirectory(path) ? _findTracksRecursively(Directory(path)) : {};
   }
 
   Future<TrackDirectory> findDirectories(String path) async {
-    return await FileSystemEntity.isDirectory(path) ? _findTracksDirectoriesRecursively(Directory(path)) : TrackDirectory(path: path, tracks: [], directories: []);
+    return await FileSystemEntity.isDirectory(path) ? _findTracksDirectoriesRecursively(Directory(path)) : TrackDirectory(path: path, tracks: {}, directories: {});
   }
 
-  Future<List<String>> _findTracksRecursively(Directory directory) async {
-    List<String> tracks = [];
+  Future<Set<String>> _findTracksRecursively(Directory directory) async {
+    Set<String> tracks = {};
 
     await for(var entity in directory.list(recursive: true)) {
       if (!basename(entity.path).startsWith('.')) {
@@ -27,8 +27,8 @@ class TrackRepositoryDataSource {
   }
 
   Future<TrackDirectory> _findTracksDirectoriesRecursively(Directory directory) async {
-    List<String> tracks = [];
-    List<TrackDirectory> directories = [];
+    Set<String> tracks = {};
+    Set<TrackDirectory> directories = {};
 
     await for(var entity in directory.list(recursive: false)) {
       if (!basename(entity.path).startsWith('.')) {

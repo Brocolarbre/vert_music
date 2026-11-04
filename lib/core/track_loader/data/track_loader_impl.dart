@@ -13,8 +13,8 @@ class TrackLoaderImpl implements TrackLoader {
   });
 
   @override
-  Future<List<Track>> loadTracks(List<String> paths) {
-    return Future.wait(
+  Future<Set<Track>> loadTracks(Set<String> paths) async {
+    final tracks = await Future.wait(
       paths.map((path) async {
         final metadata = await metadataService.getTrackMetadata(path);
         final tags = await tagsService.getTrackTags(path);
@@ -26,5 +26,7 @@ class TrackLoaderImpl implements TrackLoader {
         );
       }),
     );
+
+    return tracks.toSet();
   }
 }

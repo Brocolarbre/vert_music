@@ -9,7 +9,7 @@ class TrackDirectoryMapper {
 
   static TrackDirectory fromJson(Map<String, dynamic> json) => TrackDirectory(
     path: json['path'] as String,
-    tracks: List<String>.from(json['tracks'] as List),
-    directories: (json['directories'] as List).map((item) => fromJson(Map<String, dynamic>.from(item as Map))).toList(),
+    tracks: Set<String>.from(json['tracks'] as List),
+    directories: (json['directories'] as List).map((item) => fromJson(Map<String, dynamic>.from(item as Map))).toSet(),
   );
 }

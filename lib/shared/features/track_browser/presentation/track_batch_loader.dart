@@ -49,7 +49,7 @@ class TrackBatchLoader extends ChangeNotifier {
       final end = start + batchSize < tracksToLoad.length ? start + batchSize : tracksToLoad.length;
       final paths = tracksToLoad.sublist(start, end);
 
-      final batch = await trackLoader.loadTracks(paths);
+      final batch = await trackLoader.loadTracks(paths.toSet());
 
       if (_isDisposed) return;
 

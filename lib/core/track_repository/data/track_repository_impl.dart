@@ -15,7 +15,7 @@ class TrackRepositoryImpl implements TrackRepository {
 
   final TrackRepositoryDataSource _dataSource = TrackRepositoryDataSource();
   final TrackRepositoryCacheDataSource _persistentDataSource = TrackRepositoryCacheDataSource();
-  final Cache<String, List<String>> _trackCache = Cache();
+  final Cache<String, Set<String>> _trackCache = Cache();
   final Cache<String, TrackDirectory> _directoryCache = Cache();
 
   Future<void>? _initialization;
@@ -27,7 +27,7 @@ class TrackRepositoryImpl implements TrackRepository {
   TrackRepositoryImpl({required this.cachePath});
 
   @override
-  Future<List<String>> getTracks(String path) async {
+  Future<Set<String>> getTracks(String path) async {
     await _initialize();
 
     final cached = _trackCache.get(path);
@@ -87,12 +87,12 @@ class TrackRepositoryImpl implements TrackRepository {
     }
   }
 
-  List<String> _collectTracks(TrackDirectory directory) {
-    return [
+  Set<String> _collectTracks(TrackDirectory directory) {
+    return {
       ...directory.tracks,
       for (final subdirectory in directory.directories)
         ..._collectTracks(subdirectory),
-    ];
+    };
   }
 
   void _scheduleCacheSave() {

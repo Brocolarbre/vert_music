@@ -1,10 +1,10 @@
 import 'dart:typed_data';
 
 class TrackMetadata {
-  String title;
-  String artist;
-  int duration;
-  Uint8List image;
+  final String title;
+  final String artist;
+  final int duration;
+  final Uint8List image;
 
   TrackMetadata({
     required this.title,

@@ -26,7 +26,7 @@ class TagPlaylistsPage extends StatefulWidget {
 
 class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
   Set<TrackTag> _tags = {};
-  List<Track> _tracks = [];
+  Set<Track> _tracks = {};
   Set<TagPlaylist> _tagPlaylists = {};
 
   Set<String> _selectedTags = {};
@@ -264,7 +264,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                 : CustomScrollView(
                     slivers: [
                       TrackListView(
-                        tracks: filteredTracks,
+                        tracks: filteredTracks.toList(),
                         onTrackTap: (track, trackList) {
                           final player = context.read<TrackPlayerController>();
 
@@ -306,7 +306,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
 
       final tags = results[0] as Set<TrackTag>;
       final tagPlaylists = results[1] as Set<TagPlaylist>;
-      final paths = results[2] as List<String>;
+      final paths = results[2] as Set<String>;
 
       final tracks = await trackLoader.loadTracks(paths);
 
@@ -331,9 +331,8 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
     }
   }
 
-  List<Track> _getFilteredTracks() {
+  Set<Track> _getFilteredTracks() {
     final filter = TagFilter(tags: _selectedTags, mode: _selectedMatchMode);
-
     return filterTracks(_tracks, filter);
   }
 

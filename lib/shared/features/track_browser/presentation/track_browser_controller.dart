@@ -24,8 +24,8 @@ class TrackBrowserController extends ChangeNotifier {
 
   String? _path;
 
-  List<TrackDirectory> _directories = [];
-  List<String> _trackPaths = [];
+  Set<TrackDirectory> _directories = {};
+  Set<String> _trackPaths = {};
 
   TrackBatchLoader? _batchLoader;
 
@@ -107,8 +107,8 @@ class TrackBrowserController extends ChangeNotifier {
     final generationToken = ++_generationToken;
 
     _path = path;
-    _directories = [];
-    _trackPaths = [];
+    _directories = {};
+    _trackPaths = {};
     _error = null;
 
     _replaceBatchLoader(null);
@@ -139,7 +139,7 @@ class TrackBrowserController extends ChangeNotifier {
       _trackPaths = paths;
 
       final batchLoader = TrackBatchLoader(
-        tracksToLoad: paths,
+        tracksToLoad: paths.toList(),
         batchSize: batchSize,
         trackLoader: trackLoader,
       );
