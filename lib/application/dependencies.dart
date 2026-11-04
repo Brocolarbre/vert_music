@@ -12,6 +12,7 @@ import 'package:music_player/core/track_tags/data/track_tags_service_impl.dart';
 import 'package:music_player/core/track_tags/domain/track_tags_service.dart';
 import 'package:music_player/shared/features/track_player/data/track_player_service_impl.dart';
 import 'package:music_player/shared/features/track_player/domain/track_player_service.dart';
+import 'package:music_player/utils/storage/application_directories.dart';
 import 'package:music_player/utils/storage/application_files.dart';
 import 'package:music_player/utils/storage/cache_files.dart';
 import 'package:path/path.dart' as p;
@@ -25,7 +26,7 @@ class ApplicationDependencies {
   final TrackLoader trackLoader;
   final TrackPlayerService trackPlayerService;
 
-  ApplicationDependencies({
+  ApplicationDependencies._({
     required this.trackRepository,
     required this.trackMetadataService,
     required this.playlistsRepository,
@@ -35,16 +36,16 @@ class ApplicationDependencies {
     required this.trackPlayerService,
   });
 
-  factory ApplicationDependencies.create(String documentsDirectory, String supportDirectory) {
-    final trackRepository = TrackRepositoryImpl(cachePath: p.join(supportDirectory, 'cache', CacheFiles.trackRepository));
-    final trackMetadataService = TrackMetadataServiceImpl(cachePath: p.join(supportDirectory, 'cache', CacheFiles.trackMetadata));
-    final playlistsRepository = PlaylistsRepositoryImpl(path: p.join(documentsDirectory, ApplicationFiles.playlists));
-    final trackTagsService = TrackTagsServiceImpl(tagsPath: p.join(documentsDirectory, ApplicationFiles.tags), tracksTagsPath: p.join(documentsDirectory, ApplicationFiles.tracksTags));
-    final tagPlaylistsRepository = TagPlaylistsRepositoryImpl(path: p.join(documentsDirectory, ApplicationFiles.tagPlaylists));
+  factory ApplicationDependencies.create(ApplicationDirectories directories) {
+    final trackRepository = TrackRepositoryImpl(cachePath: p.join(directories.cache, CacheFiles.trackRepository));
+    final trackMetadataService = TrackMetadataServiceImpl(cachePath: p.join(directories.cache, CacheFiles.trackMetadata));
+    final playlistsRepository = PlaylistsRepositoryImpl(path: p.join(directories.support, ApplicationFiles.playlists));
+    final trackTagsService = TrackTagsServiceImpl(tagsPath: p.join(directories.support, ApplicationFiles.tags), tracksTagsPath: p.join(directories.support, ApplicationFiles.tracksTags));
+    final tagPlaylistsRepository = TagPlaylistsRepositoryImpl(path: p.join(directories.support, ApplicationFiles.tagPlaylists));
     final trackLoader = TrackLoaderImpl(metadataService: trackMetadataService, tagsService: trackTagsService);
     final trackPlayerService = TrackPlayerServiceImpl();
 
-    return ApplicationDependencies(
+    return ApplicationDependencies._(
       trackRepository: trackRepository,
       trackMetadataService: trackMetadataService,
       playlistsRepository: playlistsRepository,

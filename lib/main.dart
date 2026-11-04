@@ -7,11 +7,9 @@ import 'package:music_player/utils/test_utils.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await TestUtils.createTestData();
+  final directories = await ApplicationDirectories.load();
+  await TestUtils.createApplicationData(directories);
 
-  final documentsDirectory = await ApplicationDirectories.getPath(ApplicationDirectory.documents);
-  final supportDirectory = await ApplicationDirectories.getPath(ApplicationDirectory.support);
-
-  final dependencies = ApplicationDependencies.create(documentsDirectory, supportDirectory);
+  final dependencies = ApplicationDependencies.create(directories);
   runApp(Application(dependencies: dependencies));
 }

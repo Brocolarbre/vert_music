@@ -3,7 +3,7 @@ import 'package:music_player/core/track_repository/domain/track_directory.dart';
 class TrackDirectoryMapper {
   static Map<String, dynamic> toJson(TrackDirectory directory) => {
     'path': directory.path,
-    'tracks': directory.tracks,
+    'tracks': directory.tracks.toList(),
     'directories': directory.directories.map(toJson).toList(),
   };
 

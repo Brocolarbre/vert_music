@@ -1,51 +1,69 @@
 import 'dart:io';
 
 import 'package:music_player/core/track_repository/domain/track_directory.dart';
-import 'package:path/path.dart';
+import 'package:path/path.dart' as p;
 
 class TrackRepositoryDataSource {
+  static const Set<String> _audioExtensions = {
+    '.mp3',
+    '.wav',
+    '.m4a',
+    '.ogg',
+    '.flac',
+    '.aac',
+    '.opus',
+  };
+
   Future<Set<String>> findTracks(String path) async {
-    return await FileSystemEntity.isDirectory(path) ? _findTracksRecursively(Directory(path)) : {};
-  }
+    final directory = Directory(path);
 
-  Future<TrackDirectory> findDirectories(String path) async {
-    return await FileSystemEntity.isDirectory(path) ? _findTracksDirectoriesRecursively(Directory(path)) : TrackDirectory(path: path, tracks: {}, directories: {});
-  }
+    if (!await directory.exists()) return {};
 
-  Future<Set<String>> _findTracksRecursively(Directory directory) async {
-    Set<String> tracks = {};
+    final tracks = <String>{};
 
-    await for(var entity in directory.list(recursive: true)) {
-      if (!basename(entity.path).startsWith('.')) {
-        if(entity is File && _isAudioFile(entity)) {
-          tracks.add(entity.path);
-        }
+    await for (final entity in directory.list(recursive: true, followLinks: false)) {
+      if (_isHidden(entity.path)) continue;
+
+      if (entity is File && _isAudioFile(entity.path)) {
+        tracks.add(entity.path);
       }
     }
 
     return tracks;
   }
 
-  Future<TrackDirectory> _findTracksDirectoriesRecursively(Directory directory) async {
-    Set<String> tracks = {};
-    Set<TrackDirectory> directories = {};
+  Future<TrackDirectory> findDirectories(String path) async {
+    final directory = Directory(path);
 
-    await for(var entity in directory.list(recursive: false)) {
-      if (!basename(entity.path).startsWith('.')) {
-        if(entity is File && _isAudioFile(entity)) {
-          tracks.add(entity.path);
-        } else if(entity is Directory) {
-          directories.add(await _findTracksDirectoriesRecursively(entity));
-        }
+    if (!await directory.exists()) {
+      return TrackDirectory(path: path, tracks: {}, directories: {});
+    }
+
+    return _buildDirectoryTree(directory);
+  }
+
+  Future<TrackDirectory> _buildDirectoryTree(Directory directory) async {
+    final tracks = <String>{};
+    final directories = <TrackDirectory>{};
+
+    await for (final entity in directory.list(recursive: false, followLinks: false)) {
+      if (_isHidden(entity.path)) continue;
+
+      if (entity is File && _isAudioFile(entity.path)) {
+        tracks.add(entity.path);
+      } else if (entity is Directory) {
+        directories.add(await _buildDirectoryTree(entity));
       }
     }
 
     return TrackDirectory(path: directory.path, tracks: tracks, directories: directories);
   }
 
-  bool _isAudioFile(File file) {
-    final path = file.path.toLowerCase();
-    const extensions = ['.mp3', '.wav', '.m4a', '.ogg'];
-    return extensions.any((extension) => path.endsWith(extension));
+  bool _isHidden(String path) {
+    return p.basename(path).startsWith('.');
+  }
+
+  bool _isAudioFile(String path) {
+    return _audioExtensions.contains(p.extension(path).toLowerCase());
   }
 }
