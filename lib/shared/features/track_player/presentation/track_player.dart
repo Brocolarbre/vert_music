@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:music_player/core/track_loader/domain/track.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_player_controller.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_progress.dart';
-import 'package:music_player/utils/time_utils.dart';
 import 'package:provider/provider.dart';
 
 class TrackPlayer extends StatefulWidget {
