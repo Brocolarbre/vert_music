@@ -10,4 +10,10 @@ class TagPlaylist {
     required this.color,
     required this.filter,
   });
+
+  @override
+  bool operator ==(Object other) => other is TagPlaylist && other.name == name;
+
+  @override
+  int get hashCode => name.hashCode;
 }

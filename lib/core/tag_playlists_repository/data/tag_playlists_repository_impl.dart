@@ -6,35 +6,40 @@ class TagPlaylistsRepositoryImpl implements TagPlaylistsRepository {
   final String path;
   final TagPlaylistsDataSource _dataSource = TagPlaylistsDataSource();
 
-  List<TagPlaylist> _tagPlaylists = [];
+  Set<TagPlaylist> _tagPlaylists = {};
   bool _isLoaded = false;
 
-  TagPlaylistsRepositoryImpl({ required this.path });
+  TagPlaylistsRepositoryImpl({required this.path});
 
   @override
-  Future<List<TagPlaylist>> getTagPlaylists() async {
+  Future<Set<TagPlaylist>> getTagPlaylists() async {
     await _load();
-    return List.unmodifiable(_tagPlaylists);
+    return Set.unmodifiable(_tagPlaylists);
   }
 
   @override
-  Future<void> createTagPlaylist(TagPlaylist playlist) async {
+  Future<void> createTagPlaylist(TagPlaylist tagPlaylist) async {
     await _load();
-    _tagPlaylists.add(playlist);
+    _tagPlaylists.add(tagPlaylist);
     await _save();
   }
 
   @override
-  Future<void> removeTagPlaylist(TagPlaylist playlist) async {
+  Future<void> removeTagPlaylist(String tagPlaylist) async {
     await _load();
-    _tagPlaylists.remove(playlist);
+    _tagPlaylists.removeWhere((item) => item.name == tagPlaylist);
     await _save();
   }
 
   @override
-  Future<void> editTagPlaylist(TagPlaylist playlist, TagPlaylist newPlaylist) async {
+  Future<void> editTagPlaylist(String tagPlaylist, TagPlaylist newTagPlaylist) async {
     await _load();
-    _tagPlaylists[_tagPlaylists.indexOf(playlist)] = newPlaylist;
+
+    final oldTagPlaylist = _tagPlaylists.firstWhere((item) => item.name == tagPlaylist);
+    
+    _tagPlaylists.remove(oldTagPlaylist);
+    _tagPlaylists.add(newTagPlaylist);
+
     await _save();
   }
 

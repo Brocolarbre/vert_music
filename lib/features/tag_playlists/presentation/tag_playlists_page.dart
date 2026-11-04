@@ -27,7 +27,7 @@ class TagPlaylistsPage extends StatefulWidget {
 class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
   Set<TrackTag> _tags = {};
   List<Track> _tracks = [];
-  List<TagPlaylist> _tagPlaylists = [];
+  Set<TagPlaylist> _tagPlaylists = {};
 
   Set<String> _selectedTags = {};
   TagMatchMode _selectedMatchMode = TagMatchMode.all;
@@ -176,9 +176,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                       onCancel: () {
                         setState(() {
                           if (_isEditingTagPlaylist) {
-                            final tagPlaylist = _getTagPlaylistFromName(
-                              _activePlaylist!,
-                            );
+                            final tagPlaylist = _getTagPlaylistFromName(_activePlaylist!);
 
                             _selectedTags = Set.from(tagPlaylist.filter.tags);
                             _selectedMatchMode = tagPlaylist.filter.mode;
@@ -307,7 +305,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
       ]);
 
       final tags = results[0] as Set<TrackTag>;
-      final tagPlaylists = results[1] as List<TagPlaylist>;
+      final tagPlaylists = results[1] as Set<TagPlaylist>;
       final paths = results[2] as List<String>;
 
       final tracks = await trackLoader.loadTracks(paths);
@@ -429,7 +427,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
     }
 
     await tagPlaylistsRepository.editTagPlaylist(
-      _getTagPlaylistFromName(name),
+      name,
       TagPlaylist(
         name: normalizedName,
         color: ColorUtils.colorToHexadecimal(newColor),
@@ -451,7 +449,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
 
   Future<void> _removeTagPlaylist(String name) async {
     final tagPlaylistsRepository = context.read<TagPlaylistsRepository>();
-    await tagPlaylistsRepository.removeTagPlaylist(_getTagPlaylistFromName(name));
+    await tagPlaylistsRepository.removeTagPlaylist(name);
 
     if (!mounted) return;
 
