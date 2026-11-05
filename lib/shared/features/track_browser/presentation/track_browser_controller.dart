@@ -3,7 +3,7 @@ import 'package:music_player/core/track_loader/domain/track.dart';
 import 'package:music_player/core/track_loader/domain/track_loader.dart';
 import 'package:music_player/core/track_repository/domain/track_directory.dart';
 import 'package:music_player/core/track_repository/domain/track_repository.dart';
-import 'package:music_player/shared/features/track_browser/presentation/track_batch_loader.dart';
+import 'package:music_player/shared/features/track_browser/presentation/pagination/track_batch_loader.dart';
 
 enum TrackBrowserMode {
   tracks,

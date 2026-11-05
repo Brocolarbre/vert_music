@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/core/track_loader/domain/track.dart';
 import 'package:music_player/core/track_loader/domain/track_loader.dart';
+import 'package:music_player/core/track_repository/domain/track_directory.dart';
 import 'package:music_player/core/track_repository/domain/track_repository.dart';
 import 'package:music_player/shared/features/track_browser/domain/track_sorting.dart';
-import 'package:music_player/shared/features/track_browser/presentation/infinite_scroll_handler.dart';
+import 'package:music_player/shared/features/track_browser/presentation/collection_section.dart';
+import 'package:music_player/shared/features/track_browser/presentation/pagination/infinite_scroll_handler.dart';
 import 'package:music_player/shared/features/track_browser/presentation/track_browser_controller.dart';
 import 'package:music_player/shared/features/track_browser/domain/collection_item_data.dart';
-import 'package:music_player/shared/features/track_browser/presentation/collection/collection_list_view.dart';
 import 'package:music_player/shared/features/track_browser/presentation/track_list_section.dart';
 import 'package:music_player/shared/features/track_player/domain/track_list.dart';
 import 'package:path/path.dart' as p;
@@ -177,35 +178,20 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
       return SliverToBoxAdapter(child: const SizedBox.shrink());
     }
 
-    final theme = Theme.of(context);
-
     return SliverToBoxAdapter(
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(
-                bottom: 8.0
-              ),
-              child: Text(
-                'Folders',
-                style: theme.textTheme.headlineSmall,
-              ),
-            ),
-            CollectionListView(
-              collections: controller.directories.map(
-                (directory) => CollectionItemData(
-                  title: p.basename(directory.path),
-                  subtitle: '${directory.tracks.length} tracks',
-                  icon: Icons.folder,
-                  onTap: () => _openDirectory(controller, directory.path),
-                  onLongPress: () {},
-                )).toList(),
-            ),
-          ],
+      child: CollectionListSection<TrackDirectory>(
+        collections: controller.directories,
+        getName: (directory) => p.basename(directory.path),
+        getElementCount: (directory) => directory.tracks.length,
+        buildItem: (directory) => CollectionItemData(
+          title: p.basename(directory.path),
+          subtitle: '${directory.tracks.length} tracks',
+          icon: Icons.folder,
+          onTap: () => _openDirectory(controller, directory.path),
+          onLongPress: () {},
         ),
+        collectionTypeName: 'Folders',
+        viewType: CollectionViewType.list,
       ),
     );
   }

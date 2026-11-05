@@ -23,6 +23,8 @@ class CollectionGridView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MasonryGridView.count(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
       crossAxisCount: itemsPerRow,
       mainAxisSpacing: spacing,
       crossAxisSpacing: spacing,
