@@ -7,7 +7,6 @@ import 'package:music_player/shared/features/track_browser/presentation/collecti
 import 'package:music_player/shared/features/track_browser/presentation/pagination/track_batch_loader.dart';
 import 'package:music_player/shared/features/track_browser/presentation/track_browser_controller.dart';
 import 'package:music_player/shared/features/track_browser/domain/collection_item_data.dart';
-import 'package:music_player/shared/features/track_browser/presentation/collection/collection_grid_view.dart';
 import 'package:music_player/shared/features/track_browser/presentation/track_selector.dart';
 import 'package:music_player/shared/widgets/label/label_editor.dart';
 import 'package:music_player/utils/color_utils.dart';
@@ -95,45 +94,7 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.all(6.0),
-                  child: /*CollectionGridView(
-                    collections: _playlists.map(
-                      (playlist) {
-                        final selected = _selectedPlaylists.contains(playlist.name);
-                  
-                        return CollectionItemData(
-                          title: playlist.name,
-                          subtitle: '${playlist.tracks.length} tracks',
-                          icon: Icons.format_list_bulleted,
-                          onTap: () {
-                            if (_selectedPlaylists.isNotEmpty) {
-                              _togglePlaylistSelection(playlist.name);
-                              return;
-                            }
-                  
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) => ChangeNotifierProvider(
-                                  create: (_) => TrackBatchLoader(
-                                    tracksToLoad: playlist.tracks.toList(),
-                                    batchSize: 10,
-                                    trackLoader: context.read<TrackLoader>(),
-                                  )..loadNextBatch(),
-                                  child: PlaylistPage(playlist: playlist),
-                                ),
-                              ),
-                            );
-                          },
-                          onLongPress: () {
-                            _togglePlaylistSelection(playlist.name);
-                          },
-                          selected: selected,
-                        );
-                      }
-                    ).toList(),
-                    itemsPerRow: 2,
-                    spacing: 0.0,
-                  ),*/
-                  CollectionListSection<Playlist>(
+                  child: CollectionListSection<Playlist>(
                     collections: _playlists.toList(),
                     getName: (playlist) => playlist.name,
                     getElementCount: (playlist) => playlist.tracks.length,
