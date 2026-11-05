@@ -19,7 +19,7 @@ class TrackBrowserController extends ChangeNotifier {
 
   int _generationToken = 0;
   bool _isLoading = false;
-  bool _isDisposed = false;
+  bool _disposed = false;
   Object? _error;
 
   String? _path;
@@ -51,7 +51,7 @@ class TrackBrowserController extends ChangeNotifier {
 
   @override
   void dispose() {
-    _isDisposed = true;
+    _disposed = true;
     _generationToken++;
 
     _batchLoader?.removeListener(_onBatchLoaderChanged);
@@ -62,21 +62,25 @@ class TrackBrowserController extends ChangeNotifier {
   }
 
   Future<void> open(String path) async {
-    if (isLoading) return;
+    if (_path == path) return;
 
-    final currentPath = _path;
-    await _openPath(path);
+    final previousPath = _path;
+    final opened = await _openPath(path);
 
-    if (currentPath != null && currentPath != path && _path == path) {
-      _history.add(currentPath);
+    if (opened && previousPath != null && previousPath != path) {
+      _history.add(previousPath);
     }
   }
 
   Future<void> goBack() async {
     if (_history.isEmpty) return;
 
-    final path = _history.removeLast();
-    await _openPath(path);
+    final previousPath = _history.removeLast();
+    final opened = await _openPath(previousPath);
+    
+    if (!opened && !_disposed) {
+      _history.add(previousPath);
+    }
   }
 
   Future<void> loadNextBatch() async {
@@ -86,34 +90,24 @@ class TrackBrowserController extends ChangeNotifier {
   }
 
   void _onBatchLoaderChanged() {
-    if (!_isDisposed) {
+    if (!_disposed) {
       notifyListeners();
     }
   }
 
-  void _replaceBatchLoader(TrackBatchLoader? loader) {
-    final previous = _batchLoader;
-
-    previous?.removeListener(_onBatchLoaderChanged);
-    _batchLoader = loader;
-    previous?.dispose();
-
-    loader?.addListener(_onBatchLoaderChanged);
-  }
-
-  Future<void> _openPath(String path) async {
-    if (_isLoading) return;
+  Future<bool> _openPath(String path) async {
+    if (_disposed) return false;
 
     final generationToken = ++_generationToken;
 
+    _isLoading = true;
+    _error = null;
     _path = path;
     _directories = {};
     _trackPaths = {};
-    _error = null;
 
     _replaceBatchLoader(null);
 
-    _isLoading = true;
     notifyListeners();
 
     try {
@@ -125,15 +119,15 @@ class TrackBrowserController extends ChangeNotifier {
       };
 
       final directory = await directoryFuture;
-      
-      if (generationToken != _generationToken) return;
+
+      if (_disposed || generationToken != _generationToken) return false;
 
       final paths = switch (mode) {
         TrackBrowserMode.tracks => await tracksFuture!,
         TrackBrowserMode.folders => directory.tracks,
       };
 
-      if (generationToken != _generationToken) return;
+      if (_disposed || generationToken != _generationToken) return false;
 
       _directories = directory.directories;
       _trackPaths = paths;
@@ -148,16 +142,29 @@ class TrackBrowserController extends ChangeNotifier {
 
       await batchLoader.loadNextBatch();
 
-      if (generationToken != _generationToken) return;
+      if (_disposed || generationToken != _generationToken) return false;
+
+      return true;
     } catch (error) {
-      if (generationToken != _generationToken) return;
+      if (_disposed || generationToken != _generationToken) return false;
 
       _error = error;
+      return true;
     } finally {
-      if (!_isDisposed && generationToken == _generationToken) {
+      if (!_disposed && generationToken == _generationToken) {
         _isLoading = false;
         notifyListeners();
       }
     }
+  }
+
+  void _replaceBatchLoader(TrackBatchLoader? loader) {
+    final previous = _batchLoader;
+
+    previous?.removeListener(_onBatchLoaderChanged);
+    _batchLoader = loader;
+    previous?.dispose();
+
+    loader?.addListener(_onBatchLoaderChanged);
   }
 }
