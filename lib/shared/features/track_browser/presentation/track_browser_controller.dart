@@ -40,8 +40,8 @@ class TrackBrowserController extends ChangeNotifier {
   String? get path => _path;
 
   List<TrackDirectory> get directories => List.unmodifiable(_directories);
-  List<Track> get tracks => _batchLoader?.tracks ?? const [];
   List<String> get trackPaths => List.unmodifiable(_trackPaths);
+  List<Track> get tracks => _batchLoader?.tracks ?? const <Track>[];
 
   bool get isLoading => _isLoading || (_batchLoader?.isLoading ?? false);
   Object? get error => _error ?? _batchLoader?.error;

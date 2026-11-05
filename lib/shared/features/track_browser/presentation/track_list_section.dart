@@ -1,0 +1,110 @@
+import 'package:flutter/material.dart';
+import 'package:music_player/core/track_loader/domain/track.dart';
+import 'package:music_player/shared/features/track_browser/domain/track_sorting.dart';
+import 'package:music_player/shared/features/track_browser/presentation/collection/track_list_view.dart';
+import 'package:music_player/shared/features/track_player/domain/track_list.dart';
+
+class TrackListSection extends StatefulWidget {
+  final List<Track> tracks;
+
+  final bool isSelectionEnabled;
+  final Set<String> selectedTrackPaths;
+  
+  final Function(Track track, TrackList tracks)? onTrackTap;
+  final ValueChanged<String>? onSelectionChanged;
+
+  final TrackSorting initialSorting;
+
+  const TrackListSection({
+    super.key,
+    required this.tracks,
+    this.isSelectionEnabled = false,
+    this.selectedTrackPaths = const {},
+    this.onTrackTap,
+    this.onSelectionChanged,
+    this.initialSorting = TrackSorting.alphabeticalAscending,
+  });
+
+  @override
+  State<TrackListSection> createState() => _TrackListSectionState();
+}
+
+class _TrackListSectionState extends State<TrackListSection> {
+  late TrackSorting _sorting;
+
+  @override
+  void initState() {
+    super.initState();
+    _sorting = widget.initialSorting;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final sortedTracks = TrackSorter.sortTracks(widget.tracks, _sorting);
+
+    return SliverMainAxisGroup(
+      slivers: [
+        if (sortedTracks.isNotEmpty)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.only(
+                left: 16.0,
+                right: 8.0,
+                bottom: 8.0,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Tracks',
+                    style: theme.textTheme.headlineSmall,
+                  ),
+                  PopupMenuButton<TrackSorting>(
+                    initialValue: _sorting,
+                    onSelected: (sorting) {
+                      setState(() {
+                        _sorting = sorting;
+                      });
+                    },
+                    icon: Icon(
+                      switch (_sorting) {
+                        TrackSorting.alphabeticalAscending || TrackSorting.alphabeticalDescending => Icons.sort_by_alpha,
+                        TrackSorting.durationAscending || TrackSorting.durationDescending => Icons.timer,
+                      },
+                    ),
+                    itemBuilder: (context) => [
+                      _sortingItem(TrackSorting.alphabeticalAscending, 'Name (A-Z)'),
+                      _sortingItem(TrackSorting.alphabeticalDescending, 'Name (Z-A)'),
+                      _sortingItem(TrackSorting.durationAscending, 'Duration (Shortest first)'),
+                      _sortingItem(TrackSorting.durationDescending, 'Duration (Longest first)'),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        TrackListView(
+          tracks: sortedTracks,
+          isSelectionEnabled: widget.isSelectionEnabled,
+          selectedTrackPaths: widget.selectedTrackPaths,
+          onTrackTap: widget.onTrackTap,
+          onSelectionChanged: widget.onSelectionChanged,
+        ),
+      ],
+    );
+  }
+
+  PopupMenuItem<TrackSorting> _sortingItem(TrackSorting sorting, String label) {
+    return PopupMenuItem(
+      value: sorting,
+      child: Row(
+        children: [
+          Expanded(child: Text(label)),
+          if (_sorting == sorting)
+            const Icon(Icons.check, size: 18),
+        ],
+      ),
+    );
+  }
+}

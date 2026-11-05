@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:music_player/core/track_loader/domain/track.dart';
 import 'package:music_player/core/track_loader/domain/track_loader.dart';
 import 'package:music_player/core/track_repository/domain/track_repository.dart';
+import 'package:music_player/shared/features/track_browser/domain/track_sorting.dart';
 import 'package:music_player/shared/features/track_browser/presentation/track_browser_controller.dart';
 import 'package:music_player/shared/features/track_browser/domain/collection_item_data.dart';
 import 'package:music_player/shared/features/track_browser/presentation/collection/collection_list_view.dart';
-import 'package:music_player/shared/features/track_browser/presentation/collection/track_list_view.dart';
+import 'package:music_player/shared/features/track_browser/presentation/track_list_section.dart';
 import 'package:music_player/shared/features/track_player/domain/track_list.dart';
 import 'package:path/path.dart' as p;
 import 'package:provider/provider.dart';
@@ -13,19 +14,20 @@ import 'package:provider/provider.dart';
 class TrackBrowser extends StatelessWidget {
   final String path;
   final TrackBrowserMode mode;
-  final Function(Track track, TrackList tracks)? onTrackTap;
 
   final bool isSelectionEnabled;
   final Set<String> selectedTrackPaths;
+  
+  final Function(Track track, TrackList tracks)? onTrackTap;
   final ValueChanged<String>? onSelectionChanged;
 
   const TrackBrowser({
     super.key,
     required this.path,
     required this.mode,
-    this.onTrackTap,
     this.isSelectionEnabled = false,
     this.selectedTrackPaths = const {},
+    this.onTrackTap,
     this.onSelectionChanged,
   });
 
@@ -39,9 +41,9 @@ class TrackBrowser extends StatelessWidget {
       )..open(path),
       child: _TrackBrowserView(
         mode: mode,
-        onTrackTap: onTrackTap,
         isSelectionEnabled: isSelectionEnabled,
         selectedTrackPaths: selectedTrackPaths,
+        onTrackTap: onTrackTap,
         onSelectionChanged: onSelectionChanged,
       ),
     );
@@ -138,36 +140,30 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
     while (mounted) {
       await WidgetsBinding.instance.endOfFrame;
 
-      if (!mounted) {
-        return;
-      }
+      if (!mounted) return;
+      if (controller.isLoading) continue;
+      if (!controller.hasMore) return;
+      if (controller.error != null || !controller.hasMore) return;
+      if (!_scrollController.hasClients) return;
 
-      if (controller.isLoading) {
-        continue;
-      }
+      final isViewportFilled = _scrollController.position.maxScrollExtent >= 200;
 
-      if (!controller.hasMore) {
-        return;
-      }
-
-      final isViewportFilled = _scrollController.position.maxScrollExtent > 0;
-
-      if (isViewportFilled) {
-        return;
-      }
+      if (isViewportFilled) return;
 
       await controller.loadNextBatch();
     }
   }
 
   void _onScroll() {
-    if (!_scrollController.hasClients) {
-      return;
-    }
+    if (!_scrollController.hasClients) return;
 
     final controller = context.read<TrackBrowserController>();
 
-    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
+    if (controller.isLoading || !controller.hasMore) return;
+
+    final position = _scrollController.position;
+
+    if (position.pixels >= position.maxScrollExtent - 200) {
       controller.loadNextBatch();
     }
   }
@@ -224,7 +220,7 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
                   title: p.basename(directory.path),
                   subtitle: '${directory.tracks.length} tracks',
                   icon: Icons.folder,
-                  onTap: () => controller.open(directory.path),
+                  onTap: () => _openDirectory(controller, directory.path),
                   onLongPress: () {},
                 )).toList(),
             ),
@@ -234,12 +230,21 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
     );
   }
 
+  Future<void> _openDirectory(TrackBrowserController controller, String path) async {
+  await controller.open(path);
+
+  if (!mounted) return;
+
+  await _loadUntilScrollable();
+}
+
   Widget _buildTracks(TrackBrowserController controller) {
-    return TrackListView(
+    return TrackListSection(
       tracks: controller.tracks,
-      onTrackTap: widget.onTrackTap,
+      initialSorting: TrackSorting.alphabeticalAscending,
       isSelectionEnabled: widget.isSelectionEnabled,
       selectedTrackPaths: widget.selectedTrackPaths,
+      onTrackTap: widget.onTrackTap,
       onSelectionChanged: widget.onSelectionChanged,
     );
   }

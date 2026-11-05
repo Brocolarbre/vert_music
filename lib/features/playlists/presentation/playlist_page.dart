@@ -52,7 +52,6 @@ class _PlaylistPageState extends State<PlaylistPage> {
             TrackListView(
               tracks: loader.tracks,
               onTrackTap: context.openTrackPlayer,
-              showHeading: false,
             ),
             if (loader.error != null)
               SliverToBoxAdapter(
