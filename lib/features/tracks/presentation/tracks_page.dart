@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:music_player/shared/features/track_browser/presentation/track_browser_controller.dart';
 import 'package:music_player/shared/features/track_browser/presentation/track_browser.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_player_context_extension.dart';
-import 'package:music_player/utils/storage/external_directories.dart';
+import 'package:music_player/utils/storage/application_files.dart';
 
 class TracksPage extends StatelessWidget {
   const TracksPage({ super.key });
@@ -11,7 +11,7 @@ class TracksPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return SafeArea(
       child: TrackBrowser(
-        path: ExternalDirectories.music,
+        path: ApplicationFiles.musicDirectory,
         mode: TrackBrowserMode.tracks,
         onTrackTap: context.openTrackPlayer,
       ),

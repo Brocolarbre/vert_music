@@ -14,7 +14,6 @@ import 'package:music_player/shared/features/track_player/data/track_player_serv
 import 'package:music_player/shared/features/track_player/domain/track_player_service.dart';
 import 'package:music_player/utils/storage/application_directories.dart';
 import 'package:music_player/utils/storage/application_files.dart';
-import 'package:music_player/utils/storage/cache_files.dart';
 import 'package:path/path.dart' as p;
 
 class ApplicationDependencies {
@@ -37,8 +36,8 @@ class ApplicationDependencies {
   });
 
   factory ApplicationDependencies.create(ApplicationDirectories directories) {
-    final trackRepository = TrackRepositoryImpl(cachePath: p.join(directories.cache, CacheFiles.trackRepository));
-    final trackMetadataService = TrackMetadataServiceImpl(cachePath: p.join(directories.cache, CacheFiles.trackMetadata));
+    final trackRepository = TrackRepositoryImpl(cachePath: p.join(directories.cache, ApplicationFiles.trackRepositoryCache));
+    final trackMetadataService = TrackMetadataServiceImpl(cachePath: p.join(directories.cache, ApplicationFiles.trackMetadataCache), artworkCacheDirectory: p.join(directories.cache, ApplicationFiles.artworkCacheSubdirectory));
     final playlistsRepository = PlaylistsRepositoryImpl(path: p.join(directories.support, ApplicationFiles.playlists));
     final trackTagsService = TrackTagsServiceImpl(tagsPath: p.join(directories.support, ApplicationFiles.tags), tracksTagsPath: p.join(directories.support, ApplicationFiles.tracksTags));
     final tagPlaylistsRepository = TagPlaylistsRepositoryImpl(path: p.join(directories.support, ApplicationFiles.tagPlaylists));

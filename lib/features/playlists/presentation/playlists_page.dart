@@ -10,7 +10,7 @@ import 'package:music_player/shared/features/track_browser/presentation/collecti
 import 'package:music_player/shared/features/track_browser/presentation/track_selector.dart';
 import 'package:music_player/shared/widgets/label/label_editor.dart';
 import 'package:music_player/utils/color_utils.dart';
-import 'package:music_player/utils/storage/external_directories.dart';
+import 'package:music_player/utils/storage/application_files.dart';
 import 'package:provider/provider.dart';
 
 class PlaylistsPage extends StatefulWidget {
@@ -156,7 +156,7 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
             ),
             Expanded(
               child: TrackSelector(
-                path: ExternalDirectories.music,
+                path: ApplicationFiles.musicDirectory,
                 initiallySelectedTracks: {},
                 onToggle: (track) {
                   if (!_selectedTracks.remove(track)) {

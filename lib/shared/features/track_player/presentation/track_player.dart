@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/core/track_loader/domain/track.dart';
+import 'package:music_player/shared/features/track_player/presentation/track_artwork.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_player_controller.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_progress.dart';
 import 'package:provider/provider.dart';
@@ -16,7 +17,7 @@ class TrackPlayer extends StatefulWidget {
 class _TrackPlayerState extends State<TrackPlayer> {
   @override
   Widget build(BuildContext context) {
-    final state = context.read<TrackPlayerController>();
+    final state = context.watch<TrackPlayerController>();
     Track currentTrack = state.trackList.getCurrentTrack();
 
     return Scaffold(
@@ -43,9 +44,13 @@ class _TrackPlayerState extends State<TrackPlayer> {
               Column(
                 children: [
                   Card(
-                    child: Padding(padding: EdgeInsets.all(10.0), child: currentTrack.metadata.image.isNotEmpty ?
-                      Image.memory(currentTrack.metadata.image, width: 200, height: 200, errorBuilder: (context, error, stackTrace) { return Image.asset('assets/images/music_notes.png', width: 200, height: 200); },) :
-                      Image.asset('assets/images/music_notes.png', width: 200, height: 200),
+                    child: Padding(
+                      padding: EdgeInsets.all(10.0),
+                      child: TrackArtwork(
+                        key: ValueKey(currentTrack.path),
+                        track: currentTrack.path,
+                        size: 200,
+                      ),
                     ),
                   ),
                   SizedBox(height: 24),

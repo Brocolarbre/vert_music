@@ -16,15 +16,24 @@ class TrackMetadataDataSource {
         title: title,
         artist: metadata.artist ?? 'Unknown artist',
         duration: metadata.duration?.inMilliseconds ?? 0,
-        image: metadata.pictures.isNotEmpty ? metadata.pictures.first.bytes : Uint8List(0),
       );
     } catch (_) {
       return TrackMetadata(
         title: title,
         artist: 'Unknown artist',
         duration: 0,
-        image: Uint8List(0),
       );
+    }
+  }
+
+  Future<Uint8List?> loadTrackArtwork(String path) async {
+    try {
+      final metadata = readMetadata(File(path), getImage: true);
+      if (metadata.pictures.isEmpty) return null;
+
+      return metadata.pictures.first.bytes;
+    } catch (_) {
+      return null;
     }
   }
 }

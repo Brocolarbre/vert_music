@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:io';
 
+import 'package:music_player/core/track_metadata/data/track_artwork_cache_data_source.dart';
 import 'package:music_player/core/track_metadata/data/track_metadata_cache_data_source.dart';
 import 'package:music_player/core/track_metadata/data/track_metadata_data_source.dart';
 import 'package:music_player/core/track_metadata/domain/track_metadata.dart';
@@ -10,10 +12,14 @@ class TrackMetadataServiceImpl implements TrackMetadataService {
   static const Duration _saveDebounce = Duration(milliseconds: 400);
 
   final String cachePath;
+  final String artworkCacheDirectory;
 
   final TrackMetadataDataSource _dataSource = TrackMetadataDataSource();
   final TrackMetadataCacheDataSource _persistentDataSource = TrackMetadataCacheDataSource();
+  late final TrackArtworkCacheDataSource _artworkPersistentDataSource = TrackArtworkCacheDataSource();
   final Cache<String, TrackMetadata> _cache = Cache();
+
+  final Map<String, Future<String?>> _pendingArtworkLoads = {};
 
   Future<void>? _initialization;
   Future<void> _pendingWrites = Future.value();
@@ -21,7 +27,10 @@ class TrackMetadataServiceImpl implements TrackMetadataService {
   Timer? _saveTimer;
   bool _isSaveScheduled = false;
 
-  TrackMetadataServiceImpl({required this.cachePath});
+  TrackMetadataServiceImpl({
+    required this.cachePath,
+    required this.artworkCacheDirectory,
+  });
 
   @override
   Future<TrackMetadata> getTrackMetadata(String path) async {
@@ -43,6 +52,69 @@ class TrackMetadataServiceImpl implements TrackMetadataService {
     _scheduleCacheSave();
 
     return metadata;
+  }
+
+  @override
+  Future<String?> getTrackArtworkPath(String path) async {
+    await _initialize();
+
+    final existingRequest = _pendingArtworkLoads[path];
+
+    if (existingRequest != null) return existingRequest;
+
+    final future = _loadTrackArtwork(path);
+
+    _pendingArtworkLoads[path] = future;
+
+    try {
+      return await future;
+    } finally {
+      _pendingArtworkLoads.remove(path);
+    }
+  }
+
+  Future<String?> _loadTrackArtwork(String path) async {
+    var metadata = await getTrackMetadata(path);
+    final cachedPath = metadata.imagePath;
+
+    if (cachedPath != null) {
+      final cachedFile = File(cachedPath);
+      if (await cachedFile.exists()) {
+        return cachedPath;
+      } else {
+        metadata = metadata.copyWith(imagePath: null);
+        _cache.set(path, metadata);
+        _scheduleCacheSave();
+      }
+    }
+
+    final artworkCachePath = await _artworkPersistentDataSource.getCachedArtworkPath(artworkCacheDirectory, path);
+
+    if (artworkCachePath != null) {
+      _updateMetadataArtworkPath(path, metadata, artworkCachePath);
+      return artworkCachePath;
+    }
+
+    final bytes = await _dataSource.loadTrackArtwork(path);
+
+    if (bytes == null || bytes.isEmpty) {
+      return null;
+    }
+
+    final imagePath = await _artworkPersistentDataSource.save(artworkCacheDirectory, path, bytes);
+
+    metadata = _updateMetadataArtworkPath(path, metadata, imagePath);
+
+    return imagePath;
+  }
+
+  TrackMetadata _updateMetadataArtworkPath(String path, TrackMetadata metadata, String imagePath) {
+    final updatedMetadata = metadata.copyWith(imagePath: imagePath);
+
+    _cache.set(path, updatedMetadata);
+    _scheduleCacheSave();
+
+    return updatedMetadata;
   }
 
   Future<void> flushCache() async {

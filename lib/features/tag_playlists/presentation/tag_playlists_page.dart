@@ -13,7 +13,7 @@ import 'package:music_player/shared/features/track_player/presentation/track_pla
 import 'package:music_player/shared/widgets/label/label_editor.dart';
 import 'package:music_player/shared/widgets/tag/tag_selection_view.dart';
 import 'package:music_player/utils/color_utils.dart';
-import 'package:music_player/utils/storage/external_directories.dart';
+import 'package:music_player/utils/storage/application_files.dart';
 import 'package:provider/provider.dart';
 
 class TagPlaylistsPage extends StatefulWidget {
@@ -289,7 +289,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
       final results = await Future.wait([
         trackTagsService.getTags(),
         tagPlaylistsRepository.getTagPlaylists(),
-        trackRepository.getTracks(ExternalDirectories.music),
+        trackRepository.getTracks(ApplicationFiles.musicDirectory),
       ]);
 
       final tags = results[0] as Set<TrackTag>;
