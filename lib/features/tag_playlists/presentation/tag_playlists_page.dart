@@ -2,12 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:music_player/core/tag_playlists_repository/domain/tag_filter.dart';
 import 'package:music_player/core/tag_playlists_repository/domain/tag_playlist.dart';
 import 'package:music_player/core/tag_playlists_repository/domain/tag_playlists_repository.dart';
-import 'package:music_player/core/track_loader/domain/track.dart';
 import 'package:music_player/core/track_loader/domain/track_loader.dart';
 import 'package:music_player/core/track_repository/domain/track_repository.dart';
 import 'package:music_player/core/track_tags/domain/track_tag.dart';
 import 'package:music_player/core/track_tags/domain/track_tags_service.dart';
-import 'package:music_player/features/tag_playlists/domain/tag_filtering.dart';
 import 'package:music_player/features/tag_playlists/presentation/tag_filtering_controller.dart';
 import 'package:music_player/shared/features/track_browser/presentation/collection/track_list_view.dart';
 import 'package:music_player/shared/features/track_browser/presentation/pagination/infinite_scroll_handler.dart';
@@ -27,8 +25,6 @@ class TagPlaylistsPage extends StatefulWidget {
 
 class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
   Set<TrackTag> _tags = {};
-  Map<String, Set<TrackTag>> _tracksTags = {};
-  Set<String> _trackPaths = {};
   Set<TagPlaylist> _tagPlaylists = {};
 
   Set<String> _selectedTags = {};
@@ -217,33 +213,49 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8.0),
-            child: SegmentedButton<TagMatchMode>(
-              segments: const [
-                ButtonSegment(
-                  value: TagMatchMode.all,
-                  label: Text('All tags'),
-                  icon: Icon(Icons.filter_list),
+            child: Row(
+              children: [
+                Expanded(
+                  child: SegmentedButton<TagMatchMode>(
+                    segments: const [
+                      ButtonSegment(
+                        value: TagMatchMode.all,
+                        label: Text('All tags'),
+                        icon: Icon(Icons.filter_list),
+                      ),
+                      ButtonSegment(
+                        value: TagMatchMode.any,
+                        label: Text('Any tag'),
+                        icon: Icon(Icons.filter_alt),
+                      ),
+                    ],
+                    selected: {_selectedMatchMode},
+                    onSelectionChanged: _isLoading
+                        ? null
+                        : (selection) {
+                            setState(() {
+                              _selectedMatchMode = selection.first;
+
+                              if (!_isEditingTagPlaylist) {
+                                _activePlaylist = null;
+                              }
+                            });
+
+                            _applyCurrentFilter();
+                          },
+                  ),
                 ),
-                ButtonSegment(
-                  value: TagMatchMode.any,
-                  label: Text('Any tag'),
-                  icon: Icon(Icons.filter_alt),
+                const SizedBox(width: 8.0),
+                TextButton.icon(
+                  onPressed: _isLoading ||
+                          (_selectedTags.isEmpty &&
+                              _selectedMatchMode == TagMatchMode.all)
+                      ? null
+                      : _clearFilters,
+                  icon: const Icon(Icons.clear),
+                  label: const Text('Clear filters'),
                 ),
               ],
-              selected: {_selectedMatchMode},
-              onSelectionChanged: _isLoading
-                ? null
-                : (selection) {
-                    setState(() {
-                      _selectedMatchMode = selection.first;
-
-                      if (!_isEditingTagPlaylist) {
-                        _activePlaylist = null;
-                      }
-                    });
-
-                    _applyCurrentFilter();
-                  },
             ),
           ),
           SizedBox(
@@ -379,8 +391,6 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
 
       setState(() {
         _tags = tags;
-        _trackPaths = paths;
-        _tracksTags = tracksTags;
         _tagPlaylists = tagPlaylists;
 
         _selectedTags.removeWhere(
@@ -554,5 +564,15 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
     });
 
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Playlist $name removed.')));
+  }
+
+  void _clearFilters() {
+    setState(() {
+      _selectedTags.clear();
+      _selectedMatchMode = TagMatchMode.all;
+      _activePlaylist = null;
+    });
+
+    _applyCurrentFilter();
   }
 }
