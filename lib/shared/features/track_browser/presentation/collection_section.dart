@@ -45,6 +45,15 @@ class _CollectionSectionState<T> extends State<CollectionSection<T>> {
   }
 
   @override
+  void didUpdateWidget(covariant CollectionSection<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.initialSorting != widget.initialSorting) {
+      _sorting = widget.initialSorting;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final sortedCollections = CollectionSorter.sortCollections(widget.collections, _sorting, getName: widget.getName, getElementCount: widget.getElementCount);

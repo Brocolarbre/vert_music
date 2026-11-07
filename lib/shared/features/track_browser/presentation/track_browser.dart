@@ -3,6 +3,7 @@ import 'package:music_player/core/track_loader/domain/track.dart';
 import 'package:music_player/core/track_loader/domain/track_loader.dart';
 import 'package:music_player/core/track_repository/domain/track_directory.dart';
 import 'package:music_player/core/track_repository/domain/track_repository.dart';
+import 'package:music_player/shared/features/track_browser/domain/collection_sorting.dart';
 import 'package:music_player/shared/features/track_browser/domain/track_sorting.dart';
 import 'package:music_player/shared/features/track_browser/presentation/collection_section.dart';
 import 'package:music_player/shared/features/track_browser/presentation/pagination/infinite_scroll_handler.dart';
@@ -190,6 +191,7 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
         onLongPress: () {},
       ),
       collectionTypeName: 'Folders',
+      initialSorting: CollectionSorting.alphabeticalAscending,
       viewType: CollectionViewType.list,
     );
   }
