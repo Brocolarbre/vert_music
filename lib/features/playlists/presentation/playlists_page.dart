@@ -42,110 +42,128 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
   @override
   Widget build(BuildContext context) {
     return SafeArea(
-      child: Column(
-        children: [
-          if (!_isCreatingPlaylist) ...[
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                if (_selectedPlaylists.isNotEmpty)
-                  IconButton(
-                    onPressed: () async {
-                      await _removePlaylists(_selectedPlaylists);
-                    },
-                    icon: Icon(Icons.delete),
-                  ),
-                IconButton(
-                  onPressed: () {
-                    setState(() {
-                      _isCreatingPlaylist = true;
-                    });
-                  },
-                  icon: Icon(Icons.add),
-                ),
-              ],
-            ),
-            if (_isLoading)
-              Center(
-                child: CircularProgressIndicator(),
-              )
-            else if (_error != null)
-              Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
+      child: !_isCreatingPlaylist
+          ? CustomScrollView(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      Text('Could not load playlists: $_error'),
-                      const SizedBox(height: 8),
-                      FilledButton(
-                        onPressed: _isLoading ? null : _loadData,
-                        child: const Text('Retry'),
+                      if (_selectedPlaylists.isNotEmpty)
+                        IconButton(
+                          onPressed: () async {
+                            await _removePlaylists(_selectedPlaylists);
+                          },
+                          icon: const Icon(Icons.delete),
+                        ),
+                      IconButton(
+                        onPressed: () {
+                          setState(() {
+                            _isCreatingPlaylist = true;
+                          });
+                        },
+                        icon: const Icon(Icons.add),
                       ),
                     ],
                   ),
                 ),
-              )
-            else if (_playlists.isEmpty)
-              Center(
-                child: Text('No playlists found.'),
-              )
-            else
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(6.0),
-                  child: CollectionListSection<Playlist>(
-                    collections: _playlists.toList(),
-                    getName: (playlist) => playlist.name,
-                    getElementCount: (playlist) => playlist.tracks.length,
-                    buildItem: (playlist) => CollectionItemData(
-                      title: playlist.name,
-                      subtitle: '${playlist.tracks.length} tracks',
-                      icon: Icons.format_list_bulleted,
-                      onTap: () => _openPlaylist(playlist),
-                      onLongPress: () => _togglePlaylistSelection(playlist.name),
-                      selected: _selectedPlaylists.contains(playlist.name),
+                if (_isLoading)
+                  const SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(
+                      child: CircularProgressIndicator(),
                     ),
-                    collectionTypeName: 'Playlists',
-                    viewType: CollectionViewType.grid,
+                  )
+                else if (_error != null)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text('Could not load playlists: $_error'),
+                            const SizedBox(height: 8),
+                            FilledButton(
+                              onPressed: _loadData,
+                              child: const Text('Retry'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  )
+                else if (_playlists.isEmpty)
+                  const SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(
+                      child: Text('No playlists found.'),
+                    ),
+                  )
+                else
+                  SliverPadding(
+                    padding: const EdgeInsets.all(6.0),
+                    sliver: CollectionSection<Playlist>(
+                      collections: _playlists.toList(),
+                      getName: (playlist) => playlist.name,
+                      getElementCount: (playlist) => playlist.tracks.length,
+                      buildItem: (playlist) => CollectionItemData(
+                        title: playlist.name,
+                        subtitle: '${playlist.tracks.length} tracks',
+                        icon: Icons.format_list_bulleted,
+                        onTap: () => _openPlaylist(playlist),
+                        onLongPress: () =>
+                            _togglePlaylistSelection(playlist.name),
+                        selected: _selectedPlaylists.contains(playlist.name),
+                      ),
+                      collectionTypeName: 'Playlists',
+                      viewType: CollectionViewType.grid,
+                    ),
+                  ),
+              ],
+            )
+          : Column(
+              children: [
+                LabelEditor(
+                  onConfirm: (name, color) async {
+                    if (!await _createPlaylist(
+                      name,
+                      color,
+                      Set<String>.unmodifiable(_selectedTracks),
+                    )) {
+                      return;
+                    }
+
+                    if (!mounted) return;
+
+                    setState(() {
+                      _isCreatingPlaylist = false;
+                      _selectedTracks.clear();
+                    });
+                  },
+                  onCancel: () {
+                    setState(() {
+                      _isCreatingPlaylist = false;
+                      _selectedTracks.clear();
+                    });
+                  },
+                  hint: 'Playlist name',
+                ),
+                Expanded(
+                  child: TrackSelector(
+                    path: ApplicationFiles.musicDirectory,
+                    initiallySelectedTracks: {},
+                    onToggle: (track) {
+                      if (!_selectedTracks.remove(track)) {
+                        _selectedTracks.add(track);
+                      }
+                    },
+                    trackBrowserMode: TrackBrowserMode.tracks,
                   ),
                 ),
-              ),
-          ] else ...[
-            LabelEditor(
-              onConfirm: (name, color) async {
-                if (!await _createPlaylist(name, color, Set<String>.unmodifiable(_selectedTracks))) return;
-
-                if (!mounted) return;
-
-                setState(() {
-                  _isCreatingPlaylist = false;
-                  _selectedTracks.clear();
-                });
-              },
-              onCancel: () {
-                setState(() {
-                  _isCreatingPlaylist = false;
-                  _selectedTracks.clear();
-                });
-              },
-              hint: 'Playlist name',
+              ],
             ),
-            Expanded(
-              child: TrackSelector(
-                path: ApplicationFiles.musicDirectory,
-                initiallySelectedTracks: {},
-                onToggle: (track) {
-                  if (!_selectedTracks.remove(track)) {
-                    _selectedTracks.add(track);
-                  }
-                },
-                trackBrowserMode: TrackBrowserMode.tracks,
-              ),
-            ),
-          ],
-        ],
-      ),
     );
   }
 

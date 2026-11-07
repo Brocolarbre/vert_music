@@ -19,9 +19,7 @@ class TrackBatchLoader extends ChangeNotifier {
     required this.batchSize,
     required this.trackLoader,
   }) : tracksToLoad = List.unmodifiable(tracksToLoad) {
-    if (batchSize <= 0) {
-      throw ArgumentError.value(batchSize, 'batchSize', 'Must be greater than zero');
-    }
+    assert(batchSize > 0);
   }
 
   List<Track> get tracks => List.unmodifiable(_tracks);

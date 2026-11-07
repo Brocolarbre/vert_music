@@ -15,22 +15,24 @@ class CollectionListView extends StatelessWidget {
     const double itemWidth = 120.0;
     const double descriptionHeight = 48.0;
 
-    return SizedBox(
-      height: itemWidth + descriptionHeight,
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        itemCount: collections.length,
-        itemBuilder: (context, index) {
-          final collection = collections[index];
-      
-          return SizedBox(
-            width: itemWidth,
-            child: VerticalItem(
-              key: ValueKey(collection.title),
-              data: collection,
-            ),
-          );
-        },
+    return SliverToBoxAdapter(
+      child: SizedBox(
+        height: itemWidth + descriptionHeight,
+        child: ListView.builder(
+          scrollDirection: Axis.horizontal,
+          itemCount: collections.length,
+          itemBuilder: (context, index) {
+            final collection = collections[index];
+        
+            return SizedBox(
+              width: itemWidth,
+              child: VerticalItem(
+                key: ValueKey(collection.title),
+                data: collection,
+              ),
+            );
+          },
+        ),
       ),
     );
   }

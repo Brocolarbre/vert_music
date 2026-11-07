@@ -3,6 +3,7 @@ import 'package:music_player/core/playlists_repository/domain/playlist.dart';
 import 'package:music_player/shared/features/track_browser/presentation/pagination/infinite_scroll_handler.dart';
 import 'package:music_player/shared/features/track_browser/presentation/pagination/track_batch_loader.dart';
 import 'package:music_player/shared/features/track_browser/presentation/collection/track_list_view.dart';
+import 'package:music_player/shared/features/track_browser/presentation/track_list_section.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_player_context_extension.dart';
 import 'package:provider/provider.dart';
 
@@ -63,7 +64,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
         child: CustomScrollView(
           controller: _pagination.scrollController,
           slivers: [
-            TrackListView(
+            TrackListSection(
               tracks: loader.tracks,
               onTrackTap: context.openTrackPlayer,
             ),

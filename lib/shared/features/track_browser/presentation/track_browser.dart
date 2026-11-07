@@ -178,21 +178,19 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
       return SliverToBoxAdapter(child: const SizedBox.shrink());
     }
 
-    return SliverToBoxAdapter(
-      child: CollectionListSection<TrackDirectory>(
-        collections: controller.directories,
-        getName: (directory) => p.basename(directory.path),
-        getElementCount: (directory) => directory.tracks.length,
-        buildItem: (directory) => CollectionItemData(
-          title: p.basename(directory.path),
-          subtitle: '${directory.tracks.length} tracks',
-          icon: Icons.folder,
-          onTap: () => _openDirectory(controller, directory.path),
-          onLongPress: () {},
-        ),
-        collectionTypeName: 'Folders',
-        viewType: CollectionViewType.list,
+    return CollectionSection<TrackDirectory>(
+      collections: controller.directories,
+      getName: (directory) => p.basename(directory.path),
+      getElementCount: (directory) => directory.tracks.length,
+      buildItem: (directory) => CollectionItemData(
+        title: p.basename(directory.path),
+        subtitle: '${directory.tracks.length} tracks',
+        icon: Icons.folder,
+        onTap: () => _openDirectory(controller, directory.path),
+        onLongPress: () {},
       ),
+      collectionTypeName: 'Folders',
+      viewType: CollectionViewType.list,
     );
   }
 

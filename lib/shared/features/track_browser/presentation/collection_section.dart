@@ -9,7 +9,7 @@ enum CollectionViewType {
   list,
 }
 
-class CollectionListSection<T> extends StatefulWidget {
+class CollectionSection<T> extends StatefulWidget {
   final List<T> collections;
 
   final String Function(T) getName;
@@ -20,7 +20,7 @@ class CollectionListSection<T> extends StatefulWidget {
   final CollectionSorting initialSorting;
   final CollectionViewType viewType;
 
-  const CollectionListSection({
+  const CollectionSection({
     super.key,
     required this.collections,
     required this.getName,
@@ -32,10 +32,10 @@ class CollectionListSection<T> extends StatefulWidget {
   });
 
   @override
-  State<CollectionListSection<T>> createState() => _CollectionListSectionState<T>();
+  State<CollectionSection<T>> createState() => _CollectionSectionState<T>();
 }
 
-class _CollectionListSectionState<T> extends State<CollectionListSection<T>> {
+class _CollectionSectionState<T> extends State<CollectionSection<T>> {
   late CollectionSorting _sorting;
 
   @override
@@ -51,45 +51,45 @@ class _CollectionListSectionState<T> extends State<CollectionListSection<T>> {
 
     final items = sortedCollections.map(widget.buildItem).toList();
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
+    return SliverMainAxisGroup(
+      slivers: [
         if (sortedCollections.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(
-              left: 16.0,
-              right: 8.0,
-              bottom: 8.0,
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  widget.collectionTypeName,
-                  style: theme.textTheme.headlineSmall,
-                ),
-                PopupMenuButton<CollectionSorting>(
-                  initialValue: _sorting,
-                  onSelected: (sorting) {
-                    setState(() {
-                      _sorting = sorting;
-                    });
-                  },
-                  icon: Icon(
-                    switch (_sorting) {
-                      CollectionSorting.alphabeticalAscending || CollectionSorting.alphabeticalDescending => Icons.sort_by_alpha,
-                      CollectionSorting.trackCountAscending || CollectionSorting.trackCountDescending => Icons.timer,
-                    },
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.only(
+                left: 16.0,
+                right: 8.0,
+                bottom: 8.0,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    widget.collectionTypeName,
+                    style: theme.textTheme.headlineSmall,
                   ),
-                  itemBuilder: (context) => [
-                    _sortingItem(CollectionSorting.alphabeticalAscending, 'Name (A-Z)'),
-                    _sortingItem(CollectionSorting.alphabeticalDescending, 'Name (Z-A)'),
-                    _sortingItem(CollectionSorting.trackCountAscending, 'Track count (ascending)'),
-                    _sortingItem(CollectionSorting.trackCountDescending, 'Track count (descending)'),
-                  ],
-                ),
-              ],
+                  PopupMenuButton<CollectionSorting>(
+                    initialValue: _sorting,
+                    onSelected: (sorting) {
+                      setState(() {
+                        _sorting = sorting;
+                      });
+                    },
+                    icon: Icon(
+                      switch (_sorting) {
+                        CollectionSorting.alphabeticalAscending || CollectionSorting.alphabeticalDescending => Icons.sort_by_alpha,
+                        CollectionSorting.trackCountAscending || CollectionSorting.trackCountDescending => Icons.timer,
+                      },
+                    ),
+                    itemBuilder: (context) => [
+                      _sortingItem(CollectionSorting.alphabeticalAscending, 'Name (A-Z)'),
+                      _sortingItem(CollectionSorting.alphabeticalDescending, 'Name (Z-A)'),
+                      _sortingItem(CollectionSorting.trackCountAscending, 'Track count (ascending)'),
+                      _sortingItem(CollectionSorting.trackCountDescending, 'Track count (descending)'),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         switch (widget.viewType) {
