@@ -8,7 +8,9 @@ import 'package:music_player/core/track_repository/domain/track_repository.dart'
 import 'package:music_player/core/track_tags/domain/track_tag.dart';
 import 'package:music_player/core/track_tags/domain/track_tags_service.dart';
 import 'package:music_player/features/tag_playlists/domain/tag_filtering.dart';
+import 'package:music_player/features/tag_playlists/presentation/tag_filtering_controller.dart';
 import 'package:music_player/shared/features/track_browser/presentation/collection/track_list_view.dart';
+import 'package:music_player/shared/features/track_browser/presentation/pagination/infinite_scroll_handler.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_player_context_extension.dart';
 import 'package:music_player/shared/widgets/label/label_editor.dart';
 import 'package:music_player/shared/widgets/tag/tag_selection_view.dart';
@@ -25,7 +27,8 @@ class TagPlaylistsPage extends StatefulWidget {
 
 class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
   Set<TrackTag> _tags = {};
-  Set<Track> _tracks = {};
+  Map<String, Set<TrackTag>> _tracksTags = {};
+  Set<String> _trackPaths = {};
   Set<TagPlaylist> _tagPlaylists = {};
 
   Set<String> _selectedTags = {};
@@ -38,6 +41,9 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
   bool _isLoading = true;
   Object? _error;
 
+  TagFilteringController? _filterController;
+  InfiniteScrollHandler? _pagination;
+
   @override
   void initState() {
     super.initState();
@@ -48,8 +54,20 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
   }
 
   @override
+  void dispose() {
+    _filterController?.removeListener(_onFilterControllerChanged);
+    _filterController?.dispose();
+    _pagination?.dispose();
+
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final filteredTracks = _getFilteredTracks();
+    final filterController = _filterController;
+
+    final tracks = filterController?.tracks ?? [];
+    final matchingPaths = filterController?.matchingPaths ?? [];
 
     return SafeArea(
       child: Column(
@@ -95,18 +113,20 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                               );
                             }).toList(),
                             onChanged: _isLoading
-                                ? null
-                                : (tagPlaylistName) {
-                                    if (tagPlaylistName == null) return;
+                              ? null
+                              : (tagPlaylistName) {
+                                  if (tagPlaylistName == null) return;
 
-                                    final tagPlaylist = _getTagPlaylistFromName(tagPlaylistName);
+                                  final tagPlaylist = _getTagPlaylistFromName(tagPlaylistName);
 
-                                    setState(() {
-                                      _selectedTags = Set.from(tagPlaylist.filter.tags);
-                                      _selectedMatchMode = tagPlaylist.filter.mode;
-                                      _activePlaylist = tagPlaylistName;
-                                    });
-                                  },
+                                  setState(() {
+                                    _selectedTags = Set.from(tagPlaylist.filter.tags);
+                                    _selectedMatchMode = tagPlaylist.filter.mode;
+                                    _activePlaylist = tagPlaylistName;
+                                  });
+
+                                  _applyCurrentFilter();
+                                },
                           ),
                         ),
                         if (_activePlaylist != null) ...[
@@ -212,15 +232,18 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
               ],
               selected: {_selectedMatchMode},
               onSelectionChanged: _isLoading
-                  ? null
-                  : (selection) {
-                      setState(() {
-                        _selectedMatchMode = selection.first;
-                        if (!_isEditingTagPlaylist) {
-                          _activePlaylist = null;
-                        }
-                      });
-                    },
+                ? null
+                : (selection) {
+                    setState(() {
+                      _selectedMatchMode = selection.first;
+
+                      if (!_isEditingTagPlaylist) {
+                        _activePlaylist = null;
+                      }
+                    });
+
+                    _applyCurrentFilter();
+                  },
             ),
           ),
           SizedBox(
@@ -240,34 +263,69 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
             child: _isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : _error != null
-                ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text('Could not load tracks: $_error'),
-                          const SizedBox(height: 8),
-                          FilledButton(
-                            onPressed: _loadData,
-                            child: const Text('Retry'),
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16.0),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text('Could not load tracks: $_error'),
+                              const SizedBox(height: 8),
+                              FilledButton(
+                                onPressed: _loadData,
+                                child: const Text('Retry'),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                    ),
-                  )
-                : filteredTracks.isEmpty
-                ? const Center(
-                    child: Text('No tracks match the selected tags.'),
-                  )
-                : CustomScrollView(
-                    slivers: [
-                      TrackListView(
-                        tracks: filteredTracks.toList(),
-                        onTrackTap: context.openTrackPlayer,
-                      ),
-                    ],
-                  ),
+                        ),
+                      )
+                    : filterController == null
+                        ? const SizedBox.shrink()
+                        : matchingPaths.isEmpty
+                            ? const Center(
+                                child: Text(
+                                  'No tracks match the selected tags.',
+                                ),
+                              )
+                            : CustomScrollView(
+                                controller: _pagination!.scrollController,
+                                slivers: [
+                                  TrackListView(
+                                    tracks: tracks,
+                                    onTrackTap: context.openTrackPlayer,
+                                  ),
+                                  if (filterController.error != null)
+                                    SliverToBoxAdapter(
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(16),
+                                        child: Column(
+                                          children: [
+                                            Text(
+                                              'Could not load tracks: '
+                                              '${filterController.error}',
+                                            ),
+                                            const SizedBox(height: 8),
+                                            FilledButton(
+                                              onPressed: filterController.isLoading
+                                                  ? null
+                                                  : filterController.loadNextBatch,
+                                              child: const Text('Retry'),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    )
+                                  else if (filterController.isLoading)
+                                    const SliverToBoxAdapter(
+                                      child: Padding(
+                                        padding: EdgeInsets.all(16),
+                                        child: Center(
+                                          child: CircularProgressIndicator(),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
           ),
         ],
       ),
@@ -290,25 +348,52 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
         trackTagsService.getTags(),
         tagPlaylistsRepository.getTagPlaylists(),
         trackRepository.getTracks(ApplicationFiles.musicDirectory),
+        trackTagsService.getTracksTags(),
       ]);
 
       final tags = results[0] as Set<TrackTag>;
       final tagPlaylists = results[1] as Set<TagPlaylist>;
       final paths = results[2] as Set<String>;
-
-      final tracks = await trackLoader.loadTracks(paths);
+      final tracksTags = results[3] as Map<String, Set<TrackTag>>;
 
       if (!mounted) return;
 
+      final controller = TagFilteringController(
+        trackLoader: trackLoader,
+        trackPaths: paths,
+        tracksTags: tracksTags,
+      );
+
+      final pagination = InfiniteScrollHandler(
+        isLoading: () => controller.isLoading,
+        hasMore: () => controller.hasMore,
+        error: () => controller.error,
+        loadNextBatch: controller.loadNextBatch,
+      );
+
+      controller.addListener(_onFilterControllerChanged);
+
+      _filterController?.removeListener(_onFilterControllerChanged);
+      _filterController?.dispose();
+      _pagination?.dispose();
+
       setState(() {
         _tags = tags;
-        _tracks = tracks;
+        _trackPaths = paths;
+        _tracksTags = tracksTags;
         _tagPlaylists = tagPlaylists;
 
-        _selectedTags.removeWhere((name) => !tags.any((tag) => tag.name == name));
+        _selectedTags.removeWhere(
+          (name) => !tags.any((tag) => tag.name == name),
+        );
+
+        _filterController = controller;
+        _pagination = pagination;
 
         _isLoading = false;
       });
+
+      await _applyCurrentFilter();
     } catch (error) {
       if (!mounted) return;
 
@@ -319,9 +404,26 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
     }
   }
 
-  Set<Track> _getFilteredTracks() {
-    final filter = TagFilter(tags: _selectedTags, mode: _selectedMatchMode);
-    return filterTracks(_tracks, filter);
+  void _onFilterControllerChanged() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  Future<void> _applyCurrentFilter() async {
+    final controller = _filterController;
+    if (controller == null) return;
+
+    final filter = TagFilter(
+      tags: Set<String>.of(_selectedTags),
+      mode: _selectedMatchMode,
+    );
+
+    await controller.applyFilter(filter);
+
+    if (!mounted) return;
+
+    await _pagination?.loadUntilScrollable();
   }
 
   void _toggleTag(String tagName) {
@@ -334,6 +436,8 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
         _activePlaylist = null;
       }
     });
+
+    _applyCurrentFilter();
   }
 
   TagPlaylist _getTagPlaylistFromName(String name) {
