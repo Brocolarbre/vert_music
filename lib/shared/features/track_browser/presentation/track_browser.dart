@@ -204,6 +204,7 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
 
   Widget _buildTracks(TrackBrowserController controller) {
     return TrackListSection(
+      trackPaths: controller.trackPaths.toSet(),
       tracks: controller.tracks,
       initialSorting: TrackSorting.alphabeticalAscending,
       isSelectionEnabled: widget.isSelectionEnabled,

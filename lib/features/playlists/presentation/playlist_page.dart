@@ -64,6 +64,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
           controller: _pagination.scrollController,
           slivers: [
             TrackListSection(
+              trackPaths: loader.tracksToLoad.toSet(),
               tracks: loader.tracks,
               onTrackTap: context.openTrackPlayer,
             ),

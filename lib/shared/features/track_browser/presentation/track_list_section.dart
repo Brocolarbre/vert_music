@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/core/track_loader/domain/track.dart';
+import 'package:music_player/core/track_loader/domain/track_loader.dart';
 import 'package:music_player/shared/features/track_browser/domain/track_sorting.dart';
 import 'package:music_player/shared/features/track_browser/presentation/collection/track_list_view.dart';
+import 'package:music_player/shared/features/track_browser/presentation/search_page.dart';
+import 'package:music_player/shared/features/track_browser/presentation/search_page_controller.dart';
 import 'package:music_player/shared/features/track_player/domain/track_list.dart';
+import 'package:provider/provider.dart';
 
 class TrackListSection extends StatefulWidget {
+  final Set<String> trackPaths;
   final List<Track> tracks;
 
   final bool isSelectionEnabled;
@@ -17,6 +22,7 @@ class TrackListSection extends StatefulWidget {
 
   const TrackListSection({
     super.key,
+    required this.trackPaths,
     required this.tracks,
     this.isSelectionEnabled = false,
     this.selectedTrackPaths = const {},
@@ -60,24 +66,44 @@ class _TrackListSectionState extends State<TrackListSection> {
                     'Tracks',
                     style: theme.textTheme.headlineSmall,
                   ),
-                  PopupMenuButton<TrackSorting>(
-                    initialValue: _sorting,
-                    onSelected: (sorting) {
-                      setState(() {
-                        _sorting = sorting;
-                      });
-                    },
-                    icon: Icon(
-                      switch (_sorting) {
-                        TrackSorting.alphabeticalAscending || TrackSorting.alphabeticalDescending => Icons.sort_by_alpha,
-                        TrackSorting.durationAscending || TrackSorting.durationDescending => Icons.timer,
-                      },
-                    ),
-                    itemBuilder: (context) => [
-                      _sortingItem(TrackSorting.alphabeticalAscending, 'Name (A-Z)'),
-                      _sortingItem(TrackSorting.alphabeticalDescending, 'Name (Z-A)'),
-                      _sortingItem(TrackSorting.durationAscending, 'Duration (Shortest first)'),
-                      _sortingItem(TrackSorting.durationDescending, 'Duration (Longest first)'),
+                  Row(
+                    children: [
+                      IconButton(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => ChangeNotifierProvider(
+                                create: (_) => SearchPageController(
+                                  trackPaths: widget.trackPaths,
+                                  trackLoader: context.read<TrackLoader>(),
+                                ),
+                                child: const SearchPage(),
+                              ),
+                            ),
+                          );
+                        },
+                        icon: Icon(Icons.search),
+                      ),
+                      PopupMenuButton<TrackSorting>(
+                        initialValue: _sorting,
+                        onSelected: (sorting) {
+                          setState(() {
+                            _sorting = sorting;
+                          });
+                        },
+                        icon: Icon(
+                          switch (_sorting) {
+                            TrackSorting.alphabeticalAscending || TrackSorting.alphabeticalDescending => Icons.sort_by_alpha,
+                            TrackSorting.durationAscending || TrackSorting.durationDescending => Icons.timer,
+                          },
+                        ),
+                        itemBuilder: (context) => [
+                          _sortingItem(TrackSorting.alphabeticalAscending, 'Name (A-Z)'),
+                          _sortingItem(TrackSorting.alphabeticalDescending, 'Name (Z-A)'),
+                          _sortingItem(TrackSorting.durationAscending, 'Duration (Shortest first)'),
+                          _sortingItem(TrackSorting.durationDescending, 'Duration (Longest first)'),
+                        ],
+                      ),
                     ],
                   ),
                 ],
