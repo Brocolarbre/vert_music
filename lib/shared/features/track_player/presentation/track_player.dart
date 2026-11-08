@@ -92,7 +92,7 @@ class _TrackPlayerState extends State<TrackPlayer> {
                         IconButton(
                           padding: EdgeInsets.all(0.0),
                           iconSize: 48.0,
-                          icon: Icon(Icons.keyboard_double_arrow_left),
+                          icon: Icon(Icons.skip_previous),
                           onPressed: () {
                             state.previousTrack();
                           },
@@ -108,7 +108,7 @@ class _TrackPlayerState extends State<TrackPlayer> {
                         IconButton(
                           padding: EdgeInsets.all(0.0),
                           iconSize: 48.0,
-                          icon: Icon(Icons.keyboard_double_arrow_right),
+                          icon: Icon(Icons.skip_next),
                           onPressed: () {
                             state.nextTrack();
                           },

@@ -43,6 +43,12 @@ class TrackPlayerServiceImpl implements TrackPlayerService {
   }
 
   @override
+  Future<void> stop() async {
+    ++_playRequestId;
+    await player.stop();
+  }
+
+  @override
   Future<void> setPlayProgress(int progress) async {
     await player.seek(Duration(milliseconds: progress));
   }

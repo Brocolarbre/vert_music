@@ -10,12 +10,15 @@ extension TrackPlayerContextExtension on BuildContext {
     final player = read<TrackPlayerController>();
 
     player.setTrackList(tracks);
+    player.setFullPlayerVisibility(true);
     player.play();
 
     Navigator.of(this).push(
       MaterialPageRoute(
         builder: (_) => TrackPlayer(track: track),
       ),
-    );
+    ).then((_) {
+      player.setFullPlayerVisibility(false);
+    });
   }
 }

@@ -7,9 +7,13 @@ import 'package:music_player/shared/features/track_player/domain/track_player_se
 class TrackPlayerController extends ChangeNotifier {
   final TrackPlayerService trackPlayerService;
   TrackList _trackList = TrackList([], -1);
+  bool isFullPlayerOpen = false;
+
   int _playProgress = 0;
+
   bool _isPlaying = false;
   bool _isSeeking = false;
+
   late final StreamSubscription _progressSubscription;
   late final StreamSubscription _completeSubscription;
 
@@ -62,6 +66,16 @@ class TrackPlayerController extends ChangeNotifier {
     await trackPlayerService.pause();
   }
 
+    Future<void> stop() async {
+    _isPlaying = false;
+    _playProgress = 0;
+    _trackList.currentTrack = -1;
+
+    notifyListeners();
+
+    await trackPlayerService.stop();
+  }
+
   Future<void> setPlayProgress(int progress) async {
     _playProgress = progress;
     notifyListeners();
@@ -84,11 +98,12 @@ class TrackPlayerController extends ChangeNotifier {
     _trackList.selectNextTrack();
 
     _playProgress = 0;
-    _isPlaying = true;
 
     notifyListeners();
 
-    await trackPlayerService.play(_trackList.getCurrentTrack());
+    if (_isPlaying) {
+      await trackPlayerService.play(_trackList.getCurrentTrack());
+    }
   }
 
   Future<void> previousTrack() async {
@@ -99,10 +114,12 @@ class TrackPlayerController extends ChangeNotifier {
     _trackList.selectPreviousTrack();
 
     _playProgress = 0;
-    _isPlaying = true;
 
     notifyListeners();
-    await trackPlayerService.play(_trackList.getCurrentTrack());
+
+    if (_isPlaying) {
+      await trackPlayerService.play(_trackList.getCurrentTrack());
+    }
   }
 
   void updatePlayProgress(int progress) {
@@ -112,5 +129,10 @@ class TrackPlayerController extends ChangeNotifier {
 
   void startSeeking() {
     _isSeeking = true;
+  }
+
+  void setFullPlayerVisibility(bool visible) {
+    isFullPlayerOpen = visible;
+    notifyListeners();
   }
 }
