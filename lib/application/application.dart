@@ -35,7 +35,7 @@ class Application extends StatelessWidget {
         Provider<TrackLoader>.value(value: dependencies.trackLoader),
         Provider<SettingsService>.value(value: dependencies.settingsService),
         ChangeNotifierProvider(create: (_) => TagsPageController(tagsService: dependencies.trackTagsService)),
-        ChangeNotifierProvider(create: (_) => TrackPlayerController(trackPlayerService: dependencies.trackPlayerService)),
+        ChangeNotifierProvider(create: (_) => TrackPlayerController(trackPlayerService: dependencies.trackPlayerService, trackFavoritesService: dependencies.trackFavoritesService)),
       ],
       child: MaterialApp(
         title: 'Music Player',

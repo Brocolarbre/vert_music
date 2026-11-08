@@ -4,6 +4,8 @@ import 'package:music_player/core/settings/data/settings_service_impl.dart';
 import 'package:music_player/core/settings/domain/settings_service.dart';
 import 'package:music_player/core/tag_playlists_repository/data/tag_playlists_repository_impl.dart';
 import 'package:music_player/core/tag_playlists_repository/domain/tag_playlists_repository.dart';
+import 'package:music_player/core/track_favorites/data/track_favorites_service_impl.dart';
+import 'package:music_player/core/track_favorites/domain/track_favorites_service.dart';
 import 'package:music_player/core/track_loader/data/track_loader_impl.dart';
 import 'package:music_player/core/track_loader/domain/track_loader.dart';
 import 'package:music_player/core/track_metadata/data/track_metadata_service_impl.dart';
@@ -24,6 +26,7 @@ class ApplicationDependencies {
   final PlaylistsRepository playlistsRepository;
   final TrackTagsService trackTagsService;
   final TagPlaylistsRepository tagPlaylistsService;
+  final TrackFavoritesService trackFavoritesService;
   final TrackLoader trackLoader;
   final TrackPlayerService trackPlayerService;
   final SettingsService settingsService;
@@ -34,6 +37,7 @@ class ApplicationDependencies {
     required this.playlistsRepository,
     required this.trackTagsService,
     required this.tagPlaylistsService,
+    required this.trackFavoritesService,
     required this.trackLoader,
     required this.trackPlayerService,
     required this.settingsService,
@@ -45,7 +49,8 @@ class ApplicationDependencies {
     final playlistsRepository = PlaylistsRepositoryImpl(path: p.join(directories.support, ApplicationFiles.playlists));
     final trackTagsService = TrackTagsServiceImpl(tagsPath: p.join(directories.support, ApplicationFiles.tags), tracksTagsPath: p.join(directories.support, ApplicationFiles.tracksTags));
     final tagPlaylistsRepository = TagPlaylistsRepositoryImpl(path: p.join(directories.support, ApplicationFiles.tagPlaylists));
-    final trackLoader = TrackLoaderImpl(metadataService: trackMetadataService, tagsService: trackTagsService);
+    final trackFavoritesService = TrackFavoritesServiceImpl(path: p.join(directories.support, ApplicationFiles.trackFavorites));
+    final trackLoader = TrackLoaderImpl(metadataService: trackMetadataService, tagsService: trackTagsService, favoritesService: trackFavoritesService);
     final trackPlayerService = TrackPlayerServiceImpl();
     final settingsService = SettingsServiceImpl(path: p.join(directories.support, ApplicationFiles.settings));
 
@@ -54,6 +59,7 @@ class ApplicationDependencies {
       trackMetadataService: trackMetadataService,
       playlistsRepository: playlistsRepository,
       trackTagsService: trackTagsService,
+      trackFavoritesService: trackFavoritesService,
       tagPlaylistsService: tagPlaylistsRepository,
       trackLoader: trackLoader,
       trackPlayerService: trackPlayerService,

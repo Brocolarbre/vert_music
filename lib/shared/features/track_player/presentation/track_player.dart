@@ -4,6 +4,7 @@ import 'package:music_player/shared/features/track_player/presentation/playback_
 import 'package:music_player/shared/features/track_player/presentation/track_artwork.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_player_controller.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_progress.dart';
+import 'package:music_player/shared/features/track_tags/presentation/edit_track_tags_page.dart';
 import 'package:provider/provider.dart';
 
 class TrackPlayer extends StatefulWidget {
@@ -29,7 +30,7 @@ class _TrackPlayerState extends State<TrackPlayer> {
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   IconButton(
                     padding: EdgeInsets.all(0.0),
@@ -38,6 +39,30 @@ class _TrackPlayerState extends State<TrackPlayer> {
                     onPressed: () {
                       Navigator.of(context).pop();
                     },
+                  ),
+                  Row(
+                    children: [
+                      IconButton(
+                        onPressed: () => state.toggleFavorite(),
+                        icon: Icon(currentTrack.isFavorite ? Icons.favorite : Icons.favorite_outline),
+                      ),
+                      IconButton(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => EditTrackTagsPage(track: currentTrack),
+                            ),
+                          );
+                        },
+                        icon: Icon(Icons.tag),
+                      ),
+                      IconButton(
+                        onPressed: () {
+                          
+                        },
+                        icon: Icon(Icons.bar_chart),
+                      ),
+                    ],
                   ),
                 ],
               ),

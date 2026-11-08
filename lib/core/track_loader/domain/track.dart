@@ -5,10 +5,12 @@ class Track {
   final String path;
   final TrackMetadata metadata;
   Set<TrackTag> tags;
+  bool isFavorite;
 
   Track({
     required this.path,
     required this.metadata,
-    required this.tags
+    required this.tags,
+    required this.isFavorite,
   });
 }

@@ -31,8 +31,8 @@ class TrackItem extends StatelessWidget {
             width: 40.0,
             child: Center(
               child: isSelectionMode
-                  ? Checkbox(value: isSelected, onChanged: (_) => onSelectionToggle!())
-                  : Text('-'),
+                ? Checkbox(value: isSelected, onChanged: (_) => onSelectionToggle!())
+                : Text('-'),
             ),
           ),
           Expanded(

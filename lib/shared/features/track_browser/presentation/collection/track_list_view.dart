@@ -45,7 +45,7 @@ class TrackListView extends StatelessWidget {
               Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (_) => EditTrackTagsPage(track: track),
-                )
+                ),
               );
             },
           );
