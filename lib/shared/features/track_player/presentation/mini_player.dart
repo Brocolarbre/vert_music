@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:music_player/shared/features/track_player/presentation/playback_controls.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_artwork.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_player.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_player_controller.dart';
@@ -68,33 +69,11 @@ class MiniPlayer extends StatelessWidget {
                         ],
                       ),
                     ),
-                    Row(
-                      children: [
-                        IconButton(
-                          padding: EdgeInsets.all(0.0),
-                          iconSize: 48.0,
-                          icon: Icon(Icons.skip_previous),
-                          onPressed: () {
-                            player.previousTrack();
-                          },
-                        ),
-                        IconButton(
-                          padding: EdgeInsets.all(0.0),
-                          iconSize: 48.0,
-                          icon: Icon(player.isPlaying ? Icons.pause : Icons.play_arrow),
-                          onPressed: () {
-                            player.isPlaying ? player.pause() : player.play();
-                          },
-                        ),
-                        IconButton(
-                          padding: EdgeInsets.all(0.0),
-                          iconSize: 48.0,
-                          icon: Icon(Icons.skip_next),
-                          onPressed: () {
-                            player.nextTrack();
-                          },
-                        ),
-                      ],
+                    PlaybackControls(
+                      onPreviousTrack: () => player.previousTrack(),
+                      onPlayPause: () => player.isPlaying ? player.pause() : player.play(),
+                      onNextTrack: () => player.nextTrack(),
+                      isPlaying: player.isPlaying,
                     ),
                     IconButton(
                       onPressed: () {

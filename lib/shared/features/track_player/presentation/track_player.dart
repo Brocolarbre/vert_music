@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/core/track_loader/domain/track.dart';
+import 'package:music_player/shared/features/track_player/presentation/playback_controls.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_artwork.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_player_controller.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_progress.dart';
@@ -86,34 +87,11 @@ class _TrackPlayerState extends State<TrackPlayer> {
                   children: [
                     const TrackProgress(),
                     SizedBox(height: 15.0),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-                        IconButton(
-                          padding: EdgeInsets.all(0.0),
-                          iconSize: 48.0,
-                          icon: Icon(Icons.skip_previous),
-                          onPressed: () {
-                            state.previousTrack();
-                          },
-                        ),
-                        IconButton(
-                          padding: EdgeInsets.all(0.0),
-                          iconSize: 48.0,
-                          icon: Icon(state.isPlaying ? Icons.pause : Icons.play_arrow),
-                          onPressed: () {
-                            state.isPlaying ? state.pause() : state.play();
-                          },
-                        ),
-                        IconButton(
-                          padding: EdgeInsets.all(0.0),
-                          iconSize: 48.0,
-                          icon: Icon(Icons.skip_next),
-                          onPressed: () {
-                            state.nextTrack();
-                          },
-                        ),
-                      ],
+                    PlaybackControls(
+                      onPreviousTrack: () => state.previousTrack(),
+                      onPlayPause: () => state.isPlaying ? state.pause() : state.play(),
+                      onNextTrack: () => state.nextTrack(),
+                      isPlaying: state.isPlaying,
                     ),
                   ],
                 ),
