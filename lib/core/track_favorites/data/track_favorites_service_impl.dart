@@ -11,6 +11,12 @@ class TrackFavoritesServiceImpl implements TrackFavoritesService {
   TrackFavoritesServiceImpl({required this.path});
 
   @override
+  Future<Set<String>> getFavorites() async {
+    await _load();
+    return _favorites;
+  }
+
+  @override
   Future<bool> isFavorite(String track) async {
     await _load();
     return _favorites.contains(track);

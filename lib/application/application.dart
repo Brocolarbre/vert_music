@@ -3,10 +3,12 @@ import 'package:music_player/application/dependencies.dart';
 import 'package:music_player/core/playlists_repository/domain/playlists_repository.dart';
 import 'package:music_player/core/settings/domain/settings_service.dart';
 import 'package:music_player/core/tag_playlists_repository/domain/tag_playlists_repository.dart';
+import 'package:music_player/core/track_favorites/domain/track_favorites_service.dart';
 import 'package:music_player/core/track_loader/domain/track_loader.dart';
 import 'package:music_player/core/track_metadata/domain/track_metadata_service.dart';
 import 'package:music_player/core/track_repository/domain/track_repository.dart';
 import 'package:music_player/core/track_tags/domain/track_tags_service.dart';
+import 'package:music_player/features/favorites/presentation/favorites_page.dart';
 import 'package:music_player/features/folders/presentation/folders_page.dart';
 import 'package:music_player/features/playlists/presentation/playlists_page.dart';
 import 'package:music_player/features/settings/presentation/settings_page.dart';
@@ -31,6 +33,7 @@ class Application extends StatelessWidget {
         Provider<TrackMetadataService>.value(value: dependencies.trackMetadataService),
         Provider<PlaylistsRepository>.value(value: dependencies.playlistsRepository),
         Provider<TrackTagsService>.value(value: dependencies.trackTagsService),
+        Provider<TrackFavoritesService>.value(value: dependencies.trackFavoritesService),
         Provider<TagPlaylistsRepository>.value(value: dependencies.tagPlaylistsService),
         Provider<TrackLoader>.value(value: dependencies.trackLoader),
         Provider<SettingsService>.value(value: dependencies.settingsService),
@@ -52,7 +55,7 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 5,
+      length: 6,
       child: Scaffold(
         appBar: AppBar(
           backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
@@ -79,6 +82,7 @@ class HomePage extends StatelessWidget {
               Tab(text: 'Playlists'),
               Tab(text: 'Tag playlists'),
               Tab(text: 'Tags'),
+              Tab(text: 'Favorites'),
             ],
             isScrollable: true,
             tabAlignment: TabAlignment.center,
@@ -91,6 +95,7 @@ class HomePage extends StatelessWidget {
             PlaylistsPage(),
             TagPlaylistsPage(),
             TagsPage(),
+            FavoritesPage(),
           ],
         ),
         bottomNavigationBar: const MiniPlayer(),

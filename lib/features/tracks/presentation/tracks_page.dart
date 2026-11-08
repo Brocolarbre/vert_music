@@ -5,7 +5,7 @@ import 'package:music_player/shared/features/track_player/presentation/track_pla
 import 'package:music_player/utils/storage/application_files.dart';
 
 class TracksPage extends StatelessWidget {
-  const TracksPage({ super.key });
+  const TracksPage({super.key});
 
   @override
   Widget build(BuildContext context) {
