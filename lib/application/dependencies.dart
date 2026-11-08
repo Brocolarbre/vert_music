@@ -1,5 +1,7 @@
 import 'package:music_player/core/playlists_repository/data/playlists_repository_impl.dart';
 import 'package:music_player/core/playlists_repository/domain/playlists_repository.dart';
+import 'package:music_player/core/settings/data/settings_service_impl.dart';
+import 'package:music_player/core/settings/domain/settings_service.dart';
 import 'package:music_player/core/tag_playlists_repository/data/tag_playlists_repository_impl.dart';
 import 'package:music_player/core/tag_playlists_repository/domain/tag_playlists_repository.dart';
 import 'package:music_player/core/track_loader/data/track_loader_impl.dart';
@@ -24,6 +26,7 @@ class ApplicationDependencies {
   final TagPlaylistsRepository tagPlaylistsService;
   final TrackLoader trackLoader;
   final TrackPlayerService trackPlayerService;
+  final SettingsService settingsService;
 
   ApplicationDependencies._({
     required this.trackRepository,
@@ -33,6 +36,7 @@ class ApplicationDependencies {
     required this.tagPlaylistsService,
     required this.trackLoader,
     required this.trackPlayerService,
+    required this.settingsService,
   });
 
   factory ApplicationDependencies.create(ApplicationDirectories directories) {
@@ -43,6 +47,7 @@ class ApplicationDependencies {
     final tagPlaylistsRepository = TagPlaylistsRepositoryImpl(path: p.join(directories.support, ApplicationFiles.tagPlaylists));
     final trackLoader = TrackLoaderImpl(metadataService: trackMetadataService, tagsService: trackTagsService);
     final trackPlayerService = TrackPlayerServiceImpl();
+    final settingsService = SettingsServiceImpl(path: p.join(directories.support, ApplicationFiles.settings));
 
     return ApplicationDependencies._(
       trackRepository: trackRepository,
@@ -52,6 +57,7 @@ class ApplicationDependencies {
       tagPlaylistsService: tagPlaylistsRepository,
       trackLoader: trackLoader,
       trackPlayerService: trackPlayerService,
+      settingsService: settingsService,
     );
   }
 }

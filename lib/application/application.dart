@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/application/dependencies.dart';
 import 'package:music_player/core/playlists_repository/domain/playlists_repository.dart';
+import 'package:music_player/core/settings/domain/settings_service.dart';
 import 'package:music_player/core/tag_playlists_repository/domain/tag_playlists_repository.dart';
 import 'package:music_player/core/track_loader/domain/track_loader.dart';
 import 'package:music_player/core/track_metadata/domain/track_metadata_service.dart';
@@ -8,6 +9,7 @@ import 'package:music_player/core/track_repository/domain/track_repository.dart'
 import 'package:music_player/core/track_tags/domain/track_tags_service.dart';
 import 'package:music_player/features/folders/presentation/folders_page.dart';
 import 'package:music_player/features/playlists/presentation/playlists_page.dart';
+import 'package:music_player/features/settings/presentation/settings_page.dart';
 import 'package:music_player/features/tag_playlists/presentation/tag_playlists_page.dart';
 import 'package:music_player/features/tags/presentation/tags_page.dart';
 import 'package:music_player/features/tags/presentation/tags_page_controller.dart';
@@ -31,6 +33,7 @@ class Application extends StatelessWidget {
         Provider<TrackTagsService>.value(value: dependencies.trackTagsService),
         Provider<TagPlaylistsRepository>.value(value: dependencies.tagPlaylistsService),
         Provider<TrackLoader>.value(value: dependencies.trackLoader),
+        Provider<SettingsService>.value(value: dependencies.settingsService),
         ChangeNotifierProvider(create: (_) => TagsPageController(tagsService: dependencies.trackTagsService)),
         ChangeNotifierProvider(create: (_) => TrackPlayerController(trackPlayerService: dependencies.trackPlayerService)),
       ],
@@ -53,7 +56,22 @@ class HomePage extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
-          title: Text('Music player'),
+          title: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('Music player'),
+              IconButton(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => SettingsPage(),
+                    ),
+                  );
+                },
+                icon: Icon(Icons.settings),
+              ),
+            ],
+          ),
           bottom: const TabBar(
             tabs: [
               Tab(text: 'Folders'),

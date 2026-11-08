@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:music_player/core/settings/domain/settings_service.dart';
 import 'package:music_player/core/track_loader/domain/track.dart';
 import 'package:music_player/core/track_loader/domain/track_loader.dart';
 import 'package:music_player/shared/features/track_browser/domain/track_sorting.dart';
@@ -76,6 +77,7 @@ class _TrackListSectionState extends State<TrackListSection> {
                                 create: (_) => SearchPageController(
                                   trackPaths: widget.trackPaths,
                                   trackLoader: context.read<TrackLoader>(),
+                                  settingsService: context.read<SettingsService>(),
                                 ),
                                 child: const SearchPage(),
                               ),

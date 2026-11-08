@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/core/playlists_repository/domain/playlist.dart';
 import 'package:music_player/core/playlists_repository/domain/playlists_repository.dart';
+import 'package:music_player/core/settings/domain/settings_service.dart';
 import 'package:music_player/core/track_loader/domain/track_loader.dart';
 import 'package:music_player/features/playlists/presentation/playlist_page.dart';
 import 'package:music_player/shared/features/track_browser/presentation/collection_section.dart';
@@ -167,18 +168,23 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
     );
   }
 
-  void _openPlaylist(Playlist playlist) {
+  Future<void> _openPlaylist(Playlist playlist) async {
     if (_selectedPlaylists.isNotEmpty) {
       _togglePlaylistSelection(playlist.name);
       return;
     }
+
+    final settingsService = context.read<SettingsService>();
+    final settings = await settingsService.getSettings();
+
+    if (!mounted) return;
 
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => ChangeNotifierProvider(
           create: (_) => TrackBatchLoader(
             tracksToLoad: playlist.tracks.toList(),
-            batchSize: 10,
+            batchSize: settings.loadBatchSize,
             trackLoader: context.read<TrackLoader>(),
           )..loadNextBatch(),
           child: PlaylistPage(playlist: playlist),

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:music_player/core/settings/domain/settings_service.dart';
 import 'package:music_player/core/track_loader/domain/track.dart';
 import 'package:music_player/core/track_loader/domain/track_loader.dart';
 import 'package:music_player/core/track_repository/domain/track_directory.dart';
@@ -11,10 +12,10 @@ enum TrackBrowserMode {
 }
 
 class TrackBrowserController extends ChangeNotifier {
-  static const int batchSize = 10;
-
   final TrackRepository trackRepository;
   final TrackLoader trackLoader;
+  final SettingsService settingsService;
+
   final TrackBrowserMode mode;
 
   int _generationToken = 0;
@@ -34,6 +35,7 @@ class TrackBrowserController extends ChangeNotifier {
   TrackBrowserController({
     required this.trackRepository,
     required this.trackLoader,
+    required this.settingsService,
     required this.mode,
   });
 
@@ -132,9 +134,11 @@ class TrackBrowserController extends ChangeNotifier {
       _directories = directory.directories;
       _trackPaths = paths;
 
+      final settings = await settingsService.getSettings();
+
       final batchLoader = TrackBatchLoader(
         tracksToLoad: paths.toList(),
-        batchSize: batchSize,
+        batchSize: settings.loadBatchSize,
         trackLoader: trackLoader,
       );
 

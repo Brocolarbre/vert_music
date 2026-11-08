@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:music_player/core/settings/domain/settings_service.dart';
 import 'package:music_player/core/tag_playlists_repository/domain/tag_filter.dart';
 import 'package:music_player/core/tag_playlists_repository/domain/tag_playlist.dart';
 import 'package:music_player/core/tag_playlists_repository/domain/tag_playlists_repository.dart';
@@ -392,6 +393,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
       final trackLoader = context.read<TrackLoader>();
       final trackTagsService = context.read<TrackTagsService>();
       final tagPlaylistsRepository = context.read<TagPlaylistsRepository>();
+      final settingsService = context.read<SettingsService>();
 
       final results = await Future.wait([
         trackTagsService.getTags(),
@@ -409,6 +411,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
 
       final controller = TagFilteringController(
         trackLoader: trackLoader,
+        settingsService: settingsService,
         trackPaths: paths,
         tracksTags: tracksTags,
       );

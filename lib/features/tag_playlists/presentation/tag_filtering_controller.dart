@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:music_player/core/settings/domain/settings_service.dart';
 import 'package:music_player/core/tag_playlists_repository/domain/tag_filter.dart';
 import 'package:music_player/core/track_loader/domain/track.dart';
 import 'package:music_player/core/track_loader/domain/track_loader.dart';
@@ -6,9 +7,9 @@ import 'package:music_player/core/track_tags/domain/track_tag.dart';
 import 'package:music_player/shared/features/track_browser/presentation/pagination/track_batch_loader.dart';
 
 class TagFilteringController extends ChangeNotifier {
-  static const int batchSize = 10;
-
   final TrackLoader trackLoader;
+  final SettingsService settingsService;
+
   final Set<String> allTrackPaths;
   final Map<String, Set<TrackTag>> tracksTags;
 
@@ -18,6 +19,7 @@ class TagFilteringController extends ChangeNotifier {
 
   TagFilteringController({
     required this.trackLoader,
+    required this.settingsService,
     required Set<String> trackPaths,
     required Map<String, Set<TrackTag>> tracksTags,
   }) :
@@ -46,9 +48,11 @@ class TagFilteringController extends ChangeNotifier {
       return filter.matches(tags.map((tag) => tag.name));
     }).toList()..sort();
 
+    final settings = await settingsService.getSettings();
+
     final loader = TrackBatchLoader(
       tracksToLoad: matchingPaths,
-      batchSize: batchSize,
+      batchSize: settings.loadBatchSize,
       trackLoader: trackLoader,
     );
 
