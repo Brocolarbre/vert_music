@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:music_player/core/track_favorites/application/track_favorites_controller.dart';
-import 'package:music_player/core/track_favorites/domain/track_favorites_service.dart';
 import 'package:music_player/shared/features/track_player/domain/track_list.dart';
 import 'package:music_player/shared/features/track_player/domain/track_player_service.dart';
 

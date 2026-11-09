@@ -49,6 +49,42 @@ class PlaylistsRepositoryImpl implements PlaylistsRepository {
     await _save();
   }
 
+  @override
+  Future<void> addTrackToPlaylist(String track, String playlist) async {
+    await _load();
+
+    final oldPlaylist = _playlists.firstWhere((item) => item.name == playlist);
+
+    final updatedPlaylist = Playlist(
+      name: oldPlaylist.name,
+      color: oldPlaylist.color,
+      tracks: {...oldPlaylist.tracks, track},
+    );
+
+    _playlists.remove(oldPlaylist);
+    _playlists.add(updatedPlaylist);
+
+    await _save();
+  }
+
+  @override
+  Future<void> removeTrackFromPlaylist(String track, String playlist) async {
+    await _load();
+
+    final oldPlaylist = _playlists.firstWhere((item) => item.name == playlist);
+
+    final updatedPlaylist = Playlist(
+      name: oldPlaylist.name,
+      color: oldPlaylist.color,
+      tracks: {...oldPlaylist.tracks}..remove(track),
+    );
+
+    _playlists.remove(oldPlaylist);
+    _playlists.add(updatedPlaylist);
+
+    await _save();
+  }
+
   Future<void> _load() async {
     if (_isLoaded) return;
 

@@ -5,6 +5,7 @@ import 'package:music_player/core/track_loader/domain/track_loader.dart';
 import 'package:music_player/core/track_repository/domain/track_directory.dart';
 import 'package:music_player/core/track_repository/domain/track_repository.dart';
 import 'package:music_player/shared/features/track_browser/domain/collection_sorting.dart';
+import 'package:music_player/shared/features/track_browser/domain/track_menu_action.dart';
 import 'package:music_player/shared/features/track_browser/domain/track_sorting.dart';
 import 'package:music_player/shared/features/track_browser/presentation/collection_section.dart';
 import 'package:music_player/shared/features/track_browser/presentation/pagination/infinite_scroll_handler.dart';
@@ -12,6 +13,7 @@ import 'package:music_player/shared/features/track_browser/presentation/track_br
 import 'package:music_player/shared/features/track_browser/domain/collection_item_data.dart';
 import 'package:music_player/shared/features/track_browser/presentation/track_list_section.dart';
 import 'package:music_player/shared/features/track_player/domain/track_list.dart';
+import 'package:music_player/shared/features/track_tags/presentation/edit_track_tags_page.dart';
 import 'package:path/path.dart' as p;
 import 'package:provider/provider.dart';
 
@@ -210,11 +212,24 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
     return TrackListSection(
       trackPaths: controller.trackPaths.toSet(),
       tracks: controller.tracks,
-      initialSorting: TrackSorting.alphabeticalAscending,
       isSelectionEnabled: widget.isSelectionEnabled,
       selectedTrackPaths: widget.selectedTrackPaths,
       onTrackTap: widget.onTrackTap,
       onSelectionChanged: widget.onSelectionChanged,
+      menuBuilder: (track) => [
+        TrackMenuAction(
+          label: 'Edit tags',
+          icon: Icons.edit,
+          onSelected: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => EditTrackTagsPage(track: track),
+              ),
+            );
+          },
+        ),
+      ],
+      initialSorting: TrackSorting.alphabeticalAscending,
     );
   }
 }

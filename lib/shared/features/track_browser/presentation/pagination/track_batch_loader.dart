@@ -4,12 +4,14 @@ import 'package:music_player/core/track_loader/domain/track_loader.dart';
 
 class TrackBatchLoader extends ChangeNotifier {
   final int batchSize;
-  final List<String> tracksToLoad;
   final TrackLoader trackLoader;
 
   final List<Track> _tracks = [];
+  List<String> _tracksToLoad;
 
   int _nextPathIndex = 0;
+  int _generation = 0;
+
   bool _isLoading = false;
   bool _disposed = false;
   Object? _error;
@@ -18,11 +20,13 @@ class TrackBatchLoader extends ChangeNotifier {
     required List<String> tracksToLoad,
     required this.batchSize,
     required this.trackLoader,
-  }) : tracksToLoad = List.unmodifiable(tracksToLoad) {
+  }) : _tracksToLoad = List.unmodifiable(tracksToLoad) {
     assert(batchSize > 0);
   }
 
   List<Track> get tracks => List.unmodifiable(_tracks);
+  List<String> get tracksToLoad => _tracksToLoad;
+
   bool get hasMore => _nextPathIndex < tracksToLoad.length;
   bool get isLoading => _isLoading;
   Object? get error => _error;
@@ -30,13 +34,14 @@ class TrackBatchLoader extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _generation++;
     super.dispose();
   }
 
   Future<void> loadNextBatch() async {
-    if (_disposed || _isLoading || !hasMore) {
-      return;
-    }
+    if (_disposed || _isLoading || !hasMore) return;
+
+    final generation = _generation;
 
     _isLoading = true;
     _error = null;
@@ -44,24 +49,39 @@ class TrackBatchLoader extends ChangeNotifier {
 
     try {
       final start = _nextPathIndex;
-      final end = start + batchSize < tracksToLoad.length ? start + batchSize : tracksToLoad.length;
-      final paths = tracksToLoad.sublist(start, end);
+      final end = (start + batchSize).clamp(0, _tracksToLoad.length);
+      final paths = _tracksToLoad.sublist(start, end);
 
       final batch = await trackLoader.loadTracks(paths.toSet());
 
-      if (_disposed) return;
+      if (_disposed || generation != _generation) return;
 
       _tracks.addAll(batch);
       _nextPathIndex = end;
     } catch (error) {
-      if (!_disposed) {
+      if (!_disposed && generation == _generation) {
         _error = error;
       }
     } finally {
-      if (!_disposed) {
+      if (!_disposed && generation == _generation) {
         _isLoading = false;
         notifyListeners();
       }
     }
+  }
+
+  void replaceTracksToLoad(List<String> tracks) {
+    if (_disposed) return;
+
+    _generation++;
+
+    _tracksToLoad = List.unmodifiable(tracks);
+    _tracks.clear();
+
+    _nextPathIndex = 0;
+    _isLoading = false;
+    _error = null;
+
+    notifyListeners();
   }
 }

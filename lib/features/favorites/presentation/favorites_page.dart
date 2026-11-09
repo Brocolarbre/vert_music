@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/features/favorites/presentation/favorites_page_controller.dart';
+import 'package:music_player/shared/features/track_browser/domain/track_menu_action.dart';
 import 'package:music_player/shared/features/track_browser/presentation/track_list_section.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_player_context_extension.dart';
+import 'package:music_player/shared/features/track_tags/presentation/edit_track_tags_page.dart';
 import 'package:provider/provider.dart';
 
 class FavoritesPage extends StatelessWidget {
@@ -50,6 +52,26 @@ class FavoritesPage extends StatelessWidget {
                   trackPaths: loader.tracksToLoad.toSet(),
                   tracks: loader.tracks,
                   onTrackTap: context.openTrackPlayer,
+                  menuBuilder: (track) => [
+                    TrackMenuAction(
+                      label: 'Edit tags',
+                      icon: Icons.edit,
+                      onSelected: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => EditTrackTagsPage(track: track),
+                          ),
+                        );
+                      },
+                    ),
+                    TrackMenuAction(
+                      label: 'Remove from favorites',
+                      icon: Icons.favorite,
+                      onSelected: () {
+                        controller.favoritesController.setFavorite(track.path, false);
+                      },
+                    ),
+                  ],
                 ),
                 if (loader.error != null)
                   SliverToBoxAdapter(

@@ -7,4 +7,7 @@ abstract class PlaylistsRepository {
   Future<void> removePlaylist(String playlist);
   Future<void> removePlaylists(Set<String> playlists);
   Future<void> editPlaylist(String playlist, Playlist newPlaylist);
+
+  Future<void> addTrackToPlaylist(String track, String playlist);
+  Future<void> removeTrackFromPlaylist(String track, String playlist);
 }

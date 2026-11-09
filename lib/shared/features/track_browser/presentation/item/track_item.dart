@@ -1,21 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/core/track_loader/domain/track.dart';
+import 'package:music_player/shared/features/track_browser/domain/track_menu_action.dart';
 import 'package:music_player/utils/time_utils.dart';
 
 class TrackItem extends StatelessWidget {
   final Track track;
   final VoidCallback onTap;
-  final VoidCallback onEditTags;
   final bool isSelected;
   final VoidCallback? onSelectionToggle;
+  final List<TrackMenuAction> menuActions;
 
   const TrackItem({
     super.key,
     required this.track,
     required this.onTap,
-    required this.onEditTags,
     this.isSelected = false,
     this.onSelectionToggle,
+    this.menuActions = const [],
   });
   
   @override
@@ -69,27 +70,29 @@ class TrackItem extends StatelessWidget {
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
-                    if (!isSelectionMode) ...[
+                    if (!isSelectionMode && menuActions.isNotEmpty) ...[
                       SizedBox(width: 8.0),
-                      PopupMenuButton(
+                      PopupMenuButton<TrackMenuAction>(
                         icon: Icon(
                           Icons.more_vert,
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
                         padding: EdgeInsets.zero,
-                        onSelected: (value) {
-                          switch (value) {
-                            case 'edit_tags':
-                              onEditTags();
-                              break;
-                          }
-                        },
-                        itemBuilder: (_) => [
-                          const PopupMenuItem(
-                            value: 'edit_tags',
-                            child: Text('Edit tags'),
-                          ),
-                        ],
+                        onSelected: (action) => action.onSelected(),
+                        itemBuilder: (_) => menuActions.map((action) {
+                          return PopupMenuItem<TrackMenuAction>(
+                            value: action,
+                            child: Row(
+                              children: [
+                                if (action.icon != null) ...[
+                                  Icon(action.icon, size: 20),
+                                  const SizedBox(width: 12),
+                                ],
+                                Text(action.label),
+                              ],
+                            ),
+                          );
+                        }).toList(),
                         style: IconButton.styleFrom(
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           minimumSize: Size.zero,

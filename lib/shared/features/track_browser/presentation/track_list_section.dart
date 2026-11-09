@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:music_player/core/settings/domain/settings_service.dart';
 import 'package:music_player/core/track_loader/domain/track.dart';
 import 'package:music_player/core/track_loader/domain/track_loader.dart';
+import 'package:music_player/shared/features/track_browser/domain/track_menu_action.dart';
 import 'package:music_player/shared/features/track_browser/domain/track_sorting.dart';
 import 'package:music_player/shared/features/track_browser/presentation/collection/track_list_view.dart';
 import 'package:music_player/shared/features/track_browser/presentation/search_page.dart';
@@ -18,7 +19,7 @@ class TrackListSection extends StatefulWidget {
   
   final Function(Track track, TrackList tracks)? onTrackTap;
   final ValueChanged<String>? onSelectionChanged;
-
+  final TrackMenuBuilder? menuBuilder;
   final TrackSorting initialSorting;
 
   const TrackListSection({
@@ -29,6 +30,7 @@ class TrackListSection extends StatefulWidget {
     this.selectedTrackPaths = const {},
     this.onTrackTap,
     this.onSelectionChanged,
+    this.menuBuilder,
     this.initialSorting = TrackSorting.alphabeticalAscending,
   });
 
@@ -118,6 +120,7 @@ class _TrackListSectionState extends State<TrackListSection> {
           selectedTrackPaths: widget.selectedTrackPaths,
           onTrackTap: widget.onTrackTap,
           onSelectionChanged: widget.onSelectionChanged,
+          menuBuilder: widget.menuBuilder,
         ),
       ],
     );

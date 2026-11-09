@@ -179,7 +179,7 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
 
     if (!mounted) return;
 
-    Navigator.of(context).push(
+    await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => ChangeNotifierProvider(
           create: (_) => TrackBatchLoader(
@@ -191,6 +191,10 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
         ),
       ),
     );
+
+    if (mounted) {
+      await _loadData();
+    }
   }
 
   Future<void> _loadData() async {

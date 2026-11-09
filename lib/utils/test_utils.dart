@@ -429,16 +429,14 @@ class TestUtils {
     final cacheDirectory = await getApplicationCacheDirectory();
     final temporaryDirectory = await getTemporaryDirectory();
 
-    await Future.wait([
-      _clearDirectory(documentsDirectory),
-      _clearDirectory(supportDirectory),
-      _clearDirectory(cacheDirectory),
-      _clearDirectory(temporaryDirectory),
-    ]);
+    await _clearDirectory(documentsDirectory);
+    await _clearDirectory(supportDirectory);
+    await _clearDirectory(cacheDirectory);
+    await _clearDirectory(temporaryDirectory);
   }
 
   static Future<void> _clearDirectory(Directory directory) async {
-    if (!await directory.exists()) {
+    if (await directory.exists()) {
       await directory.delete(recursive: true);
     }
   }

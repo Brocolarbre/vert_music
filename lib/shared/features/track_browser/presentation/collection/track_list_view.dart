@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/core/track_loader/domain/track.dart';
+import 'package:music_player/shared/features/track_browser/domain/track_menu_action.dart';
 import 'package:music_player/shared/features/track_browser/presentation/item/track_item.dart';
 import 'package:music_player/shared/features/track_player/domain/track_list.dart';
-import 'package:music_player/shared/features/track_tags/presentation/edit_track_tags_page.dart';
 
 class TrackListView extends StatelessWidget {
   final List<Track> tracks;
@@ -12,6 +12,7 @@ class TrackListView extends StatelessWidget {
 
   final Function(Track track, TrackList tracks)? onTrackTap;
   final ValueChanged<String>? onSelectionChanged;
+  final TrackMenuBuilder? menuBuilder;
 
   const TrackListView({
     super.key,
@@ -20,6 +21,7 @@ class TrackListView extends StatelessWidget {
     this.selectedTrackPaths = const {},
     this.onTrackTap,
     this.onSelectionChanged,
+    this.menuBuilder,
   });
 
   @override
@@ -41,13 +43,7 @@ class TrackListView extends StatelessWidget {
                 TrackList(tracks, index),
               );
             },
-            onEditTags: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => EditTrackTagsPage(track: track),
-                ),
-              );
-            },
+            menuActions: menuBuilder?.call(track) ?? const [],
           );
         },
         childCount: tracks.length,
