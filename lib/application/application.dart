@@ -3,12 +3,14 @@ import 'package:music_player/application/dependencies.dart';
 import 'package:music_player/core/playlists_repository/domain/playlists_repository.dart';
 import 'package:music_player/core/settings/domain/settings_service.dart';
 import 'package:music_player/core/tag_playlists_repository/domain/tag_playlists_repository.dart';
+import 'package:music_player/core/track_favorites/application/track_favorites_controller.dart';
 import 'package:music_player/core/track_favorites/domain/track_favorites_service.dart';
 import 'package:music_player/core/track_loader/domain/track_loader.dart';
 import 'package:music_player/core/track_metadata/domain/track_metadata_service.dart';
 import 'package:music_player/core/track_repository/domain/track_repository.dart';
 import 'package:music_player/core/track_tags/domain/track_tags_service.dart';
 import 'package:music_player/features/favorites/presentation/favorites_page.dart';
+import 'package:music_player/features/favorites/presentation/favorites_page_controller.dart';
 import 'package:music_player/features/folders/presentation/folders_page.dart';
 import 'package:music_player/features/playlists/presentation/playlists_page.dart';
 import 'package:music_player/features/settings/presentation/settings_page.dart';
@@ -37,8 +39,8 @@ class Application extends StatelessWidget {
         Provider<TagPlaylistsRepository>.value(value: dependencies.tagPlaylistsService),
         Provider<TrackLoader>.value(value: dependencies.trackLoader),
         Provider<SettingsService>.value(value: dependencies.settingsService),
-        ChangeNotifierProvider(create: (_) => TagsPageController(tagsService: dependencies.trackTagsService)),
-        ChangeNotifierProvider(create: (_) => TrackPlayerController(trackPlayerService: dependencies.trackPlayerService, trackFavoritesService: dependencies.trackFavoritesService)),
+        ChangeNotifierProvider(create: (context) => TrackFavoritesController(favoritesService: context.read<TrackFavoritesService>())..initialize()),
+        ChangeNotifierProvider(create: (context) => TrackPlayerController(trackPlayerService: dependencies.trackPlayerService, trackFavoritesController: context.read<TrackFavoritesController>())),
       ],
       child: MaterialApp(
         title: 'Music Player',
@@ -94,8 +96,14 @@ class HomePage extends StatelessWidget {
             TracksPage(),
             PlaylistsPage(),
             TagPlaylistsPage(),
-            TagsPage(),
-            FavoritesPage(),
+            ChangeNotifierProvider(
+              create: (context) => TagsPageController(tagsService: context.read<TrackTagsService>()),
+              child: TagsPage(),
+            ),
+            ChangeNotifierProvider(
+              create: (context) => FavoritesPageController(favoritesController: context.read<TrackFavoritesController>(), settingsService: context.read<SettingsService>(), trackLoader: context.read<TrackLoader>())..initialize(),
+              child: FavoritesPage(),
+            ),
           ],
         ),
         bottomNavigationBar: const MiniPlayer(),

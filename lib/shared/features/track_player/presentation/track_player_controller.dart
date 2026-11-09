@@ -1,13 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:music_player/core/track_favorites/application/track_favorites_controller.dart';
 import 'package:music_player/core/track_favorites/domain/track_favorites_service.dart';
 import 'package:music_player/shared/features/track_player/domain/track_list.dart';
 import 'package:music_player/shared/features/track_player/domain/track_player_service.dart';
 
 class TrackPlayerController extends ChangeNotifier {
   final TrackPlayerService trackPlayerService;
-  final TrackFavoritesService trackFavoritesService;
+  final TrackFavoritesController trackFavoritesController;
 
   TrackList _trackList = TrackList([], -1);
   bool isFullPlayerOpen = false;
@@ -22,7 +23,7 @@ class TrackPlayerController extends ChangeNotifier {
 
   TrackPlayerController({
     required this.trackPlayerService,
-    required this.trackFavoritesService,
+    required this.trackFavoritesController,
   }) {
     _progressSubscription = trackPlayerService.progressStream.listen((duration) {
       if (_isSeeking) {
@@ -143,11 +144,10 @@ class TrackPlayerController extends ChangeNotifier {
   }
 
   Future<void> toggleFavorite() async {
-    final track = trackList.getCurrentTrack();
-    final newFavoriteStatus = !track.isFavorite;
-    
-    await trackFavoritesService.setFavorite(track.path, newFavoriteStatus);
-    track.isFavorite = newFavoriteStatus;
+    if (_trackList.tracks.isEmpty) return;
+
+    final track = _trackList.getCurrentTrack();
+    await trackFavoritesController.toggleFavorite(track.path);
 
     notifyListeners();
   }

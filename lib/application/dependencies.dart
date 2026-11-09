@@ -50,7 +50,7 @@ class ApplicationDependencies {
     final trackTagsService = TrackTagsServiceImpl(tagsPath: p.join(directories.support, ApplicationFiles.tags), tracksTagsPath: p.join(directories.support, ApplicationFiles.tracksTags));
     final tagPlaylistsRepository = TagPlaylistsRepositoryImpl(path: p.join(directories.support, ApplicationFiles.tagPlaylists));
     final trackFavoritesService = TrackFavoritesServiceImpl(path: p.join(directories.support, ApplicationFiles.trackFavorites));
-    final trackLoader = TrackLoaderImpl(metadataService: trackMetadataService, tagsService: trackTagsService, favoritesService: trackFavoritesService);
+    final trackLoader = TrackLoaderImpl(metadataService: trackMetadataService, tagsService: trackTagsService);
     final trackPlayerService = TrackPlayerServiceImpl();
     final settingsService = SettingsServiceImpl(path: p.join(directories.support, ApplicationFiles.settings));
 

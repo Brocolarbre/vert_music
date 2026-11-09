@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:music_player/core/track_favorites/application/track_favorites_controller.dart';
 import 'package:music_player/core/track_loader/domain/track.dart';
 import 'package:music_player/shared/features/track_player/presentation/playback_controls.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_artwork.dart';
@@ -22,6 +23,10 @@ class _TrackPlayerState extends State<TrackPlayer> {
     final state = context.watch<TrackPlayerController>();
     Track currentTrack = state.trackList.getCurrentTrack();
 
+    final isFavorite = context.select<TrackFavoritesController, bool>(
+      (controller) => controller.isFavorite(currentTrack.path),
+    );
+
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -44,7 +49,7 @@ class _TrackPlayerState extends State<TrackPlayer> {
                     children: [
                       IconButton(
                         onPressed: () => state.toggleFavorite(),
-                        icon: Icon(currentTrack.isFavorite ? Icons.favorite : Icons.favorite_outline),
+                        icon: Icon(isFavorite ? Icons.favorite : Icons.favorite_outline),
                       ),
                       IconButton(
                         onPressed: () {
