@@ -38,34 +38,36 @@ class _TrackArtworkState extends State<TrackArtwork> {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<String?>(
-      future: _artworkFuture,
-      builder: (context, snapshot) {
-        final imagePath = snapshot.data;
-
-        if (snapshot.connectionState != ConnectionState.done || imagePath == null) {
-          return _placeholder();
-        }
-
-        return Image.file(
-          File(imagePath),
-          width: widget.size,
-          height: widget.size,
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) {
+    return SizedBox(
+      width: widget.size,
+      height: widget.size,
+      child: FutureBuilder<String?>(
+        future: _artworkFuture,
+        builder: (context, snapshot) {
+          final imagePath = snapshot.data;
+      
+          if (snapshot.connectionState != ConnectionState.done || imagePath == null) {
             return _placeholder();
-          },
-        );
-      },
+          }
+      
+          return Image.file(
+            File(imagePath),
+            width: widget.size,
+            height: widget.size,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) {
+              return _placeholder();
+            },
+          );
+        },
+      ),
     );
   }
 
   Widget _placeholder() {
-    return Image.asset(
-      'assets/images/music_notes.png',
-      width: widget.size,
-      height: widget.size,
-      fit: BoxFit.cover,
+    return Icon(
+      Icons.music_note,
+      size: widget.size * 0.4,
     );
   }
 
