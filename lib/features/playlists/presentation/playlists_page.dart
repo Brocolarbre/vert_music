@@ -253,14 +253,45 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
   }
 
   Future<bool> _editPlaylist(String name, String newName, Color color, Set<String> tracks) async {
-    if (await _createPlaylist(name, color, tracks)) {
-      _removePlaylists({name});
-      _selectedPlaylists.clear();
-      _selectedTracks.clear();
-      return true;
+    final normalizedName = newName.trim();
+
+    if (normalizedName.isEmpty) {
+      _displaySnackBar('Playlist name cannot be empty.');
+      return false;
     }
 
-    return false;
+    if (newName != name && _playlists.any((playlist) => playlist.name == normalizedName)) {
+      _displaySnackBar('A playlist with this name already exists.');
+      return false;
+    }
+
+    if (tracks.isEmpty) {
+      _displaySnackBar('Select at least one track to create a playlist.');
+      return false;
+    }
+
+    final newPlaylist = Playlist(
+      name: normalizedName,
+      color: ColorUtils.colorToHexadecimal(color),
+      tracks: tracks,
+    );
+
+    final playlistsRepository = context.read<PlaylistsRepository>();
+
+    await playlistsRepository.editPlaylist(name, newPlaylist);
+    if (!mounted) return false;
+
+    final updatedPlaylists = await playlistsRepository.getPlaylists();
+
+    if (!mounted) return false;
+
+    setState(() {
+      _playlists = updatedPlaylists;
+      _selectedPlaylists.clear();
+    });
+
+    _displaySnackBar('Playlist "$name" edited.');
+    return true;
   }
 
   Future<bool> _createPlaylist(String name, Color color, Set<String> tracks) async {
