@@ -3,6 +3,7 @@ import 'package:music_player/shared/features/track_browser/domain/collection_ite
 import 'package:music_player/shared/features/track_browser/domain/collection_sorting.dart';
 import 'package:music_player/shared/features/track_browser/presentation/collection/collection_grid_view.dart';
 import 'package:music_player/shared/features/track_browser/presentation/collection/collection_list_view.dart';
+import 'package:music_player/shared/features/track_browser/presentation/track_browser.dart';
 
 enum CollectionViewType {
   grid,
@@ -20,6 +21,7 @@ class CollectionSection<T> extends StatefulWidget {
   final CollectionSorting initialSorting;
   final int initialItemsPerRow;
   final CollectionViewType viewType;
+  final CollectionListItemType listItemType;
 
   const CollectionSection({
     super.key,
@@ -31,7 +33,7 @@ class CollectionSection<T> extends StatefulWidget {
     this.initialSorting = CollectionSorting.alphabeticalAscending,
     this.initialItemsPerRow = 2,
     this.viewType = CollectionViewType.grid,
-    
+    this.listItemType = CollectionListItemType.vertical,    
   });
 
   @override
@@ -126,7 +128,7 @@ class _CollectionSectionState<T> extends State<CollectionSection<T>> {
           ),
         switch (widget.viewType) {
           CollectionViewType.grid => CollectionGridView(collections: items, itemsPerRow: _itemsPerRow, spacing: 0.0),
-          CollectionViewType.list => CollectionListView(collections: items),
+          CollectionViewType.list => CollectionListView(collections: items, itemType: widget.listItemType),
         },
       ]
     );

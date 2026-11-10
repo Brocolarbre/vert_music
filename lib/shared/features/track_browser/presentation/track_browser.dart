@@ -17,9 +17,15 @@ import 'package:music_player/shared/features/track_tags/presentation/edit_track_
 import 'package:path/path.dart' as p;
 import 'package:provider/provider.dart';
 
+enum CollectionListItemType {
+  horizontal,
+  vertical,
+}
+
 class TrackBrowser extends StatelessWidget {
   final String path;
   final TrackBrowserMode mode;
+  final CollectionListItemType collectionListItemType;
 
   final bool isSelectionEnabled;
   final Set<String> selectedTrackPaths;
@@ -31,6 +37,7 @@ class TrackBrowser extends StatelessWidget {
     super.key,
     required this.path,
     required this.mode,
+    this.collectionListItemType = CollectionListItemType.vertical,
     this.isSelectionEnabled = false,
     this.selectedTrackPaths = const {},
     this.onTrackTap,
@@ -48,6 +55,7 @@ class TrackBrowser extends StatelessWidget {
       )..open(path),
       child: _TrackBrowserView(
         mode: mode,
+        collectionListItemType: collectionListItemType,
         isSelectionEnabled: isSelectionEnabled,
         selectedTrackPaths: selectedTrackPaths,
         onTrackTap: onTrackTap,
@@ -59,6 +67,8 @@ class TrackBrowser extends StatelessWidget {
 
 class _TrackBrowserView extends StatefulWidget {
   final TrackBrowserMode mode;
+  final CollectionListItemType collectionListItemType;
+
   final Function(Track track, TrackList tracks)? onTrackTap;
 
   final bool isSelectionEnabled;
@@ -67,6 +77,7 @@ class _TrackBrowserView extends StatefulWidget {
 
   const _TrackBrowserView({
     required this.mode,
+    required this.collectionListItemType,
     required this.onTrackTap,
     required this.isSelectionEnabled,
     required this.selectedTrackPaths,
@@ -79,7 +90,14 @@ class _TrackBrowserView extends StatefulWidget {
 
 class _TrackBrowserViewState extends State<_TrackBrowserView> {
   late final InfiniteScrollHandler _pagination;
+  late CollectionListItemType _collectionListItemType;
   bool _paginationInitialized = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _collectionListItemType = widget.collectionListItemType;
+  }
 
   @override
   void didChangeDependencies() {
@@ -158,22 +176,43 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
     final theme = Theme.of(context);
 
     return SliverToBoxAdapter(
-      child: Container(
-        padding: const EdgeInsets.all(12.0),
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: theme.dividerColor.withValues(alpha: 0.2),
-              width: 1.0,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(12.0),
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                  color: theme.dividerColor.withValues(alpha: 0.2),
+                  width: 1.0,
+                ),
+              ),
+            ),
+            child: Text(
+              controller.path ?? '',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodyLarge,
             ),
           ),
-        ),
-        child: Text(
-          controller.path ?? '',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.bodyLarge,
-        ),
+          PopupMenuButton<CollectionListItemType>(
+            initialValue: _collectionListItemType,
+            onSelected: (itemType) {
+              setState(() => _collectionListItemType = itemType);
+            },
+            icon: Icon(
+              switch (_collectionListItemType) {
+                CollectionListItemType.horizontal => Icons.keyboard_arrow_right,
+                CollectionListItemType.vertical => Icons.keyboard_arrow_down,
+              },
+            ),
+            itemBuilder: (context) => [
+              _listItemTypeItem(CollectionListItemType.horizontal, 'Horizontal'),
+              _listItemTypeItem(CollectionListItemType.vertical, 'Vertical'),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -197,15 +236,8 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
       collectionTypeName: 'Folders',
       initialSorting: CollectionSorting.alphabeticalAscending,
       viewType: CollectionViewType.list,
+      listItemType: _collectionListItemType,
     );
-  }
-
-  Future<void> _openDirectory(TrackBrowserController controller, String path) async {
-    await controller.open(path);
-
-    if (!mounted) return;
-
-    await _pagination.loadUntilScrollable();
   }
 
   Widget _buildTracks(TrackBrowserController controller) {
@@ -230,6 +262,27 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
         ),
       ],
       initialSorting: TrackSorting.alphabeticalAscending,
+    );
+  }
+
+  Future<void> _openDirectory(TrackBrowserController controller, String path) async {
+    await controller.open(path);
+
+    if (!mounted) return;
+
+    await _pagination.loadUntilScrollable();
+  }
+
+  PopupMenuItem<CollectionListItemType> _listItemTypeItem(CollectionListItemType listItemType, String label) {
+    return PopupMenuItem(
+      value: listItemType,
+      child: Row(
+        children: [
+          Expanded(child: Text(label)),
+          if (listItemType == _collectionListItemType)
+            const Icon(Icons.check, size: 18),
+        ],
+      ),
     );
   }
 }
