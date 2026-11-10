@@ -86,7 +86,7 @@ class _TrackListSectionState extends State<TrackListSection> {
                             ),
                           );
                         },
-                        icon: Icon(Icons.search),
+                        icon: const Icon(Icons.search),
                       ),
                       PopupMenuButton<TrackSorting>(
                         initialValue: _sorting,

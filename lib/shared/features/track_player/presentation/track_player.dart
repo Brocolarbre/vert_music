@@ -42,7 +42,7 @@ class _TrackPlayerState extends State<TrackPlayer> {
                   IconButton(
                     padding: EdgeInsets.all(0.0),
                     iconSize: 48.0,
-                    icon: Icon(Icons.keyboard_arrow_down),
+                    icon: const Icon(Icons.keyboard_arrow_down),
                     onPressed: () {
                       Navigator.of(context).pop();
                     },
@@ -61,13 +61,13 @@ class _TrackPlayerState extends State<TrackPlayer> {
                             ),
                           );
                         },
-                        icon: Icon(Icons.tag),
+                        icon: const Icon(Icons.tag),
                       ),
                       IconButton(
                         onPressed: () {
                           
                         },
-                        icon: Icon(Icons.bar_chart),
+                        icon: const Icon(Icons.bar_chart),
                       ),
                     ],
                   ),

@@ -28,6 +28,7 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
   final Set<String> _selectedTracks = {};
 
   bool _isCreatingPlaylist = false;
+  bool _isEditingPlaylist = false;
   bool _isLoading = false;
   Object? _error;
 
@@ -43,25 +44,35 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
   @override
   Widget build(BuildContext context) {
     return SafeArea(
-      child: !_isCreatingPlaylist
+      child: !_isCreatingPlaylist && !_isEditingPlaylist
           ? CustomScrollView(
               slivers: [
                 SliverToBoxAdapter(
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      if (_selectedPlaylists.isNotEmpty)
+                      if (_selectedPlaylists.isNotEmpty) ...[
+                        if (_selectedPlaylists.length == 1)
+                          IconButton(
+                            onPressed: () {
+                              setState(() {
+                                _isEditingPlaylist = true;
+                                _selectedTracks.clear();
+                                _selectedTracks.addAll(_playlists.firstWhere((playlist) => playlist.name == _selectedPlaylists.first).tracks);
+                              });
+                            },
+                            icon: const Icon(Icons.edit_note),
+                          ),
                         IconButton(
                           onPressed: () async {
                             await _removePlaylists(_selectedPlaylists);
                           },
                           icon: const Icon(Icons.delete),
                         ),
+                      ],
                       IconButton(
                         onPressed: () {
-                          setState(() {
-                            _isCreatingPlaylist = true;
-                          });
+                          setState(() => _isCreatingPlaylist = true);
                         },
                         icon: const Icon(Icons.add),
                       ),
@@ -128,33 +139,35 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
               children: [
                 LabelEditor(
                   onConfirm: (name, color) async {
-                    if (!await _createPlaylist(
-                      name,
-                      color,
-                      Set<String>.unmodifiable(_selectedTracks),
-                    )) {
-                      return;
+                    if (_isCreatingPlaylist) {
+                      if (!await _createPlaylist(name, color, Set<String>.unmodifiable(_selectedTracks))) return;
+                    } else if (_isEditingPlaylist) {
+                      if (!await _editPlaylist(_selectedPlaylists.first, name, color, Set<String>.unmodifiable(_selectedTracks))) return;
                     }
-
+                    
                     if (!mounted) return;
 
                     setState(() {
                       _isCreatingPlaylist = false;
+                      _isEditingPlaylist = false;
                       _selectedTracks.clear();
                     });
                   },
                   onCancel: () {
                     setState(() {
                       _isCreatingPlaylist = false;
+                      _isEditingPlaylist = false;
                       _selectedTracks.clear();
                     });
                   },
+                  name: _isEditingPlaylist ? _selectedPlaylists.first : null,
+                  color: _isEditingPlaylist ? ColorUtils.hexadecimalToColor(_playlists.firstWhere((playlist) => playlist.name == _selectedPlaylists.first).color) : null,
                   hint: 'Playlist name',
                 ),
                 Expanded(
                   child: TrackSelector(
                     path: ApplicationFiles.musicDirectory,
-                    initiallySelectedTracks: {},
+                    initiallySelectedTracks: _selectedTracks,
                     onToggle: (track) {
                       if (!_selectedTracks.remove(track)) {
                         _selectedTracks.add(track);
@@ -239,6 +252,17 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
     });
   }
 
+  Future<bool> _editPlaylist(String name, String newName, Color color, Set<String> tracks) async {
+    if (await _createPlaylist(name, color, tracks)) {
+      _removePlaylists({name});
+      _selectedPlaylists.clear();
+      _selectedTracks.clear();
+      return true;
+    }
+
+    return false;
+  }
+
   Future<bool> _createPlaylist(String name, Color color, Set<String> tracks) async {
     final normalizedName = name.trim();
 
@@ -247,7 +271,7 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
       return false;
     }
 
-    if (_playlists.any((tagPlaylist) => tagPlaylist.name == normalizedName)) {
+    if (_playlists.any((playlist) => playlist.name == normalizedName)) {
       _displaySnackBar('A playlist with this name already exists.');
       return false;
     }
@@ -268,12 +292,12 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
 
     if (!mounted) return false;
 
-    final updatedTagPlaylists = await playlistsRepository.getPlaylists();
+    final updatedPlaylists = await playlistsRepository.getPlaylists();
 
     if (!mounted) return false;
 
     setState(() {
-      _playlists = updatedTagPlaylists;
+      _playlists = updatedPlaylists;
     });
 
     _displaySnackBar('Playlist "${playlist.name}" created.');

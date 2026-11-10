@@ -90,7 +90,7 @@ class _CollectionSectionState<T> extends State<CollectionSection<T>> {
                           onSelected: (itemsPerRow) {
                             setState(() => _itemsPerRow = itemsPerRow);
                           },
-                          icon: Icon(Icons.grid_view_rounded),
+                          icon: const Icon(Icons.grid_view_rounded),
                           itemBuilder: (context) => [
                             _itemsPerRowItem(1),
                             _itemsPerRowItem(2),

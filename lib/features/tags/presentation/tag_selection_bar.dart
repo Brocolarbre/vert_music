@@ -19,14 +19,14 @@ class TagSelection extends StatelessWidget {
     return Row(
       children: [
         IconButton(
-          icon: Icon(Icons.list),
+          icon: const Icon(Icons.list),
           iconSize: 36.0,
           onPressed: () {
             onAssign();
           },
         ),
         IconButton(
-          icon: Icon(Icons.delete),
+          icon: const Icon(Icons.delete),
           iconSize: 36.0,
           onPressed: () {
             onDelete();
@@ -34,7 +34,7 @@ class TagSelection extends StatelessWidget {
         ),
         if (selectedTagsCount == 1)
           IconButton(
-            icon: Icon(Icons.edit),
+            icon: const Icon(Icons.edit),
             iconSize: 36.0,
             onPressed: () {
               onEdit();

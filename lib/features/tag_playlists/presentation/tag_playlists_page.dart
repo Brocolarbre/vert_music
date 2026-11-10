@@ -146,7 +146,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                                 onPressed: () {
                                   _removeTagPlaylist(_activePlaylist!);
                                 },
-                                icon: Icon(Icons.delete),
+                                icon: const Icon(Icons.delete),
                               ),
                               IconButton(
                                 visualDensity: VisualDensity.compact,
@@ -155,7 +155,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                                     _isEditingTagPlaylist = true;
                                   });
                                 },
-                                icon: Icon(Icons.edit),
+                                icon: const Icon(Icons.edit),
                               ),
                             ],
                           ],

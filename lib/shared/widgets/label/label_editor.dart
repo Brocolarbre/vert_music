@@ -45,7 +45,7 @@ class _TagEditionState extends State<LabelEditor> {
     return Row(
       children: [
         IconButton(
-          icon: Icon(Icons.color_lens),
+          icon: const Icon(Icons.color_lens),
           onPressed: () async {
             final selectedColor = await showDialog<Color>(
               context: context,
@@ -82,7 +82,7 @@ class _TagEditionState extends State<LabelEditor> {
           ),
         ),
         IconButton(
-          icon: Icon(Icons.check),
+          icon: const Icon(Icons.check),
           iconSize: 36.0,
           onPressed: _controller.text.isEmpty ? null : () {
             setState(() {
@@ -94,7 +94,7 @@ class _TagEditionState extends State<LabelEditor> {
           },
         ),
         IconButton(
-          icon: Icon(Icons.close),
+          icon: const Icon(Icons.close),
           iconSize: 36.0,
           onPressed: () {
             setState(() {

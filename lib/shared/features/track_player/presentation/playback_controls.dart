@@ -24,7 +24,7 @@ class PlaybackControls extends StatelessWidget {
         IconButton(
           padding: EdgeInsets.all(0.0),
           iconSize: iconSize,
-          icon: Icon(Icons.skip_previous),
+          icon: const Icon(Icons.skip_previous),
           onPressed: onPreviousTrack,
         ),
         IconButton(
@@ -36,7 +36,7 @@ class PlaybackControls extends StatelessWidget {
         IconButton(
           padding: EdgeInsets.all(0.0),
           iconSize: iconSize,
-          icon: Icon(Icons.skip_next),
+          icon: const Icon(Icons.skip_next),
           onPressed: onNextTrack,
         ),
       ],
