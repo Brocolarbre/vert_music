@@ -11,18 +11,15 @@ class ItemCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: Color.from(alpha: 1.0, red: 0.89, green: 0.89, blue: 0.898),
+      color: const Color.from(alpha: 1.0, red: 0.89, green: 0.89, blue: 0.898),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12.0),
       ),
       child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Icon(
-            icon,
-            size: 32.0,
-            color: Colors.white,
-          ),
+        child: Icon(
+          icon,
+          size: 32.0,
+          color: Colors.white,
         ),
       ),
     );

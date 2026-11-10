@@ -18,6 +18,7 @@ class CollectionSection<T> extends StatefulWidget {
 
   final String collectionTypeName;
   final CollectionSorting initialSorting;
+  final int initialItemsPerRow;
   final CollectionViewType viewType;
 
   const CollectionSection({
@@ -28,7 +29,9 @@ class CollectionSection<T> extends StatefulWidget {
     required this.buildItem,
     required this.collectionTypeName,
     this.initialSorting = CollectionSorting.alphabeticalAscending,
+    this.initialItemsPerRow = 2,
     this.viewType = CollectionViewType.grid,
+    
   });
 
   @override
@@ -37,11 +40,13 @@ class CollectionSection<T> extends StatefulWidget {
 
 class _CollectionSectionState<T> extends State<CollectionSection<T>> {
   late CollectionSorting _sorting;
+  late int _itemsPerRow;
 
   @override
   void initState() {
     super.initState();
     _sorting = widget.initialSorting;
+    _itemsPerRow = widget.initialItemsPerRow;
   }
 
   @override
@@ -77,24 +82,42 @@ class _CollectionSectionState<T> extends State<CollectionSection<T>> {
                     widget.collectionTypeName,
                     style: theme.textTheme.headlineSmall,
                   ),
-                  PopupMenuButton<CollectionSorting>(
-                    initialValue: _sorting,
-                    onSelected: (sorting) {
-                      setState(() {
-                        _sorting = sorting;
-                      });
-                    },
-                    icon: Icon(
-                      switch (_sorting) {
-                        CollectionSorting.alphabeticalAscending || CollectionSorting.alphabeticalDescending => Icons.sort_by_alpha,
-                        CollectionSorting.trackCountAscending || CollectionSorting.trackCountDescending => Icons.timer,
-                      },
-                    ),
-                    itemBuilder: (context) => [
-                      _sortingItem(CollectionSorting.alphabeticalAscending, 'Name (A-Z)'),
-                      _sortingItem(CollectionSorting.alphabeticalDescending, 'Name (Z-A)'),
-                      _sortingItem(CollectionSorting.trackCountAscending, 'Track count (ascending)'),
-                      _sortingItem(CollectionSorting.trackCountDescending, 'Track count (descending)'),
+                  Row(
+                    children: [
+                      if (widget.viewType == CollectionViewType.grid)
+                        PopupMenuButton<int>(
+                          initialValue: _itemsPerRow,
+                          onSelected: (itemsPerRow) {
+                            setState(() => _itemsPerRow = itemsPerRow);
+                          },
+                          icon: Icon(Icons.grid_view_rounded),
+                          itemBuilder: (context) => [
+                            _itemsPerRowItem(1),
+                            _itemsPerRowItem(2),
+                            _itemsPerRowItem(3),
+                            _itemsPerRowItem(4),
+                            _itemsPerRowItem(5),
+                            _itemsPerRowItem(6),
+                          ],
+                        ),
+                      PopupMenuButton<CollectionSorting>(
+                        initialValue: _sorting,
+                        onSelected: (sorting) {
+                          setState(() => _sorting = sorting);
+                        },
+                        icon: Icon(
+                          switch (_sorting) {
+                            CollectionSorting.alphabeticalAscending || CollectionSorting.alphabeticalDescending => Icons.sort_by_alpha,
+                            CollectionSorting.trackCountAscending || CollectionSorting.trackCountDescending => Icons.timer,
+                          },
+                        ),
+                        itemBuilder: (context) => [
+                          _sortingItem(CollectionSorting.alphabeticalAscending, 'Name (A-Z)'),
+                          _sortingItem(CollectionSorting.alphabeticalDescending, 'Name (Z-A)'),
+                          _sortingItem(CollectionSorting.trackCountAscending, 'Track count (ascending)'),
+                          _sortingItem(CollectionSorting.trackCountDescending, 'Track count (descending)'),
+                        ],
+                      ),
                     ],
                   ),
                 ],
@@ -102,7 +125,7 @@ class _CollectionSectionState<T> extends State<CollectionSection<T>> {
             ),
           ),
         switch (widget.viewType) {
-          CollectionViewType.grid => CollectionGridView(collections: items),
+          CollectionViewType.grid => CollectionGridView(collections: items, itemsPerRow: _itemsPerRow, spacing: 0.0),
           CollectionViewType.list => CollectionListView(collections: items),
         },
       ]
@@ -115,7 +138,20 @@ class _CollectionSectionState<T> extends State<CollectionSection<T>> {
       child: Row(
         children: [
           Expanded(child: Text(label)),
-          if (_sorting == sorting)
+          if (sorting == _sorting)
+            const Icon(Icons.check, size: 18),
+        ],
+      ),
+    );
+  }
+
+  PopupMenuItem<int> _itemsPerRowItem(int itemsPerRow) {
+    return PopupMenuItem(
+      value: itemsPerRow,
+      child: Row(
+        children: [
+          Expanded(child: Text(itemsPerRow.toString())),
+          if (itemsPerRow == _itemsPerRow)
             const Icon(Icons.check, size: 18),
         ],
       ),
