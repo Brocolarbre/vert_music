@@ -7,7 +7,7 @@ import 'package:music_player/utils/storage/file_utils.dart';
 class SettingsDataSource {
   Future<Settings> load(String path) async {
     String file = await FileUtils.readFileAsString(path);
-    if (file.isEmpty) return Settings();
+    if (file.isEmpty) return Settings.defaultValues();
 
     final Map<String, dynamic> json = jsonDecode(file);
     return SettingsMapper.fromJson(json);

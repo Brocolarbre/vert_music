@@ -1,7 +1,18 @@
 class Settings {
-  final int loadBatchSize;
+  static const int defaultLoadBatchSize = 15;
+  static const int defaultPlaylistsPageItemsPerRow = 3;
 
-  const Settings({
-    this.loadBatchSize = 10,
+  int loadBatchSize;
+  int playlistsPageItemsPerRow;
+
+  Settings({
+    required this.loadBatchSize,
+    required this.playlistsPageItemsPerRow,
   });
+
+  Settings.defaultValues()
+    : this(
+      loadBatchSize: defaultLoadBatchSize,
+      playlistsPageItemsPerRow: defaultPlaylistsPageItemsPerRow,
+    );
 }

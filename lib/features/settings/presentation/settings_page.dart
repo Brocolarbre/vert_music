@@ -11,7 +11,7 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  late int _loadBatchSize;
+  late Settings _settings;
   bool _isLoading = true;
 
   @override
@@ -56,7 +56,7 @@ class _SettingsPageState extends State<SettingsPage> {
               ],
             ),
             trailing: DropdownButton<int>(
-              value: _loadBatchSize,
+              value: _settings.loadBatchSize,
               items: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 25, 30, 40, 50].map(
                 (size) => DropdownMenuItem<int>(
                   value: size,
@@ -66,11 +66,15 @@ class _SettingsPageState extends State<SettingsPage> {
               onChanged: (value) {
                 if (value != null) {
                   setState(() {
-                    _loadBatchSize = value;
+                    _settings.loadBatchSize = value;
                   });
 
                   final settingsService = context.read<SettingsService>();
-                  settingsService.setSettings(Settings(loadBatchSize: value));
+
+                  settingsService.setSettings(Settings(
+                    loadBatchSize: value,
+                    playlistsPageItemsPerRow: _settings.playlistsPageItemsPerRow,
+                  ));
                 }
               },
             ),
@@ -89,7 +93,7 @@ class _SettingsPageState extends State<SettingsPage> {
     if (!mounted) return;
 
     setState(() {
-      _loadBatchSize = settings.loadBatchSize;
+      _settings = settings;
       _isLoading = false;
     });
   }

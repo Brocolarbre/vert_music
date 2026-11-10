@@ -7,7 +7,7 @@ class SettingsServiceImpl implements SettingsService {
 
   final SettingsDataSource _dataSource = SettingsDataSource();
 
-  Settings _settings = Settings();
+  Settings _settings = Settings.defaultValues();
   bool _isLoaded = false;
 
   SettingsServiceImpl({required this.path});
