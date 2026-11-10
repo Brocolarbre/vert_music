@@ -42,7 +42,7 @@ class Application extends StatelessWidget {
         Provider<SettingsService>.value(value: dependencies.settingsService),
         ChangeNotifierProvider(create: (context) => SettingsServiceController(context.read<SettingsService>())..loadSettings()),
         ChangeNotifierProvider(create: (context) => TrackFavoritesController(context.read<TrackFavoritesService>())..initialize()),
-        ChangeNotifierProvider(create: (context) => TrackPlayerController(trackPlayerService: dependencies.trackPlayerService, trackFavoritesController: context.read<TrackFavoritesController>())),
+        ChangeNotifierProvider(create: (context) => TrackPlayerController(dependencies.trackPlayerService, context.read<TrackFavoritesController>())),
       ],
       child: MaterialApp(
         title: 'Music Player',

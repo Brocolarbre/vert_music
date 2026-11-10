@@ -6,8 +6,8 @@ import 'package:music_player/shared/features/track_player/domain/track_list.dart
 import 'package:music_player/shared/features/track_player/domain/track_player_service.dart';
 
 class TrackPlayerController extends ChangeNotifier {
-  final TrackPlayerService trackPlayerService;
-  final TrackFavoritesController trackFavoritesController;
+  final TrackPlayerService _trackPlayerService;
+  final TrackFavoritesController _trackFavoritesController;
 
   TrackList _trackList = TrackList([], -1);
   bool isFullPlayerOpen = false;
@@ -20,11 +20,8 @@ class TrackPlayerController extends ChangeNotifier {
   late final StreamSubscription _progressSubscription;
   late final StreamSubscription _completeSubscription;
 
-  TrackPlayerController({
-    required this.trackPlayerService,
-    required this.trackFavoritesController,
-  }) {
-    _progressSubscription = trackPlayerService.progressStream.listen((duration) {
+  TrackPlayerController(this._trackPlayerService, this._trackFavoritesController) {
+    _progressSubscription = _trackPlayerService.progressStream.listen((duration) {
       if (_isSeeking) {
         return;
       }
@@ -33,7 +30,7 @@ class TrackPlayerController extends ChangeNotifier {
       notifyListeners();
     });
 
-    _completeSubscription = trackPlayerService.completeStream.listen((_) async {
+    _completeSubscription = _trackPlayerService.completeStream.listen((_) async {
       if (_trackList.tracks.isEmpty) {
         return;
       }
@@ -52,7 +49,7 @@ class TrackPlayerController extends ChangeNotifier {
   void dispose() {
     _progressSubscription.cancel();
     _completeSubscription.cancel();
-    trackPlayerService.dispose();
+    _trackPlayerService.dispose();
     super.dispose();
   }
 
@@ -63,13 +60,13 @@ class TrackPlayerController extends ChangeNotifier {
 
     _isPlaying = true;
     notifyListeners();
-    await trackPlayerService.play(_trackList.getCurrentTrack());
+    await _trackPlayerService.play(_trackList.getCurrentTrack());
   }
 
   Future<void> pause() async {
     _isPlaying = false;
     notifyListeners();
-    await trackPlayerService.pause();
+    await _trackPlayerService.pause();
   }
 
     Future<void> stop() async {
@@ -79,14 +76,14 @@ class TrackPlayerController extends ChangeNotifier {
 
     notifyListeners();
 
-    await trackPlayerService.stop();
+    await _trackPlayerService.stop();
   }
 
   Future<void> setPlayProgress(int progress) async {
     _playProgress = progress;
     notifyListeners();
 
-    await trackPlayerService.setPlayProgress(progress);
+    await _trackPlayerService.setPlayProgress(progress);
     _isSeeking = false;
     notifyListeners();
   }
@@ -108,7 +105,7 @@ class TrackPlayerController extends ChangeNotifier {
     notifyListeners();
 
     if (_isPlaying) {
-      await trackPlayerService.play(_trackList.getCurrentTrack());
+      await _trackPlayerService.play(_trackList.getCurrentTrack());
     }
   }
 
@@ -124,7 +121,7 @@ class TrackPlayerController extends ChangeNotifier {
     notifyListeners();
 
     if (_isPlaying) {
-      await trackPlayerService.play(_trackList.getCurrentTrack());
+      await _trackPlayerService.play(_trackList.getCurrentTrack());
     }
   }
 
@@ -146,7 +143,7 @@ class TrackPlayerController extends ChangeNotifier {
     if (_trackList.tracks.isEmpty) return;
 
     final track = _trackList.getCurrentTrack();
-    await trackFavoritesController.toggleFavorite(track.path);
+    await _trackFavoritesController.toggleFavorite(track.path);
 
     notifyListeners();
   }
