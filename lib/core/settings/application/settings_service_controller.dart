@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/core/settings/domain/settings.dart';
 import 'package:music_player/core/settings/domain/settings_service.dart';
+import 'package:music_player/shared/features/track_browser/presentation/track_browser.dart';
 
 class SettingsServiceController extends ChangeNotifier {
   final SettingsService _settingsService;
@@ -26,7 +27,7 @@ class SettingsServiceController extends ChangeNotifier {
     await _save();
   }
 
-  Future<void> setCollectionListItemType(String value) async {
+  Future<void> setCollectionListItemType(CollectionListItemType value) async {
     _settings = _settings.copyWith(collectionListItemType: value);
     await _save();
   }

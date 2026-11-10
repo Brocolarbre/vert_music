@@ -90,14 +90,7 @@ class _TrackBrowserView extends StatefulWidget {
 
 class _TrackBrowserViewState extends State<_TrackBrowserView> {
   late final InfiniteScrollHandler _pagination;
-  late CollectionListItemType _collectionListItemType;
   bool _paginationInitialized = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _collectionListItemType = widget.collectionListItemType;
-  }
 
   @override
   void didChangeDependencies() {
@@ -197,12 +190,12 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
             ),
           ),
           PopupMenuButton<CollectionListItemType>(
-            initialValue: _collectionListItemType,
+            initialValue: widget.collectionListItemType,
             onSelected: (itemType) {
-              setState(() => _collectionListItemType = itemType);
+              context.read<SettingsServiceController>().setCollectionListItemType(itemType);
             },
             icon: Icon(
-              switch (_collectionListItemType) {
+              switch (widget.collectionListItemType) {
                 CollectionListItemType.horizontal => Icons.keyboard_arrow_right,
                 CollectionListItemType.vertical => Icons.keyboard_arrow_down,
               },
@@ -236,7 +229,7 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
       collectionTypeName: 'Folders',
       initialSorting: CollectionSorting.alphabeticalAscending,
       viewType: CollectionViewType.list,
-      listItemType: _collectionListItemType,
+      listItemType: widget.collectionListItemType,
     );
   }
 
@@ -279,7 +272,7 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
       child: Row(
         children: [
           Expanded(child: Text(label)),
-          if (listItemType == _collectionListItemType)
+          if (listItemType ==  widget.collectionListItemType)
             const Icon(Icons.check, size: 18),
         ],
       ),

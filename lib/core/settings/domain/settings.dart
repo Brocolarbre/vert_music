@@ -1,11 +1,13 @@
+import 'package:music_player/shared/features/track_browser/presentation/track_browser.dart';
+
 class Settings {
   static const int defaultLoadBatchSize = 15;
   static const int defaultPlaylistsPageItemsPerRow = 3;
-  static const String defaultCollectionListItemType = 'vertical';
+  static const CollectionListItemType defaultCollectionListItemType = CollectionListItemType.vertical;
 
   final int loadBatchSize;
   final int playlistsPageItemsPerRow;
-  final String collectionListItemType;
+  final CollectionListItemType collectionListItemType;
 
   Settings({
     required this.loadBatchSize,
@@ -23,7 +25,7 @@ class Settings {
   Settings copyWith({
     int? loadBatchSize,
     int? playlistsPageItemsPerRow,
-    String? collectionListItemType,
+    CollectionListItemType? collectionListItemType,
   }) {
     return Settings(
       loadBatchSize: loadBatchSize ?? this.loadBatchSize,
