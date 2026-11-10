@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:music_player/core/settings/domain/settings_service.dart';
+import 'package:music_player/core/settings/application/settings_service_controller.dart';
 import 'package:music_player/core/track_loader/domain/track.dart';
 import 'package:music_player/core/track_loader/domain/track_loader.dart';
 import 'package:music_player/shared/features/track_browser/presentation/pagination/track_batch_loader.dart';
@@ -11,7 +11,7 @@ class SearchPageController extends ChangeNotifier {
   static const Duration debounceDuration = Duration(milliseconds: 100);
 
   final TrackLoader trackLoader;
-  final SettingsService settingsService;
+  final SettingsServiceController settingsServiceController;
 
   final Set<String> allTrackPaths;
 
@@ -26,7 +26,7 @@ class SearchPageController extends ChangeNotifier {
 
   SearchPageController({
     required this.trackLoader,
-    required this.settingsService,
+    required this.settingsServiceController,
     required Set<String> trackPaths,
   }) : allTrackPaths = Set.unmodifiable(trackPaths);
 
@@ -87,11 +87,9 @@ class SearchPageController extends ChangeNotifier {
       return filename.contains(query);
     }).toSet();
 
-    final settings = await settingsService.getSettings();
-
     final batchLoader = TrackBatchLoader(
       tracksToLoad: _matchingPaths.toList()..sort(),
-      batchSize: settings.loadBatchSize,
+      batchSize: settingsServiceController.settings.loadBatchSize,
       trackLoader: trackLoader,
     );
 

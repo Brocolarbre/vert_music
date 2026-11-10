@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/core/playlists_repository/domain/playlist.dart';
 import 'package:music_player/core/playlists_repository/domain/playlists_repository.dart';
-import 'package:music_player/core/settings/domain/settings.dart';
-import 'package:music_player/core/settings/domain/settings_service.dart';
+import 'package:music_player/core/settings/application/settings_service_controller.dart';
 import 'package:music_player/core/track_loader/domain/track_loader.dart';
 import 'package:music_player/features/playlists/presentation/playlist_page.dart';
 import 'package:music_player/shared/features/track_browser/presentation/collection_section.dart';
@@ -33,8 +32,6 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
   bool _isLoading = false;
   Object? _error;
 
-  Settings? _settings;
-
   @override
   void initState() {
     super.initState();
@@ -46,6 +43,10 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final itemsPerRow = context.select<SettingsServiceController, int>(
+      (controller) => controller.settings.playlistsPageItemsPerRow,
+    );
+
     return SafeArea(
       child: !_isCreatingPlaylist && !_isEditingPlaylist
           ? CustomScrollView(
@@ -133,7 +134,7 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
                         selected: _selectedPlaylists.contains(playlist.name),
                       ),
                       collectionTypeName: 'Playlists',
-                      initialItemsPerRow: _settings?.playlistsPageItemsPerRow ?? Settings.defaultPlaylistsPageItemsPerRow,
+                      initialItemsPerRow: itemsPerRow,
                       viewType: CollectionViewType.grid,
                     ),
                   ),
@@ -198,7 +199,7 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
         builder: (_) => ChangeNotifierProvider(
           create: (_) => TrackBatchLoader(
             tracksToLoad: playlist.tracks.toList(),
-            batchSize: _settings?.loadBatchSize ?? Settings.defaultLoadBatchSize,
+            batchSize: context.read<SettingsServiceController>().settings.loadBatchSize,
             trackLoader: context.read<TrackLoader>(),
           )..loadNextBatch(),
           child: PlaylistPage(playlist: playlist),
@@ -220,19 +221,13 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
     });
 
     try {
-      final settingsService = context.read<SettingsService>();
       final playlistsRepository = context.read<PlaylistsRepository>();
-
-      final results = await Future.wait([
-        playlistsRepository.getPlaylists(),
-        settingsService.getSettings(),
-      ]);
+      final playlists = await playlistsRepository.getPlaylists();
 
       if (!mounted) return;
 
       setState(() {
-        _playlists = results[0] as Set<Playlist>;
-        _settings = results[1] as Settings;
+        _playlists = playlists;
         _isLoading = false;
       });
     } catch (error) {

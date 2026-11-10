@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:music_player/core/track_favorites/domain/track_favorites_service.dart';
 
 class TrackFavoritesController extends ChangeNotifier {
-  final TrackFavoritesService favoritesService;
+  final TrackFavoritesService _favoritesService;
 
   Set<String> _favorites = {};
   bool _isInitialized = false;
@@ -10,9 +10,7 @@ class TrackFavoritesController extends ChangeNotifier {
   Object? _error;
   Future<void>? _initializationFuture;
 
-  TrackFavoritesController({
-    required this.favoritesService,
-  });
+  TrackFavoritesController(this._favoritesService);
 
   Set<String> get favorites => Set.unmodifiable(_favorites);
 
@@ -32,7 +30,7 @@ class TrackFavoritesController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _favorites = await favoritesService.getFavorites();
+      _favorites = await _favoritesService.getFavorites();
       _isInitialized = true;
     } catch (error) {
       _error = error;
@@ -57,7 +55,7 @@ class TrackFavoritesController extends ChangeNotifier {
 
     if (_favorites.contains(track) == favorite) return;
 
-    await favoritesService.setFavorite(track, favorite);
+    await _favoritesService.setFavorite(track, favorite);
 
     if (favorite) {
       _favorites.add(track);

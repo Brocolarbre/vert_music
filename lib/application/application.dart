@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/application/dependencies.dart';
 import 'package:music_player/core/playlists_repository/domain/playlists_repository.dart';
+import 'package:music_player/core/settings/application/settings_service_controller.dart';
 import 'package:music_player/core/settings/domain/settings_service.dart';
 import 'package:music_player/core/tag_playlists_repository/domain/tag_playlists_repository.dart';
 import 'package:music_player/core/track_favorites/application/track_favorites_controller.dart';
@@ -39,7 +40,8 @@ class Application extends StatelessWidget {
         Provider<TagPlaylistsRepository>.value(value: dependencies.tagPlaylistsService),
         Provider<TrackLoader>.value(value: dependencies.trackLoader),
         Provider<SettingsService>.value(value: dependencies.settingsService),
-        ChangeNotifierProvider(create: (context) => TrackFavoritesController(favoritesService: context.read<TrackFavoritesService>())..initialize()),
+        ChangeNotifierProvider(create: (context) => SettingsServiceController(context.read<SettingsService>())..loadSettings()),
+        ChangeNotifierProvider(create: (context) => TrackFavoritesController(context.read<TrackFavoritesService>())..initialize()),
         ChangeNotifierProvider(create: (context) => TrackPlayerController(trackPlayerService: dependencies.trackPlayerService, trackFavoritesController: context.read<TrackFavoritesController>())),
       ],
       child: MaterialApp(
@@ -101,7 +103,7 @@ class HomePage extends StatelessWidget {
               child: TagsPage(),
             ),
             ChangeNotifierProvider(
-              create: (context) => FavoritesPageController(favoritesController: context.read<TrackFavoritesController>(), settingsService: context.read<SettingsService>(), trackLoader: context.read<TrackLoader>())..initialize(),
+              create: (context) => FavoritesPageController(favoritesController: context.read<TrackFavoritesController>(), settingsServiceController: context.read<SettingsServiceController>(), trackLoader: context.read<TrackLoader>())..initialize(),
               child: FavoritesPage(),
             ),
           ],

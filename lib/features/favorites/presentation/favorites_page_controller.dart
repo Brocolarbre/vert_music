@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:music_player/core/settings/domain/settings_service.dart';
+import 'package:music_player/core/settings/application/settings_service_controller.dart';
 import 'package:music_player/core/track_favorites/application/track_favorites_controller.dart';
 import 'package:music_player/core/track_loader/domain/track_loader.dart';
 import 'package:music_player/shared/features/track_browser/presentation/pagination/infinite_scroll_handler.dart';
@@ -9,7 +9,7 @@ import 'package:music_player/shared/features/track_browser/presentation/paginati
 
 class FavoritesPageController extends ChangeNotifier {
   final TrackFavoritesController favoritesController;
-  final SettingsService settingsService;
+  final SettingsServiceController settingsServiceController;
   final TrackLoader trackLoader;
 
   TrackBatchLoader? _loader;
@@ -26,7 +26,7 @@ class FavoritesPageController extends ChangeNotifier {
 
   FavoritesPageController({
     required this.favoritesController,
-    required this.settingsService,
+    required this.settingsServiceController,
     required this.trackLoader,
   }) {
     _pagination = InfiniteScrollHandler(
@@ -80,11 +80,9 @@ class FavoritesPageController extends ChangeNotifier {
     }
 
     try {
-      final settings = await settingsService.getSettings();
-
       if (generation != _loaderGeneration) return;
 
-      await _createLoader(_knownFavorites, settings.loadBatchSize);
+      await _createLoader(_knownFavorites, settingsServiceController.settings.loadBatchSize);
 
       notifyListeners();
 
@@ -113,8 +111,6 @@ class FavoritesPageController extends ChangeNotifier {
         throw StateError('Could not initialize favorites: ${favoritesController.error}');
       }
 
-      final settings = await settingsService.getSettings();
-
       _knownFavorites = favoritesController.favorites;
       _isInitialized = true;
 
@@ -127,7 +123,7 @@ class FavoritesPageController extends ChangeNotifier {
         return;
       }
 
-      await _createLoader(_knownFavorites, settings.loadBatchSize);
+      await _createLoader(_knownFavorites, settingsServiceController.settings.loadBatchSize);
 
       _isInitializing = false;
       notifyListeners();
@@ -168,13 +164,11 @@ class FavoritesPageController extends ChangeNotifier {
     }
 
     try {
-      final settings = await settingsService.getSettings();
-
       if (generation != _loaderGeneration) return;
 
       await _createLoader(
         _knownFavorites,
-        settings.loadBatchSize,
+        settingsServiceController.settings.loadBatchSize,
       );
 
       if (generation != _loaderGeneration) return;

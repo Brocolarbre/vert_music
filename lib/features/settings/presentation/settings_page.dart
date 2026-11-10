@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/core/settings/domain/settings.dart';
-import 'package:music_player/core/settings/domain/settings_service.dart';
+import 'package:music_player/core/settings/application/settings_service_controller.dart';
 import 'package:provider/provider.dart';
 
 class SettingsPage extends StatefulWidget {
@@ -11,25 +10,10 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  late Settings _settings;
-  bool _isLoading = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadSettings();
-  }
-
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
-      return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
-    }
-
+    final settings = context.watch<SettingsServiceController>().settings;
+    
     return Scaffold(
       appBar: AppBar(
         title: Text('Settings'),
@@ -56,7 +40,7 @@ class _SettingsPageState extends State<SettingsPage> {
               ],
             ),
             trailing: DropdownButton<int>(
-              value: _settings.loadBatchSize,
+              value: settings.loadBatchSize,
               items: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 25, 30, 40, 50].map(
                 (size) => DropdownMenuItem<int>(
                   value: size,
@@ -65,16 +49,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ).toList(),
               onChanged: (value) {
                 if (value != null) {
-                  setState(() {
-                    _settings.loadBatchSize = value;
-                  });
-
-                  final settingsService = context.read<SettingsService>();
-
-                  settingsService.setSettings(Settings(
-                    loadBatchSize: value,
-                    playlistsPageItemsPerRow: _settings.playlistsPageItemsPerRow,
-                  ));
+                  context.read<SettingsServiceController>().setLoadBatchSize(value);
                 }
               },
             ),
@@ -82,19 +57,5 @@ class _SettingsPageState extends State<SettingsPage> {
         ],
       ),
     );
-  }
-
-  Future<void> _loadSettings() async {
-    _isLoading = true;
-
-    final settingsService = context.read<SettingsService>();
-    final Settings settings = await settingsService.getSettings();
-
-    if (!mounted) return;
-
-    setState(() {
-      _settings = settings;
-      _isLoading = false;
-    });
   }
 }
