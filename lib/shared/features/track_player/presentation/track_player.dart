@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:music_player/core/track_favorites/application/track_favorites_controller.dart';
 import 'package:music_player/core/track_loader/domain/track.dart';
 import 'package:music_player/shared/features/track_player/presentation/playback_controls.dart';
-import 'package:music_player/shared/features/track_player/presentation/track_artwork.dart';
+import 'package:music_player/shared/features/track_player/presentation/swipeable_track_artwork.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_player_controller.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_progress.dart';
 import 'package:music_player/shared/features/track_tags/presentation/edit_track_tags_page.dart';
@@ -22,6 +22,8 @@ class _TrackPlayerState extends State<TrackPlayer> {
   Widget build(BuildContext context) {
     final state = context.watch<TrackPlayerController>();
     Track currentTrack = state.trackList.getCurrentTrack();
+    Track previousTrack = state.trackList.getPreviousTrack();
+    Track nextTrack = state.trackList.getNextTrack();
 
     final isFavorite = context.select<TrackFavoritesController, bool>(
       (controller) => controller.isFavorite(currentTrack.path),
@@ -74,17 +76,14 @@ class _TrackPlayerState extends State<TrackPlayer> {
               SizedBox(height: 50.0),
               Column(
                 children: [
-                  Card(
-                    child: Padding(
-                      padding: EdgeInsets.all(10.0),
-                      child: TrackArtwork(
-                        key: ValueKey(currentTrack.path),
-                        track: currentTrack.path,
-                        size: 200,
-                      ),
-                    ),
+                  SwipeableTrackArtwork(
+                    track: currentTrack.path,
+                    previousTrack: previousTrack.path,
+                    nextTrack: nextTrack.path,
+                    onNext: () => state.nextTrack(),
+                    onPrevious: () => state.previousTrack(),
                   ),
-                  SizedBox(height: 24),
+                  SizedBox(height: 24.0),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12.0),
                     child: Column(
@@ -94,7 +93,7 @@ class _TrackPlayerState extends State<TrackPlayer> {
                           child: Text(
                             currentTrack.metadata.title,
                             style: TextStyle(
-                              fontSize: 24
+                              fontSize: 24.0
                             ),
                           ),
                         ),
@@ -102,7 +101,7 @@ class _TrackPlayerState extends State<TrackPlayer> {
                         Text(
                           currentTrack.metadata.artist,
                           style: TextStyle(
-                            fontSize: 16
+                            fontSize: 16.0
                           ),
                         ),
                       ],

@@ -10,6 +10,14 @@ class TrackList {
     return tracks[currentTrack];
   }
 
+  Track getPreviousTrack() {
+    return tracks[currentTrack == 0 ? tracks.length - 1 : currentTrack - 1];
+  }
+
+  Track getNextTrack() {
+    return tracks[currentTrack == tracks.length - 1 ? 0 : currentTrack + 1];
+  }
+
   Track selectPreviousTrack() {
     currentTrack = currentTrack == 0 ? tracks.length - 1 : currentTrack - 1;
     return tracks[currentTrack];
