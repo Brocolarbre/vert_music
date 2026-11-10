@@ -19,7 +19,10 @@ class TrackArtwork extends StatefulWidget {
 }
 
 class _TrackArtworkState extends State<TrackArtwork> {
-  late Future<String?> _artworkFuture;
+  String? _imagePath;
+  bool _isLoading = true;
+
+  int _requestId = 0;
 
   @override
   void initState() {
@@ -36,31 +39,56 @@ class _TrackArtworkState extends State<TrackArtwork> {
     }
   }
 
+  Future<void> _loadArtwork() async {
+    final requestId = ++_requestId;
+
+    setState(() {
+      _isLoading = true;
+      _imagePath = null;
+    });
+
+    try {
+      final path = await context.read<TrackMetadataService>().getTrackArtworkPath(widget.track);
+
+      if (!mounted || requestId != _requestId) return;
+
+      setState(() {
+        _imagePath = path;
+        _isLoading = false;
+      });
+    } catch (_) {
+      if (!mounted || requestId != _requestId) return;
+
+      setState(() {
+        _imagePath = null;
+        _isLoading = false;
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _requestId++;
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    if (_isLoading || _imagePath == null) {
+      return SizedBox(
+        width: widget.size,
+        height: widget.size,
+        child: _placeholder(),
+      );
+    }
+
+    return Image.file(
+      File(_imagePath!),
+      key: ValueKey('$_imagePath'),
       width: widget.size,
       height: widget.size,
-      child: FutureBuilder<String?>(
-        future: _artworkFuture,
-        builder: (context, snapshot) {
-          final imagePath = snapshot.data;
-      
-          if (snapshot.connectionState != ConnectionState.done || imagePath == null) {
-            return _placeholder();
-          }
-      
-          return Image.file(
-            File(imagePath),
-            width: widget.size,
-            height: widget.size,
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) {
-              return _placeholder();
-            },
-          );
-        },
-      ),
+      fit: BoxFit.cover,
+      errorBuilder: (context, error, stackTrace) => _placeholder(),
     );
   }
 
@@ -70,8 +98,4 @@ class _TrackArtworkState extends State<TrackArtwork> {
       size: widget.size * 0.4,
     );
   }
-
-  void _loadArtwork() {
-    _artworkFuture = context.read<TrackMetadataService>().getTrackArtworkPath(widget.track);
-  }  
 }
