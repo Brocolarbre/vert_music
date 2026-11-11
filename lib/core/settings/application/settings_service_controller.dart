@@ -32,6 +32,11 @@ class SettingsServiceController extends ChangeNotifier {
     await _save();
   }
 
+  Future<void> setThemeMode(ThemeMode value) async {
+    _settings = _settings.copyWith(themeMode: value);
+    await _save();
+  }
+
   Future<void> _save() async {
     await _settingsService.setSettings(_settings);
     notifyListeners();

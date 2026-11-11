@@ -22,26 +22,25 @@ class _SettingsPageState extends State<SettingsPage> {
       ),
       body: Column(
         children: [
-          ListTile(
-            title: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text('Load batch size'),
-                const SizedBox(width: ApplicationDimensions.spacingSmall),
-                Tooltip(
-                  message: 'The number of tracks loaded in each batch. Batch loading occurs when scrolling or opening a folder.',
-                  triggerMode: TooltipTriggerMode.tap,
-                  showDuration: Duration(seconds: 30),
-                  constraints: BoxConstraints(maxWidth: 300),
-                  child: Icon(
-                    Icons.help_outline,
-                    size: ApplicationDimensions.iconSmall,
-                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: ApplicationColors.opacityMedium),
-                  ),
-                ),
-              ],
+          _buildSettingsListTile(
+            widget: DropdownButton<ThemeMode>(
+              value: settings.themeMode,
+              items: ThemeMode.values.map(
+                (themeMode) => DropdownMenuItem<ThemeMode>(
+                  value: themeMode,
+                  child: Text(themeMode.name[0].toUpperCase() + themeMode.name.substring(1)),
+                  )
+                ).toList(),
+              onChanged: (value) {
+                if (value != null) {
+                  context.read<SettingsServiceController>().setThemeMode(value);
+                }
+              },
             ),
-            trailing: DropdownButton<int>(
+            title: 'Theme',
+          ),
+          _buildSettingsListTile(
+            widget: DropdownButton<int>(
               value: settings.loadBatchSize,
               items: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 25, 30, 40, 50].map(
                 (size) => DropdownMenuItem<int>(
@@ -55,9 +54,36 @@ class _SettingsPageState extends State<SettingsPage> {
                 }
               },
             ),
+            title: 'Load batch size',
+            tooltip: 'The number of tracks loaded in each batch. Batch loading occurs when scrolling or opening a folder.',
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildSettingsListTile({required Widget widget, required String title, String? tooltip}) {
+    return ListTile(
+      title: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(title),
+          const SizedBox(width: ApplicationDimensions.spacingSmall),
+          if (tooltip != null)
+            Tooltip(
+              message: tooltip,
+              triggerMode: TooltipTriggerMode.tap,
+              showDuration: Duration(seconds: 30),
+              constraints: BoxConstraints(maxWidth: 300),
+              child: Icon(
+                Icons.help_outline,
+                size: ApplicationDimensions.iconSmall,
+                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: ApplicationColors.opacityMedium),
+              ),
+            ),
+        ],
+      ),
+      trailing: widget,
     );
   }
 }
