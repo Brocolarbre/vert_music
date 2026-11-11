@@ -18,6 +18,8 @@ class PlaybackControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.surface;
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: [
@@ -26,21 +28,21 @@ class PlaybackControls extends StatelessWidget {
           iconSize: iconSize,
           icon: const Icon(Icons.skip_previous_rounded),
           onPressed: onPreviousTrack,
-          color: Theme.of(context).colorScheme.surface,
+          color: color,
         ),
         IconButton(
           padding: EdgeInsets.all(0.0),
           iconSize: iconSize,
           icon: Icon(isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded),
           onPressed: onPlayPause,
-          color: Theme.of(context).colorScheme.surface,
+          color: color,
         ),
         IconButton(
           padding: EdgeInsets.all(0.0),
           iconSize: iconSize,
           icon: const Icon(Icons.skip_next_rounded),
           onPressed: onNextTrack,
-          color: Theme.of(context).colorScheme.surface,
+          color: color,
         ),
       ],
     );

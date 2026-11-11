@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_player_controller.dart';
+import 'package:music_player/theme/tokens/application_colors.dart';
 import 'package:music_player/utils/time_utils.dart';
 import 'package:provider/provider.dart';
 
@@ -9,17 +10,18 @@ class TrackProgress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<TrackPlayerController>();
+    final colorScheme = Theme.of(context).colorScheme;
 
     final currentTrack = state.trackList.getCurrentTrack();
     final duration = currentTrack.metadata.duration;
 
     final sliderValue = duration > 0 ? (state.playProgress / duration).clamp(0.0, 1.0) : 0.0;
-
+  
     return Column(
       children: [
         SliderTheme(
           data: SliderTheme.of(context).copyWith(
-            padding: EdgeInsets.all(0.0)
+            padding: EdgeInsets.all(0.0),
           ),
           child: Slider(
             value: sliderValue,
@@ -37,8 +39,18 @@ class TrackProgress extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(TimeUtils.timeToString(state.playProgress)),
-            Text(TimeUtils.timeToString(currentTrack.metadata.duration)),
+            Text(
+              TimeUtils.timeToString(state.playProgress),
+              style: TextStyle(
+                color: colorScheme.onInverseSurface.withValues(alpha: ApplicationColors.opacityStrong),
+              ),
+            ),
+            Text(
+              TimeUtils.timeToString(currentTrack.metadata.duration),
+              style: TextStyle(
+                color: colorScheme.onInverseSurface.withValues(alpha: ApplicationColors.opacityStrong),
+              ),
+            ),
           ],
         ),
       ],

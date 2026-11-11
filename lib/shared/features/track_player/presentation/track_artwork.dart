@@ -74,11 +74,12 @@ class _TrackArtworkState extends State<TrackArtwork> {
 
   @override
   Widget build(BuildContext context) {
+
     if (_isLoading || _imagePath == null) {
       return SizedBox(
         width: widget.size,
         height: widget.size,
-        child: _placeholder(),
+        child: _buildPlaceholder(context),
       );
     }
 
@@ -88,14 +89,20 @@ class _TrackArtworkState extends State<TrackArtwork> {
       width: widget.size,
       height: widget.size,
       fit: BoxFit.cover,
-      errorBuilder: (context, error, stackTrace) => _placeholder(),
+      errorBuilder: (context, error, stackTrace) => _buildPlaceholder(context),
     );
   }
 
-  Widget _placeholder() {
-    return Icon(
-      Icons.music_note,
-      size: widget.size / 3.0,
+  Widget _buildPlaceholder(BuildContext context) {
+    return Container(
+      width: widget.size,
+      height: widget.size,
+      color: Theme.of(context).colorScheme.secondaryContainer,
+      child: Icon(
+        Icons.music_note,
+        size: widget.size / 3.0,
+        color: Colors.white,
+      ),
     );
   }
 }

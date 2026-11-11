@@ -3,6 +3,7 @@ import 'package:music_player/shared/features/track_player/presentation/playback_
 import 'package:music_player/shared/features/track_player/presentation/track_artwork.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_player.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_player_controller.dart';
+import 'package:music_player/theme/tokens/application_colors.dart';
 import 'package:music_player/theme/tokens/application_dimensions.dart';
 import 'package:provider/provider.dart';
 
@@ -19,12 +20,12 @@ class MiniPlayer extends StatelessWidget {
           }
       
           final track = player.trackList.getCurrentTrack();
+          final colorScheme = Theme.of(context).colorScheme;
       
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: ApplicationDimensions.spacingExtraSmall),
             child: Material(
-              //color: Colors.transparent,
-              color: Theme.of(context).colorScheme.primary,
+              color: colorScheme.primary,
               borderRadius: BorderRadius.circular(ApplicationDimensions.radiusLarge),
               child: InkWell(
                 borderRadius: BorderRadius.circular(ApplicationDimensions.radiusLarge),
@@ -56,8 +57,8 @@ class MiniPlayer extends StatelessWidget {
                               track.metadata.title,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white,
+                              style: TextStyle(
+                                color: colorScheme.surface,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -65,8 +66,8 @@ class MiniPlayer extends StatelessWidget {
                               track.metadata.artist,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white70,
+                              style: TextStyle(
+                                color: colorScheme.surface.withValues(alpha: ApplicationColors.opacityStrong),
                               ),
                             ),
                           ],

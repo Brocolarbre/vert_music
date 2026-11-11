@@ -13,8 +13,10 @@ class ItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Card(
-      color: Theme.of(context).colorScheme.secondaryContainer,
+      color: colorScheme.secondaryContainer,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(borderRadius),
       ),
@@ -22,7 +24,7 @@ class ItemCard extends StatelessWidget {
         child: Icon(
           icon,
           size: ApplicationDimensions.iconMedium,
-          color: Colors.white,
+          color: colorScheme.surface,
         ),
       ),
     );

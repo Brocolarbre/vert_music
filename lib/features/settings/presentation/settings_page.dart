@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/core/settings/application/settings_service_controller.dart';
+import 'package:music_player/theme/tokens/application_colors.dart';
 import 'package:music_player/theme/tokens/application_dimensions.dart';
 import 'package:provider/provider.dart';
 
@@ -27,7 +28,7 @@ class _SettingsPageState extends State<SettingsPage> {
               children: [
                 const Text('Load batch size'),
                 const SizedBox(width: ApplicationDimensions.spacingSmall),
-                const Tooltip(
+                Tooltip(
                   message: 'The number of tracks loaded in each batch. Batch loading occurs when scrolling or opening a folder.',
                   triggerMode: TooltipTriggerMode.tap,
                   showDuration: Duration(seconds: 30),
@@ -35,7 +36,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   child: Icon(
                     Icons.help_outline,
                     size: ApplicationDimensions.iconSmall,
-                    color: Colors.grey,
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: ApplicationColors.opacityMedium),
                   ),
                 ),
               ],

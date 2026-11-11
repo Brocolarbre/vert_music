@@ -18,6 +18,7 @@ class TagItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color color = ColorUtils.hexadecimalToColor(tag.color);
+    final colorScheme = Theme.of(context).colorScheme;
 
     return GestureDetector(
       onTap: onTap,
@@ -26,10 +27,10 @@ class TagItem extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border.all(
             width: ApplicationDimensions.borderMedium,
-            color: isSelected ? Colors.white : color
+            color: isSelected ? colorScheme.surface : color,
           ),
           borderRadius: BorderRadius.circular(ApplicationDimensions.radiusLarge),
-          color: isSelected ? color : Colors.white,
+          color: isSelected ? color : colorScheme.surface,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -38,7 +39,7 @@ class TagItem extends StatelessWidget {
               width: ApplicationDimensions.iconExtraSmall,
               height: ApplicationDimensions.iconExtraSmall,
               decoration: BoxDecoration(
-                color: isSelected ? Colors.white : color,
+                color: isSelected ? colorScheme.surface : color,
                 shape: BoxShape.circle,
               ),
             ),
@@ -46,7 +47,7 @@ class TagItem extends StatelessWidget {
             Text(
               tag.name,
               style: TextStyle(
-                color: isSelected ? Colors.white : color,
+                color: isSelected ? colorScheme.surface : color,
                 fontWeight: FontWeight.bold,
               ),
             ),
