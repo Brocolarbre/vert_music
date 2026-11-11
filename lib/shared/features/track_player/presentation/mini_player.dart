@@ -20,66 +20,71 @@ class MiniPlayer extends StatelessWidget {
       
           final track = player.trackList.getCurrentTrack();
       
-          return Material(
-            color: Colors.grey.shade900,
-            child: InkWell(
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => TrackPlayer(track: track),
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: ApplicationDimensions.spacingExtraSmall),
+            child: Material(
+              //color: Colors.transparent,
+              color: Theme.of(context).colorScheme.primary,
+              borderRadius: BorderRadius.circular(ApplicationDimensions.radiusLarge),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(ApplicationDimensions.radiusLarge),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => TrackPlayer(track: track),
+                    ),
+                  );
+                },
+                child: Padding(
+                  padding: const EdgeInsets.all(ApplicationDimensions.spacingSmall),
+                  child: Row(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(ApplicationDimensions.radiusSmall),
+                        child: TrackArtwork(
+                          track: player.trackList.getCurrentTrack().path,
+                          size: ApplicationDimensions.iconMedium,
+                        ),
+                      ),
+                      const SizedBox(width: ApplicationDimensions.spacingSmall),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              track.metadata.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            Text(
+                              track.metadata.artist,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white70,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      PlaybackControls(
+                        onPreviousTrack: player.previousTrack,
+                        onPlayPause: player.isPlaying ? player.pause : player.play,
+                        onNextTrack: player.nextTrack,
+                        isPlaying: player.isPlaying,
+                        iconSize: ApplicationDimensions.iconMedium,
+                      ),
+                      IconButton(
+                        onPressed: player.stop,
+                        icon: Icon(Icons.close),
+                      ),
+                    ],
                   ),
-                );
-              },
-              child: Padding(
-                padding: const EdgeInsets.all(ApplicationDimensions.spacingSmall),
-                child: Row(
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(ApplicationDimensions.radiusSmall),
-                      child: TrackArtwork(
-                        track: player.trackList.getCurrentTrack().path,
-                        size: ApplicationDimensions.iconMedium,
-                      ),
-                    ),
-                    const SizedBox(width: ApplicationDimensions.spacingSmall),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            track.metadata.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          Text(
-                            track.metadata.artist,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white70,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    PlaybackControls(
-                      onPreviousTrack: () => player.previousTrack(),
-                      onPlayPause: () => player.isPlaying ? player.pause() : player.play(),
-                      onNextTrack: () => player.nextTrack(),
-                      isPlaying: player.isPlaying,
-                    ),
-                    IconButton(
-                      onPressed: () {
-                        player.stop();
-                      },
-                      icon: Icon(Icons.close),
-                    ),
-                  ],
                 ),
               ),
             ),

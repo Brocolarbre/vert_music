@@ -14,7 +14,7 @@ class ItemCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: const Color.from(alpha: 1.0, red: 0.89, green: 0.89, blue: 0.898),
+      color: Theme.of(context).colorScheme.secondaryContainer,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(borderRadius),
       ),

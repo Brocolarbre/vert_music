@@ -12,7 +12,10 @@ import 'package:provider/provider.dart';
 class TrackPlayer extends StatefulWidget {
   final Track track;
 
-  const TrackPlayer({super.key, required this.track});
+  const TrackPlayer({
+    super.key,
+    required this.track
+  });
 
   @override
   State<TrackPlayer> createState() => _TrackPlayerState();
@@ -122,6 +125,7 @@ class _TrackPlayerState extends State<TrackPlayer> {
                       onPlayPause: () => state.isPlaying ? state.pause() : state.play(),
                       onNextTrack: () => state.nextTrack(),
                       isPlaying: state.isPlaying,
+                      iconSize: ApplicationDimensions.iconLarge,
                     ),
                   ],
                 ),

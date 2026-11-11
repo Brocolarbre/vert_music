@@ -77,7 +77,6 @@ class _TagEditionState extends State<LabelEditor> {
             decoration: InputDecoration(
               border: InputBorder.none,
               hintText: widget.hint,
-              hintStyle: TextStyle(color: Colors.grey.withAlpha(200)),
             ),
             onChanged: (_) => setState(() {}),
           ),

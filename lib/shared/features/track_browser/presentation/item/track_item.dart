@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/core/track_loader/domain/track.dart';
 import 'package:music_player/shared/features/track_browser/domain/track_menu_action.dart';
+import 'package:music_player/theme/tokens/application_colors.dart';
 import 'package:music_player/theme/tokens/application_dimensions.dart';
 import 'package:music_player/utils/time_utils.dart';
 
@@ -46,7 +47,7 @@ class TrackItem extends StatelessWidget {
                 decoration: BoxDecoration(
                   border: Border(
                     bottom: BorderSide(
-                      color: theme.dividerColor.withValues(alpha: 0.2),
+                      color: theme.dividerColor.withValues(alpha: ApplicationColors.opacitySubtle),
                     ),
                   ),
                 ),

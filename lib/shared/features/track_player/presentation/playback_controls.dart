@@ -13,7 +13,7 @@ class PlaybackControls extends StatelessWidget {
     required this.onPlayPause,
     required this.onNextTrack,
     required this.isPlaying,
-    this.iconSize = 48.0,
+    required this.iconSize,
   });
 
   @override
@@ -24,20 +24,23 @@ class PlaybackControls extends StatelessWidget {
         IconButton(
           padding: EdgeInsets.all(0.0),
           iconSize: iconSize,
-          icon: const Icon(Icons.skip_previous),
+          icon: const Icon(Icons.skip_previous_rounded),
           onPressed: onPreviousTrack,
+          color: Theme.of(context).colorScheme.surface,
         ),
         IconButton(
           padding: EdgeInsets.all(0.0),
           iconSize: iconSize,
-          icon: Icon(isPlaying ? Icons.pause : Icons.play_arrow),
+          icon: Icon(isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded),
           onPressed: onPlayPause,
+          color: Theme.of(context).colorScheme.surface,
         ),
         IconButton(
           padding: EdgeInsets.all(0.0),
           iconSize: iconSize,
-          icon: const Icon(Icons.skip_next),
+          icon: const Icon(Icons.skip_next_rounded),
           onPressed: onNextTrack,
+          color: Theme.of(context).colorScheme.surface,
         ),
       ],
     );
