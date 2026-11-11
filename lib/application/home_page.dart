@@ -12,7 +12,6 @@ import 'package:music_player/features/tag_playlists/presentation/tag_playlists_p
 import 'package:music_player/features/tags/presentation/tags_page.dart';
 import 'package:music_player/features/tags/presentation/tags_page_controller.dart';
 import 'package:music_player/features/tracks/presentation/tracks_page.dart';
-import 'package:music_player/shared/features/track_player/presentation/mini_player.dart';
 import 'package:provider/provider.dart';
 
 class HomePage extends StatelessWidget {
@@ -30,7 +29,7 @@ class HomePage extends StatelessWidget {
               Text('Music player'),
               IconButton(
                 onPressed: () {
-                  Navigator.of(context).push(
+                  Navigator.of(context, rootNavigator: true).push(
                     MaterialPageRoute(
                       builder: (_) => SettingsPage(),
                     ),
@@ -69,7 +68,6 @@ class HomePage extends StatelessWidget {
             ),
           ],
         ),
-        bottomNavigationBar: const MiniPlayer(),
       ),
     );
   }

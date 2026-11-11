@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/application/dependencies.dart';
-import 'package:music_player/application/home_page.dart';
+import 'package:music_player/application/main_shell.dart';
 import 'package:music_player/core/playlists_repository/domain/playlists_repository.dart';
 import 'package:music_player/core/settings/application/settings_service_controller.dart';
 import 'package:music_player/core/settings/domain/settings_service.dart';
@@ -41,7 +41,7 @@ class Application extends StatelessWidget {
         theme: ApplicationTheme.light,
         darkTheme: ApplicationTheme.dark,
         themeMode: ThemeMode.system,
-        home: const HomePage(),
+        home: const MainShell(),
       ),
     );
   }
