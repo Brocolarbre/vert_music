@@ -142,7 +142,7 @@ class _CollectionSectionState<T> extends State<CollectionSection<T>> {
         children: [
           Expanded(child: Text(label)),
           if (sorting == _sorting)
-            const Icon(Icons.check, size: 18),
+            const Icon(Icons.check, size: ApplicationDimensions.iconSmall),
         ],
       ),
     );
@@ -155,7 +155,7 @@ class _CollectionSectionState<T> extends State<CollectionSection<T>> {
         children: [
           Expanded(child: Text(itemsPerRow.toString())),
           if (itemsPerRow == _itemsPerRow)
-            const Icon(Icons.check, size: 18),
+            const Icon(Icons.check, size: ApplicationDimensions.iconSmall),
         ],
       ),
     );

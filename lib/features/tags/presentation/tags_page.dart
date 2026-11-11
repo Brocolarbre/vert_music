@@ -97,7 +97,7 @@ class _TagsPage extends State<TagsPage> {
                     hint: 'Tag name',
                   );
                 case TagBarState.selection:
-                  return TagSelection(
+                  return TagSelectionBar(
                     selectedTagsCount: _selectedTags.length,
                     onAssign: () async {
                       final selectedTagObjects = _selectedTags.map((name) => state.tags.firstWhere((tag) => tag.name == name));

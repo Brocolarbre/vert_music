@@ -25,7 +25,7 @@ class TagItem extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: ApplicationDimensions.spacingSmall, vertical: ApplicationDimensions.spacingExtraSmall),
         decoration: BoxDecoration(
           border: Border.all(
-            width: 1.5,
+            width: ApplicationDimensions.borderMedium,
             color: isSelected ? Colors.white : color
           ),
           borderRadius: BorderRadius.circular(ApplicationDimensions.radiusLarge),
@@ -35,8 +35,8 @@ class TagItem extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 12.0,
-              height: 12.0,
+              width: ApplicationDimensions.iconExtraSmall,
+              height: ApplicationDimensions.iconExtraSmall,
               decoration: BoxDecoration(
                 color: isSelected ? Colors.white : color,
                 shape: BoxShape.circle,

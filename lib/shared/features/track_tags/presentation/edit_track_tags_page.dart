@@ -86,13 +86,11 @@ class _EditTrackTagsPageState extends State<EditTrackTagsPage> {
                   Expanded(
                     child: FilledButton(
                       onPressed: _isLoading || _isSaving || _error != null ? null : _confirm,
-                      child: _isSaving ? const SizedBox(
-                        width: 20.0,
-                        height: 20.0,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.0,
-                        ),
-                      ) : const Text('Confirm'),
+                      child: _isSaving
+                        ? const CircularProgressIndicator(
+                            strokeWidth: ApplicationDimensions.borderThick,
+                        )
+                        : const Text('Confirm'),
                     ),
                   ),
                 ],

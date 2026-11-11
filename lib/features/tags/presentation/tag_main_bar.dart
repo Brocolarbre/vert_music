@@ -17,7 +17,7 @@ class TagMainBar extends StatelessWidget {
         IconButton(
           padding: const EdgeInsets.all(ApplicationDimensions.spacingSmall),
           icon: const Icon(Icons.add),
-          iconSize: 36.0,
+          iconSize: ApplicationDimensions.iconMedium,
           onPressed: () {
             onCreate();
           }),

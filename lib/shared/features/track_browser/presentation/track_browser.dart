@@ -179,7 +179,7 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
               border: Border(
                 bottom: BorderSide(
                   color: theme.dividerColor.withValues(alpha: 0.2),
-                  width: 1.0,
+                  width: ApplicationDimensions.borderThin,
                 ),
               ),
             ),
@@ -274,7 +274,7 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
         children: [
           Expanded(child: Text(label)),
           if (listItemType ==  widget.collectionListItemType)
-            const Icon(Icons.check, size: 18),
+            const Icon(Icons.check, size: ApplicationDimensions.iconSmall),
         ],
       ),
     );

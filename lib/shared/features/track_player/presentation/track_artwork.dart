@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:music_player/core/track_metadata/domain/track_metadata_service.dart';
+import 'package:music_player/theme/tokens/application_dimensions.dart';
 import 'package:provider/provider.dart';
 
 class TrackArtwork extends StatefulWidget {
@@ -95,7 +96,7 @@ class _TrackArtworkState extends State<TrackArtwork> {
   Widget _placeholder() {
     return Icon(
       Icons.music_note,
-      size: widget.size * 0.4,
+      size: widget.size / 3.0,
     );
   }
 }

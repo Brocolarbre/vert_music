@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:music_player/theme/tokens/application_dimensions.dart';
 
-class TagSelection extends StatelessWidget {
+class TagSelectionBar extends StatelessWidget {
   final int selectedTagsCount;
   final VoidCallback onAssign;
   final VoidCallback onDelete;
   final VoidCallback onEdit;
 
-  const TagSelection({
+  const TagSelectionBar({
     super.key,
     required this.selectedTagsCount,
     required this.onAssign,
@@ -20,25 +21,19 @@ class TagSelection extends StatelessWidget {
       children: [
         IconButton(
           icon: const Icon(Icons.list),
-          iconSize: 36.0,
-          onPressed: () {
-            onAssign();
-          },
+          iconSize: ApplicationDimensions.iconMedium,
+          onPressed: onAssign,
         ),
         IconButton(
           icon: const Icon(Icons.delete),
-          iconSize: 36.0,
-          onPressed: () {
-            onDelete();
-          },
+          iconSize: ApplicationDimensions.iconMedium,
+          onPressed: onDelete,
         ),
         if (selectedTagsCount == 1)
           IconButton(
             icon: const Icon(Icons.edit),
-            iconSize: 36.0,
-            onPressed: () {
-              onEdit();
-            },
+            iconSize: ApplicationDimensions.iconMedium,
+            onPressed: onEdit,
           ),
       ],
     );

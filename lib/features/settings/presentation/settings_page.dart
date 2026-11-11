@@ -34,7 +34,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   constraints: BoxConstraints(maxWidth: 300),
                   child: Icon(
                     Icons.help_outline,
-                    size: 18.0,
+                    size: ApplicationDimensions.iconSmall,
                     color: Colors.grey,
                   ),
                 ),

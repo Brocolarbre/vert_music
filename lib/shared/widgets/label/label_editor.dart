@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
+import 'package:music_player/theme/tokens/application_dimensions.dart';
 
 class LabelEditor extends StatefulWidget {
   final Function(String name, Color color) onConfirm;
@@ -95,7 +96,7 @@ class _TagEditionState extends State<LabelEditor> {
         ),
         IconButton(
           icon: const Icon(Icons.close),
-          iconSize: 36.0,
+          iconSize: ApplicationDimensions.iconMedium,
           onPressed: () {
             setState(() {
               widget.onCancel();

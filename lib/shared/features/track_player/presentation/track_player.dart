@@ -42,7 +42,7 @@ class _TrackPlayerState extends State<TrackPlayer> {
                 children: [
                   IconButton(
                     padding: EdgeInsets.all(0.0),
-                    iconSize: 48.0,
+                    iconSize: ApplicationDimensions.iconLarge,
                     icon: const Icon(Icons.keyboard_arrow_down),
                     onPressed: () {
                       Navigator.of(context).pop();

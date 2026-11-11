@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:music_player/theme/tokens/application_dimensions.dart';
 
 class ItemCard extends StatelessWidget {
   final IconData icon;
@@ -20,7 +21,7 @@ class ItemCard extends StatelessWidget {
       child: Center(
         child: Icon(
           icon,
-          size: 32.0,
+          size: ApplicationDimensions.iconMedium,
           color: Colors.white,
         ),
       ),

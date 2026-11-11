@@ -134,7 +134,7 @@ class _TrackListSectionState extends State<TrackListSection> {
         children: [
           Expanded(child: Text(label)),
           if (_sorting == sorting)
-            const Icon(Icons.check, size: 18),
+            const Icon(Icons.check, size: ApplicationDimensions.iconSmall),
         ],
       ),
     );

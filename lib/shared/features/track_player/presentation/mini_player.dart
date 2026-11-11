@@ -38,7 +38,7 @@ class MiniPlayer extends StatelessWidget {
                       borderRadius: BorderRadius.circular(ApplicationDimensions.radiusSmall),
                       child: TrackArtwork(
                         track: player.trackList.getCurrentTrack().path,
-                        size: 32.0,
+                        size: ApplicationDimensions.iconMedium,
                       ),
                     ),
                     const SizedBox(width: ApplicationDimensions.spacingSmall),

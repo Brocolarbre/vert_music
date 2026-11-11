@@ -104,8 +104,8 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                                     child: Row(
                                       children: [
                                         Container(
-                                          width: 12.0,
-                                          height: 12.0,
+                                          width: ApplicationDimensions.iconExtraSmall,
+                                          height: ApplicationDimensions.iconExtraSmall,
                                           decoration: BoxDecoration(
                                             color: ColorUtils.hexadecimalToColor(tagPlaylist.color),
                                             borderRadius: BorderRadius.circular(ApplicationDimensions.radiusExtraSmall),
@@ -273,12 +273,12 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                 child: _isLoading
                   ? const Center(child: CircularProgressIndicator())
                   : _error != null
-                      ? const SizedBox.shrink()
-                      : TagSelectionView(
-                          tags: _tags,
-                          selectedTags: _selectedTags,
-                          onToggle: _toggleTag,
-                        ),
+                    ? const SizedBox.shrink()
+                    : TagSelectionView(
+                        tags: _tags,
+                        selectedTags: _selectedTags,
+                        onToggle: _toggleTag,
+                      ),
               ),
               GestureDetector(
                 behavior: HitTestBehavior.translucent,
@@ -288,8 +288,8 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                   });
                 },
                 child: SizedBox(
-                  height: splitterHeight,
                   width: double.infinity,
+                  height: splitterHeight,
                   child: Center(
                     child: Container(
                       width: 45.0,
@@ -304,71 +304,71 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
               ),
               Expanded(
                 child: _isLoading
-                    ? const Center(child: CircularProgressIndicator())
-                    : _error != null
-                      ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(ApplicationDimensions.spacingMedium),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text('Could not load tracks: $_error'),
-                              const SizedBox(height: ApplicationDimensions.spacingSmall),
-                              FilledButton(
-                                onPressed: _loadData,
-                                child: const Text('Retry'),
-                              ),
-                            ],
-                          ),
-                        ),
-                      )
-                      : filterController == null
-                        ? const SizedBox.shrink()
-                        : matchingPaths.isEmpty
-                          ? const Center(
-                            child: Text(
-                              'No tracks match the selected tags.',
+                  ? const Center(child: CircularProgressIndicator())
+                  : _error != null
+                    ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(ApplicationDimensions.spacingMedium),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text('Could not load tracks: $_error'),
+                            const SizedBox(height: ApplicationDimensions.spacingSmall),
+                            FilledButton(
+                              onPressed: _loadData,
+                              child: const Text('Retry'),
                             ),
-                          )
-                          : CustomScrollView(
-                            controller: _pagination!.scrollController,
-                            slivers: [
-                              TrackListView(
-                                tracks: tracks,
-                                onTrackTap: context.openTrackPlayer,
-                              ),
-                              if (filterController.error != null)
-                                SliverToBoxAdapter(
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(ApplicationDimensions.spacingMedium),
-                                    child: Column(
-                                      children: [
-                                        Text(
-                                          'Could not load tracks: '
-                                          '${filterController.error}',
-                                        ),
-                                        const SizedBox(height: ApplicationDimensions.spacingSmall),
-                                        FilledButton(
-                                          onPressed: filterController.isLoading
-                                            ? null
-                                            : filterController.loadNextBatch,
-                                          child: const Text('Retry'),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                )
-                              else if (filterController.isLoading)
-                                const SliverToBoxAdapter(
-                                  child: Padding(
-                                    padding: EdgeInsets.all(ApplicationDimensions.spacingMedium),
-                                    child: Center(
-                                      child: CircularProgressIndicator(),
-                                    ),
+                          ],
+                        ),
+                      ),
+                    )
+                    : filterController == null
+                      ? const SizedBox.shrink()
+                      : matchingPaths.isEmpty
+                        ? const Center(
+                          child: Text(
+                            'No tracks match the selected tags.',
+                          ),
+                        )
+                        : CustomScrollView(
+                          controller: _pagination!.scrollController,
+                          slivers: [
+                            TrackListView(
+                              tracks: tracks,
+                              onTrackTap: context.openTrackPlayer,
+                            ),
+                            if (filterController.error != null)
+                              SliverToBoxAdapter(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(ApplicationDimensions.spacingMedium),
+                                  child: Column(
+                                    children: [
+                                      Text(
+                                        'Could not load tracks: '
+                                        '${filterController.error}',
+                                      ),
+                                      const SizedBox(height: ApplicationDimensions.spacingSmall),
+                                      FilledButton(
+                                        onPressed: filterController.isLoading
+                                          ? null
+                                          : filterController.loadNextBatch,
+                                        child: const Text('Retry'),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                            ],
-                          ),
+                              )
+                            else if (filterController.isLoading)
+                              const SliverToBoxAdapter(
+                                child: Padding(
+                                  padding: EdgeInsets.all(ApplicationDimensions.spacingMedium),
+                                  child: Center(
+                                    child: CircularProgressIndicator(),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
               ),
             ],
           );
