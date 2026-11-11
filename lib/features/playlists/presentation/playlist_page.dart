@@ -7,6 +7,7 @@ import 'package:music_player/shared/features/track_browser/presentation/paginati
 import 'package:music_player/shared/features/track_browser/presentation/track_list_section.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_player_context_extension.dart';
 import 'package:music_player/shared/features/track_tags/presentation/edit_track_tags_page.dart';
+import 'package:music_player/theme/tokens/application_dimensions.dart';
 import 'package:provider/provider.dart';
 
 class PlaylistPage extends StatefulWidget {
@@ -102,15 +103,15 @@ class _PlaylistPageState extends State<PlaylistPage> {
             if (loader.error != null)
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(ApplicationDimensions.spacingMedium),
                   child: Column(
                     children: [
                       Text('Could not load tracks: ${loader.error}'),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: ApplicationDimensions.spacingSmall),
                       FilledButton(
                         onPressed: loader.isLoading
-                            ? null
-                            : loader.loadNextBatch,
+                          ? null
+                          : loader.loadNextBatch,
                         child: const Text('Retry'),
                       ),
                     ],
@@ -120,7 +121,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
             else if (loader.isLoading)
               const SliverToBoxAdapter(
                 child: Padding(
-                  padding: EdgeInsets.all(16),
+                  padding: EdgeInsets.all(ApplicationDimensions.spacingMedium),
                   child: Center(
                     child: CircularProgressIndicator(),
                   ),
@@ -130,7 +131,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
               const SliverToBoxAdapter(
                 child: Center(
                   child: Padding(
-                    padding: EdgeInsets.all(24),
+                    padding: EdgeInsets.all(ApplicationDimensions.spacingLarge),
                     child: Text('This playlist is empty.'),
                   ),
                 ),
@@ -146,25 +147,21 @@ class _PlaylistPageState extends State<PlaylistPage> {
 
     try {
       await playlistsRepository.removeTrackFromPlaylist(trackPath, _playlist.name);
-
       if (!mounted) return;
 
       final updatedPlaylists = await playlistsRepository.getPlaylists();
-
       if (!mounted) return;
 
       final updatedPlaylist = updatedPlaylists.firstWhere((playlist) => playlist.name == _playlist.name);
-
-      final loader = context.read<TrackBatchLoader>();
 
       setState(() {
         _playlist = updatedPlaylist;
       });
 
+      final loader = context.read<TrackBatchLoader>();
       loader.replaceTracksToLoad(updatedPlaylist.tracks.toList()..sort());
 
       await loader.loadNextBatch();
-
       if (!mounted) return;
 
       await _pagination.loadUntilScrollable();

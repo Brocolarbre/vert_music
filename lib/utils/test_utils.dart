@@ -7,7 +7,7 @@ import 'package:music_player/core/tag_playlists_repository/domain/tag_playlist.d
 import 'package:music_player/core/track_tags/domain/track_tag.dart';
 import 'package:path_provider/path_provider.dart';
 
-class TestUtils {
+abstract final class TestUtils {
   static Future<void> createApplicationData(ApplicationDependencies dependencies) async {
     final tagsService = dependencies.trackTagsService;
     final playlistsRepository = dependencies.playlistsRepository;

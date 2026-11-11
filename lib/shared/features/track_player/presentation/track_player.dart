@@ -6,6 +6,7 @@ import 'package:music_player/shared/features/track_player/presentation/swipeable
 import 'package:music_player/shared/features/track_player/presentation/track_player_controller.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_progress.dart';
 import 'package:music_player/shared/features/track_tags/presentation/edit_track_tags_page.dart';
+import 'package:music_player/theme/tokens/application_dimensions.dart';
 import 'package:provider/provider.dart';
 
 class TrackPlayer extends StatefulWidget {
@@ -32,7 +33,7 @@ class _TrackPlayerState extends State<TrackPlayer> {
     return Scaffold(
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(10.0),
+          padding: const EdgeInsets.all(ApplicationDimensions.spacingMedium),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
@@ -73,7 +74,7 @@ class _TrackPlayerState extends State<TrackPlayer> {
                   ),
                 ],
               ),
-              SizedBox(height: 50.0),
+              SizedBox(height: ApplicationDimensions.spacingExtraLarge),
               Column(
                 children: [
                   SwipeableTrackArtwork(
@@ -83,9 +84,9 @@ class _TrackPlayerState extends State<TrackPlayer> {
                     onNext: () => state.nextTrack(),
                     onPrevious: () => state.previousTrack(),
                   ),
-                  SizedBox(height: 24.0),
+                  SizedBox(height: ApplicationDimensions.spacingLarge),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12.0),
+                    padding: const EdgeInsets.symmetric(horizontal: ApplicationDimensions.spacingMedium),
                     child: Column(
                       children: [
                         SingleChildScrollView(
@@ -97,7 +98,7 @@ class _TrackPlayerState extends State<TrackPlayer> {
                             ),
                           ),
                         ),
-                        SizedBox(height: 6.0),
+                        SizedBox(height: ApplicationDimensions.spacingExtraSmall),
                         Text(
                           currentTrack.metadata.artist,
                           style: TextStyle(
@@ -111,11 +112,11 @@ class _TrackPlayerState extends State<TrackPlayer> {
               ),
               Spacer(),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                padding: const EdgeInsets.symmetric(horizontal: ApplicationDimensions.spacingMedium),
                 child: Column(
                   children: [
                     const TrackProgress(),
-                    SizedBox(height: 15.0),
+                    SizedBox(height: ApplicationDimensions.spacingMedium),
                     PlaybackControls(
                       onPreviousTrack: () => state.previousTrack(),
                       onPlayPause: () => state.isPlaying ? state.pause() : state.play(),
@@ -125,7 +126,7 @@ class _TrackPlayerState extends State<TrackPlayer> {
                   ],
                 ),
               ),
-              SizedBox(height: 50.0),
+              SizedBox(height: ApplicationDimensions.spacingExtraLarge),
             ],
           ),
         ),

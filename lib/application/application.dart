@@ -21,6 +21,7 @@ import 'package:music_player/features/tags/presentation/tags_page_controller.dar
 import 'package:music_player/features/tracks/presentation/tracks_page.dart';
 import 'package:music_player/shared/features/track_player/presentation/mini_player.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_player_controller.dart';
+import 'package:music_player/theme/application_theme.dart';
 import 'package:provider/provider.dart';
 
 class Application extends StatelessWidget {
@@ -46,7 +47,9 @@ class Application extends StatelessWidget {
       ],
       child: MaterialApp(
         title: 'Music Player',
-        theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: Colors.lightBlue)),
+        theme: ApplicationTheme.light,
+        darkTheme: ApplicationTheme.dark,
+        themeMode: ThemeMode.system,
         home: const HomePage(),
       ),
     );
@@ -62,7 +65,6 @@ class HomePage extends StatelessWidget {
       length: 6,
       child: Scaffold(
         appBar: AppBar(
-          backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
           title: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [

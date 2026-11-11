@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/core/track_tags/domain/track_tag.dart';
 import 'package:music_player/shared/widgets/tag/tag_item.dart';
+import 'package:music_player/theme/tokens/application_dimensions.dart';
 
 class TagSelectionView extends StatelessWidget {
   final Set<TrackTag> tags;
@@ -23,10 +24,10 @@ class TagSelectionView extends StatelessWidget {
     }
     
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(4.0),
+      padding: const EdgeInsets.all(ApplicationDimensions.spacingSmall),
       child: Wrap(
-        spacing: 4.0,
-        runSpacing: 4.0,
+        spacing: ApplicationDimensions.spacingExtraSmall,
+        runSpacing: ApplicationDimensions.spacingSmall,
         children: tags.map((tag) {
           return TagItem(
             tag: tag,

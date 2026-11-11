@@ -1,4 +1,4 @@
-class TimeUtils {
+abstract final class TimeUtils {
   static String timeToString(int time) {
     Duration duration = Duration(milliseconds: time);
 

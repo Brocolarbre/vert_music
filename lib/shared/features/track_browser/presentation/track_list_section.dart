@@ -8,6 +8,7 @@ import 'package:music_player/shared/features/track_browser/presentation/collecti
 import 'package:music_player/shared/features/track_browser/presentation/search_page.dart';
 import 'package:music_player/shared/features/track_browser/presentation/search_page_controller.dart';
 import 'package:music_player/shared/features/track_player/domain/track_list.dart';
+import 'package:music_player/theme/tokens/application_dimensions.dart';
 import 'package:provider/provider.dart';
 
 class TrackListSection extends StatefulWidget {
@@ -58,9 +59,9 @@ class _TrackListSectionState extends State<TrackListSection> {
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.only(
-                left: 16.0,
-                right: 8.0,
-                bottom: 8.0,
+                left: ApplicationDimensions.spacingMedium,
+                right: ApplicationDimensions.spacingSmall,
+                bottom: ApplicationDimensions.spacingSmall,
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,

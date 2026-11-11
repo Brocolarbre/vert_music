@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-class FileUtils {
+abstract final class FileUtils {
   static Future<String> readFileAsString(String path) async {
     File file = File(path);
     

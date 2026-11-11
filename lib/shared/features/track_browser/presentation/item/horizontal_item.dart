@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:music_player/shared/features/track_browser/domain/collection_item_data.dart';
 import 'package:music_player/shared/features/track_browser/presentation/item/item_card.dart';
 import 'package:music_player/shared/features/track_browser/presentation/item/item_description.dart';
+import 'package:music_player/theme/tokens/application_dimensions.dart';
 
 class HorizontalItem extends StatelessWidget {
   final CollectionItemData data;
@@ -17,7 +18,7 @@ class HorizontalItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: data.onTap,
-      borderRadius: BorderRadius.circular(12.0),
+      borderRadius: BorderRadius.circular(ApplicationDimensions.radiusSmall),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -26,9 +27,12 @@ class HorizontalItem extends StatelessWidget {
               SizedBox(
                 width: cardSize,
                 height: cardSize,
-                child: ItemCard(icon: data.icon),
+                child: ItemCard(
+                  icon: data.icon,
+                  borderRadius: ApplicationDimensions.radiusSmall
+                ),
               ),
-              SizedBox(width: 4.0),
+              SizedBox(width: ApplicationDimensions.spacingExtraSmall),
               Center(
                 child: ItemDescription(
                   title: data.title,

@@ -3,6 +3,7 @@ import 'package:music_player/shared/features/track_player/presentation/playback_
 import 'package:music_player/shared/features/track_player/presentation/track_artwork.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_player.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_player_controller.dart';
+import 'package:music_player/theme/tokens/application_dimensions.dart';
 import 'package:provider/provider.dart';
 
 class MiniPlayer extends StatelessWidget {
@@ -30,20 +31,17 @@ class MiniPlayer extends StatelessWidget {
                 );
               },
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
-                ),
+                padding: const EdgeInsets.all(ApplicationDimensions.spacingSmall),
                 child: Row(
                   children: [
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: BorderRadius.circular(ApplicationDimensions.radiusSmall),
                       child: TrackArtwork(
                         track: player.trackList.getCurrentTrack().path,
                         size: 32.0,
                       ),
                     ),
-                    const SizedBox(width: 12.0),
+                    const SizedBox(width: ApplicationDimensions.spacingSmall),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,

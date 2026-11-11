@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:music_player/shared/features/track_browser/domain/track_sorting.dart';
 import 'package:music_player/shared/features/track_browser/presentation/track_browser_controller.dart';
 import 'package:music_player/shared/features/track_browser/presentation/track_browser.dart';
+import 'package:music_player/theme/tokens/application_dimensions.dart';
 
 class TrackSelector extends StatefulWidget {
   final String path;
@@ -51,7 +52,7 @@ class _TrackSelectorState extends State<TrackSelector> {
         ),
         if (widget.onConfirm != null || widget.onCancel != null)
           Padding(
-            padding: const EdgeInsets.all(16.0),
+            padding: const EdgeInsets.all(ApplicationDimensions.spacingMedium),
             child: Row(
               children: [
                 Expanded(
@@ -60,7 +61,7 @@ class _TrackSelectorState extends State<TrackSelector> {
                     child: const Text('Cancel'),
                   ),
                 ),
-                SizedBox(width: 12.0),
+                SizedBox(width: ApplicationDimensions.spacingMedium),
                 Expanded(
                   child: FilledButton(
                     onPressed: () {

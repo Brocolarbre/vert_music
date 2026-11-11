@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/core/track_tags/domain/track_tag.dart';
+import 'package:music_player/theme/tokens/application_dimensions.dart';
 import 'package:music_player/utils/color_utils.dart';
 
 class TagItem extends StatelessWidget {
@@ -21,13 +22,13 @@ class TagItem extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 6.0, vertical: 2.0),
+        padding: EdgeInsets.symmetric(horizontal: ApplicationDimensions.spacingSmall, vertical: ApplicationDimensions.spacingExtraSmall),
         decoration: BoxDecoration(
           border: Border.all(
             width: 1.5,
             color: isSelected ? Colors.white : color
           ),
-          borderRadius: BorderRadius.circular(24.0),
+          borderRadius: BorderRadius.circular(ApplicationDimensions.radiusLarge),
           color: isSelected ? color : Colors.white,
         ),
         child: Row(
@@ -41,7 +42,7 @@ class TagItem extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
             ),
-            SizedBox(width: 8.0),
+            SizedBox(width: ApplicationDimensions.spacingSmall),
             Text(
               tag.name,
               style: TextStyle(

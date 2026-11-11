@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:music_player/shared/features/track_browser/domain/collection_item_data.dart';
 import 'package:music_player/shared/features/track_browser/presentation/item/item_card.dart';
 import 'package:music_player/shared/features/track_browser/presentation/item/item_description.dart';
+import 'package:music_player/theme/tokens/application_dimensions.dart';
 
 class VerticalItem extends StatelessWidget {
   final CollectionItemData data;
@@ -16,10 +17,10 @@ class VerticalItem extends StatelessWidget {
     return InkWell(
       onTap: data.onTap,
       onLongPress: data.onLongPress,
-      borderRadius: BorderRadius.circular(12.0),
+      borderRadius: BorderRadius.circular(ApplicationDimensions.radiusMedium),
       child: Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12.0),
+          borderRadius: BorderRadius.circular(ApplicationDimensions.radiusMedium),
           border: Border.all(
             color: data.selected
             ? Theme.of(context).colorScheme.primary
@@ -36,11 +37,14 @@ class VerticalItem extends StatelessWidget {
           children: [
             AspectRatio(
               aspectRatio: 1,
-              child: ItemCard(icon: data.icon),
+              child: ItemCard(
+                icon: data.icon,
+                borderRadius: ApplicationDimensions.radiusMedium,
+              ),
             ),
-            const SizedBox(height: 4.0),
+            const SizedBox(height: ApplicationDimensions.spacingExtraSmall),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8.0),
+              padding: const EdgeInsets.symmetric(horizontal: ApplicationDimensions.spacingSmall),
               child: ItemDescription(
                 title: data.title,
                 subtitle: data.subtitle,

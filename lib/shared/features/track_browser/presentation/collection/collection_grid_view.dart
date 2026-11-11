@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:music_player/shared/features/track_browser/domain/collection_item_data.dart';
 import 'package:music_player/shared/features/track_browser/presentation/item/vertical_item.dart';
+import 'package:music_player/theme/tokens/application_dimensions.dart';
 
 class CollectionGridView extends StatelessWidget {
   final List<CollectionItemData> collections;
@@ -13,7 +14,7 @@ class CollectionGridView extends StatelessWidget {
     super.key,
     required this.collections,
     this.itemsPerRow = 2,
-    this.spacing = 12.0,
+    this.spacing = ApplicationDimensions.spacingMedium,
   }) : assert(itemsPerRow > 0);
 
   @override

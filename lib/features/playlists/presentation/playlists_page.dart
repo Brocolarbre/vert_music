@@ -10,6 +10,7 @@ import 'package:music_player/shared/features/track_browser/presentation/track_br
 import 'package:music_player/shared/features/track_browser/domain/collection_item_data.dart';
 import 'package:music_player/shared/features/track_browser/presentation/track_selector.dart';
 import 'package:music_player/shared/widgets/label/label_editor.dart';
+import 'package:music_player/theme/tokens/application_dimensions.dart';
 import 'package:music_player/utils/color_utils.dart';
 import 'package:music_player/utils/storage/application_files.dart';
 import 'package:provider/provider.dart';
@@ -95,12 +96,12 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
                     hasScrollBody: false,
                     child: Center(
                       child: Padding(
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.all(ApplicationDimensions.spacingMedium),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text('Could not load playlists: $_error'),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: ApplicationDimensions.spacingSmall),
                             FilledButton(
                               onPressed: _loadData,
                               child: const Text('Retry'),
@@ -119,7 +120,7 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
                   )
                 else
                   SliverPadding(
-                    padding: const EdgeInsets.all(6.0),
+                    padding: const EdgeInsets.all(ApplicationDimensions.spacingExtraSmall),
                     sliver: CollectionSection<Playlist>(
                       collections: _playlists.toList(),
                       getName: (playlist) => playlist.name,
@@ -129,8 +130,7 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
                         subtitle: '${playlist.tracks.length} tracks',
                         icon: Icons.format_list_bulleted,
                         onTap: () => _openPlaylist(playlist),
-                        onLongPress: () =>
-                            _togglePlaylistSelection(playlist.name),
+                        onLongPress: () => _togglePlaylistSelection(playlist.name),
                         selected: _selectedPlaylists.contains(playlist.name),
                       ),
                       collectionTypeName: 'Playlists',

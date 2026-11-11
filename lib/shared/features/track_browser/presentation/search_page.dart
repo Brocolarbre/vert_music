@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:music_player/shared/features/track_browser/presentation/collection/track_list_view.dart';
 import 'package:music_player/shared/features/track_browser/presentation/pagination/infinite_scroll_handler.dart';
 import 'package:music_player/shared/features/track_browser/presentation/search_page_controller.dart';
+import 'package:music_player/theme/tokens/application_dimensions.dart';
 import 'package:provider/provider.dart';
 
 class SearchPage extends StatefulWidget {
@@ -65,7 +66,7 @@ class _SearchPageState extends State<SearchPage> {
           slivers: [
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.all(12.0),
+                padding: const EdgeInsets.all(ApplicationDimensions.spacingMedium),
                 child: TextField(
                   controller: _textController,
                   decoration: InputDecoration(
@@ -102,7 +103,7 @@ class _SearchPageState extends State<SearchPage> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text('Could not load tracks: ${controller.error}'),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: ApplicationDimensions.spacingSmall),
                       FilledButton(
                         onPressed: controller.loadNextBatch,
                         child: const Text('Retry'),
@@ -125,7 +126,7 @@ class _SearchPageState extends State<SearchPage> {
               if (controller.isLoading)
                 const SliverToBoxAdapter(
                   child: Padding(
-                    padding: EdgeInsets.all(16),
+                    padding: EdgeInsets.all(ApplicationDimensions.spacingMedium),
                     child: Center(
                       child: CircularProgressIndicator(),
                     ),
@@ -134,7 +135,7 @@ class _SearchPageState extends State<SearchPage> {
               if (!controller.isLoading && !controller.hasMore && controller.tracks.isEmpty)
                 const SliverToBoxAdapter(
                   child: Padding(
-                    padding: EdgeInsets.all(16),
+                    padding: EdgeInsets.all(ApplicationDimensions.spacingMedium),
                     child: Center(
                       child: Text('No tracks could be loaded.'),
                     ),

@@ -3,6 +3,7 @@ import 'package:music_player/shared/features/track_browser/domain/collection_ite
 import 'package:music_player/shared/features/track_browser/presentation/item/horizontal_item.dart';
 import 'package:music_player/shared/features/track_browser/presentation/item/vertical_item.dart';
 import 'package:music_player/shared/features/track_browser/presentation/track_browser.dart';
+import 'package:music_player/theme/tokens/application_dimensions.dart';
 
 class CollectionListView extends StatelessWidget {
   final List<CollectionItemData> collections;
@@ -47,9 +48,7 @@ class CollectionListView extends StatelessWidget {
             final collection = collections[index];
 
             return Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 8.0,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: ApplicationDimensions.spacingSmall),
               child: HorizontalItem(
                 key: ValueKey(collection.title),
                 data: collection,

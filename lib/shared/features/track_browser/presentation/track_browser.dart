@@ -14,6 +14,7 @@ import 'package:music_player/shared/features/track_browser/domain/collection_ite
 import 'package:music_player/shared/features/track_browser/presentation/track_list_section.dart';
 import 'package:music_player/shared/features/track_player/domain/track_list.dart';
 import 'package:music_player/shared/features/track_tags/presentation/edit_track_tags_page.dart';
+import 'package:music_player/theme/tokens/application_dimensions.dart';
 import 'package:path/path.dart' as p;
 import 'package:provider/provider.dart';
 
@@ -154,7 +155,7 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
           if (controller.isLoading)
             const SliverToBoxAdapter(
               child: Padding(
-                padding: EdgeInsets.all(16.0),
+                padding: EdgeInsets.all(ApplicationDimensions.spacingMedium),
                 child: Center(
                   child: CircularProgressIndicator(),
                 ),
@@ -173,7 +174,7 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Container(
-            padding: const EdgeInsets.all(12.0),
+            padding: const EdgeInsets.all(ApplicationDimensions.spacingSmall),
             decoration: BoxDecoration(
               border: Border(
                 bottom: BorderSide(

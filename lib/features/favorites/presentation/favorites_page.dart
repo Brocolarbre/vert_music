@@ -4,6 +4,7 @@ import 'package:music_player/shared/features/track_browser/domain/track_menu_act
 import 'package:music_player/shared/features/track_browser/presentation/track_list_section.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_player_context_extension.dart';
 import 'package:music_player/shared/features/track_tags/presentation/edit_track_tags_page.dart';
+import 'package:music_player/theme/tokens/application_dimensions.dart';
 import 'package:provider/provider.dart';
 
 class FavoritesPage extends StatelessWidget {
@@ -31,7 +32,7 @@ class FavoritesPage extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text('Could not load favorites: ${controller.error}'),
-                    const SizedBox(height: 8.0),
+                    const SizedBox(height: ApplicationDimensions.spacingSmall),
                     FilledButton(
                       onPressed: controller.refresh,
                       child: const Text('Retry'),
@@ -76,13 +77,13 @@ class FavoritesPage extends StatelessWidget {
                 if (loader.error != null)
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(ApplicationDimensions.spacingMedium),
                       child: Column(
                         children: [
                           Text(
                             'Could not load tracks: ${loader.error}',
                           ),
-                          const SizedBox(height: 8.0),
+                          const SizedBox(height: ApplicationDimensions.spacingSmall),
                           FilledButton(
                             onPressed: controller.loadNextBatch,
                             child: const Text('Retry'),
@@ -94,7 +95,7 @@ class FavoritesPage extends StatelessWidget {
                 else if (loader.isLoading)
                   const SliverToBoxAdapter(
                     child: Padding(
-                      padding: EdgeInsets.all(16),
+                      padding: EdgeInsets.all(ApplicationDimensions.spacingMedium),
                       child: Center(
                         child: CircularProgressIndicator(),
                       ),
@@ -104,7 +105,7 @@ class FavoritesPage extends StatelessWidget {
                   const SliverToBoxAdapter(
                     child: Center(
                       child: Padding(
-                        padding: EdgeInsets.all(24.0),
+                        padding: EdgeInsets.all(ApplicationDimensions.spacingLarge),
                         child: Text(
                           'No favorite tracks could be loaded.',
                         ),

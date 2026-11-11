@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/core/track_loader/domain/track.dart';
 import 'package:music_player/shared/features/track_browser/domain/track_menu_action.dart';
+import 'package:music_player/theme/tokens/application_dimensions.dart';
 import 'package:music_player/utils/time_utils.dart';
 
 class TrackItem extends StatelessWidget {
@@ -26,10 +27,11 @@ class TrackItem extends StatelessWidget {
 
     return InkWell(
       onTap: isSelectionMode ? onSelectionToggle : onTap,
+      borderRadius: BorderRadius.circular(ApplicationDimensions.radiusSmall),
       child: Row(
         children: [
           SizedBox(
-            width: 40.0,
+            width: ApplicationDimensions.spacingExtraLarge,
             child: Center(
               child: isSelectionMode
                 ? Checkbox(value: isSelected, onChanged: (_) => onSelectionToggle!())
@@ -38,17 +40,13 @@ class TrackItem extends StatelessWidget {
           ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.only(right: 16.0),
+              padding: const EdgeInsets.only(right: ApplicationDimensions.spacingMedium),
               child: Container(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 14.0,
-                  horizontal: 0.0,
-                ),
+                padding: const EdgeInsets.symmetric(vertical: ApplicationDimensions.spacingMedium),
                 decoration: BoxDecoration(
                   border: Border(
                     bottom: BorderSide(
                       color: theme.dividerColor.withValues(alpha: 0.2),
-                      width: 1.0,
                     ),
                   ),
                 ),
@@ -63,7 +61,7 @@ class TrackItem extends StatelessWidget {
                         style: theme.textTheme.bodyLarge,
                       ),
                     ),
-                    SizedBox(width: 16.0),
+                    SizedBox(width: ApplicationDimensions.spacingMedium),
                     Text(
                       TimeUtils.timeToString(track.metadata.duration),
                       style: TextStyle(
@@ -71,7 +69,7 @@ class TrackItem extends StatelessWidget {
                       ),
                     ),
                     if (!isSelectionMode && menuActions.isNotEmpty) ...[
-                      SizedBox(width: 8.0),
+                      SizedBox(width: ApplicationDimensions.spacingSmall),
                       PopupMenuButton<TrackMenuAction>(
                         icon: Icon(
                           Icons.more_vert,
@@ -85,8 +83,8 @@ class TrackItem extends StatelessWidget {
                             child: Row(
                               children: [
                                 if (action.icon != null) ...[
-                                  Icon(action.icon, size: 20),
-                                  const SizedBox(width: 12),
+                                  Icon(action.icon, size: 20.0),
+                                  const SizedBox(width: ApplicationDimensions.spacingSmall),
                                 ],
                                 Text(action.label),
                               ],
@@ -104,7 +102,6 @@ class TrackItem extends StatelessWidget {
               ),
             ),
           ),
-          SizedBox(width: 3.0),
         ],
       ),
     );

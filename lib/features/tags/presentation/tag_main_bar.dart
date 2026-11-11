@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:music_player/theme/tokens/application_dimensions.dart';
 
 class TagMainBar extends StatelessWidget {
   final VoidCallback onCreate;
@@ -14,7 +15,7 @@ class TagMainBar extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
         IconButton(
-          padding: const EdgeInsets.all(8.0),
+          padding: const EdgeInsets.all(ApplicationDimensions.spacingSmall),
           icon: const Icon(Icons.add),
           iconSize: 36.0,
           onPressed: () {

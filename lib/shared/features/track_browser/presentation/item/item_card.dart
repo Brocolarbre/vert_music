@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 
 class ItemCard extends StatelessWidget {
   final IconData icon;
+  final double borderRadius;
 
   const ItemCard({
     super.key,
     required this.icon,
+    required this.borderRadius,
   });
 
   @override
@@ -13,7 +15,7 @@ class ItemCard extends StatelessWidget {
     return Card(
       color: const Color.from(alpha: 1.0, red: 0.89, green: 0.89, blue: 0.898),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12.0),
+        borderRadius: BorderRadius.circular(borderRadius),
       ),
       child: Center(
         child: Icon(

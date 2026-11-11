@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/core/settings/application/settings_service_controller.dart';
+import 'package:music_player/theme/tokens/application_dimensions.dart';
 import 'package:provider/provider.dart';
 
 class SettingsPage extends StatefulWidget {
@@ -25,7 +26,7 @@ class _SettingsPageState extends State<SettingsPage> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Text('Load batch size'),
-                const SizedBox(width: 6.0),
+                const SizedBox(width: ApplicationDimensions.spacingSmall),
                 const Tooltip(
                   message: 'The number of tracks loaded in each batch. Batch loading occurs when scrolling or opening a folder.',
                   triggerMode: TooltipTriggerMode.tap,

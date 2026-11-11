@@ -4,6 +4,7 @@ import 'package:music_player/shared/features/track_browser/domain/collection_sor
 import 'package:music_player/shared/features/track_browser/presentation/collection/collection_grid_view.dart';
 import 'package:music_player/shared/features/track_browser/presentation/collection/collection_list_view.dart';
 import 'package:music_player/shared/features/track_browser/presentation/track_browser.dart';
+import 'package:music_player/theme/tokens/application_dimensions.dart';
 
 enum CollectionViewType {
   grid,
@@ -73,9 +74,9 @@ class _CollectionSectionState<T> extends State<CollectionSection<T>> {
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.only(
-                left: 16.0,
-                right: 8.0,
-                bottom: 8.0,
+                left: ApplicationDimensions.spacingMedium,
+                right: ApplicationDimensions.spacingSmall,
+                bottom: ApplicationDimensions.spacingSmall,
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,

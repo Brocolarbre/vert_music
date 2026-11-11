@@ -6,6 +6,7 @@ import 'package:music_player/shared/widgets/label/label_editor.dart';
 import 'package:music_player/features/tags/presentation/tag_main_bar.dart';
 import 'package:music_player/features/tags/presentation/tag_selection_bar.dart';
 import 'package:music_player/shared/widgets/tag/tag_selection_view.dart';
+import 'package:music_player/theme/tokens/application_dimensions.dart';
 import 'package:music_player/utils/color_utils.dart';
 import 'package:music_player/utils/storage/application_files.dart';
 import 'package:provider/provider.dart';
@@ -45,7 +46,7 @@ class _TagsPage extends State<TagsPage> {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(8.0),
+            padding: const EdgeInsets.all(ApplicationDimensions.spacingSmall),
             child: Builder(builder: (context) {
               switch (_tagBarState) {
                 case TagBarState.main:

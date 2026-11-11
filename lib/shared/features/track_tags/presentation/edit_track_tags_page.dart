@@ -3,6 +3,7 @@ import 'package:music_player/core/track_loader/domain/track.dart';
 import 'package:music_player/core/track_tags/domain/track_tag.dart';
 import 'package:music_player/core/track_tags/domain/track_tags_service.dart';
 import 'package:music_player/shared/widgets/tag/tag_selection_view.dart';
+import 'package:music_player/theme/tokens/application_dimensions.dart';
 import 'package:provider/provider.dart';
 
 class EditTrackTagsPage extends StatefulWidget {
@@ -43,7 +44,7 @@ class _EditTrackTagsPageState extends State<EditTrackTagsPage> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.all(16.0),
+              padding: const EdgeInsets.all(ApplicationDimensions.spacingMedium),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
@@ -63,7 +64,7 @@ class _EditTrackTagsPageState extends State<EditTrackTagsPage> {
             ),
             if (_error != null && !_isLoading)
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                padding: const EdgeInsets.symmetric(horizontal: ApplicationDimensions.spacingMedium),
                 child: Text(
                   'Could not save changes : $_error',
                   style: TextStyle(
@@ -72,7 +73,7 @@ class _EditTrackTagsPageState extends State<EditTrackTagsPage> {
                 ),
               ),
             Padding(
-              padding: const EdgeInsets.all(16.0),
+              padding: const EdgeInsets.all(ApplicationDimensions.spacingMedium),
               child: Row(
                 children: [
                   Expanded(
@@ -81,7 +82,7 @@ class _EditTrackTagsPageState extends State<EditTrackTagsPage> {
                       child: const Text('Cancel'),
                     ),
                   ),
-                  const SizedBox(width: 12.0),
+                  const SizedBox(width: ApplicationDimensions.spacingMedium),
                   Expanded(
                     child: FilledButton(
                       onPressed: _isLoading || _isSaving || _error != null ? null : _confirm,
