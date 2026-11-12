@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:music_player/application/application.dart';
 import 'package:music_player/application/dependencies.dart';
 import 'package:music_player/utils/storage/application_directories.dart';
@@ -10,6 +11,17 @@ void main() async {
   final dependencies = ApplicationDependencies.create(await ApplicationDirectories.load());
   //await TestUtils.clearApplicationData();
   //await TestUtils.createApplicationData(dependencies);
+
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarDividerColor: Colors.transparent,
+      systemNavigationBarContrastEnforced: false,
+    ),
+  );
+
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
 
   runApp(Application(dependencies: dependencies));
 }
