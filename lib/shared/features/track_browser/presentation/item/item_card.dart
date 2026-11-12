@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:music_player/theme/tokens/application_colors.dart';
 import 'package:music_player/theme/tokens/application_dimensions.dart';
 
 class ItemCard extends StatelessWidget {
@@ -24,7 +25,7 @@ class ItemCard extends StatelessWidget {
         child: Icon(
           icon,
           size: ApplicationDimensions.iconMedium,
-          color: colorScheme.surface,
+          color: ApplicationColors.white, // colorScheme.surface
         ),
       ),
     );

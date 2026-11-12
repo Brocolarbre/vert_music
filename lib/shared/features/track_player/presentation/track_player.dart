@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:marquee/marquee.dart';
 import 'package:music_player/core/track_favorites/application/track_favorites_controller.dart';
 import 'package:music_player/core/track_loader/domain/track.dart';
 import 'package:music_player/shared/features/track_player/presentation/animated_radial_background.dart';
@@ -95,11 +96,19 @@ class _TrackPlayerState extends State<TrackPlayer> {
                       padding: const EdgeInsets.symmetric(horizontal: ApplicationDimensions.spacingMedium),
                       child: Column(
                         children: [
-                          SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: Text(
-                              currentTrack.metadata.title,
+                          /*AnimatedTrackTitle(
+                            title: currentTrack.metadata.title,
+                            style: textTheme.headlineSmall,
+                            speed: 40,
+                          ),*/
+                          SizedBox(
+                            height: ApplicationDimensions.spacingExtraLarge,
+                            child: Marquee(
+                              text: currentTrack.metadata.title,
                               style: textTheme.headlineSmall,
+                              blankSpace: ApplicationDimensions.spacingExtraLarge,
+                              velocity: 35.0,
+                              startAfter: const Duration(milliseconds: 500),
                             ),
                           ),
                           SizedBox(height: ApplicationDimensions.spacingExtraSmall),

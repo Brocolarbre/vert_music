@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:music_player/theme/tokens/application_colors.dart';
 
 class PlaybackControls extends StatelessWidget {
   final VoidCallback onPreviousTrack;
@@ -18,8 +19,6 @@ class PlaybackControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.surface;
-
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: [
@@ -28,21 +27,21 @@ class PlaybackControls extends StatelessWidget {
           iconSize: iconSize,
           icon: const Icon(Icons.skip_previous_rounded),
           onPressed: onPreviousTrack,
-          color: color,
+          color: ApplicationColors.white,
         ),
         IconButton(
           padding: EdgeInsets.all(0.0),
           iconSize: iconSize,
           icon: Icon(isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded),
           onPressed: onPlayPause,
-          color: color,
+          color: ApplicationColors.white,
         ),
         IconButton(
           padding: EdgeInsets.all(0.0),
           iconSize: iconSize,
           icon: const Icon(Icons.skip_next_rounded),
           onPressed: onNextTrack,
-          color: color,
+          color: ApplicationColors.white,
         ),
       ],
     );

@@ -1,7 +1,9 @@
-import 'dart:ui';
+import 'package:flutter/material.dart';
 
 abstract final class ApplicationColors {
-  static const primary = Color.fromARGB(255, 38, 90, 185);
+  static const primary = Color.fromARGB(255, 46, 69, 134);
+
+  static const white = Color.fromARGB(223, 255, 255, 255);
 
   static const opacitySubtle = 0.2;
   static const opacityMedium = 0.4;

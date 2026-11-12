@@ -20,12 +20,11 @@ class MiniPlayer extends StatelessWidget {
           }
       
           final track = player.trackList.getCurrentTrack();
-          final colorScheme = Theme.of(context).colorScheme;
       
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: ApplicationDimensions.spacingExtraSmall),
             child: Material(
-              color: colorScheme.primary,
+              color: ApplicationColors.primary,
               borderRadius: BorderRadius.circular(ApplicationDimensions.radiusLarge),
               child: InkWell(
                 borderRadius: BorderRadius.circular(ApplicationDimensions.radiusLarge),
@@ -58,7 +57,7 @@ class MiniPlayer extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                color: colorScheme.surface,
+                                color: ApplicationColors.white,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -67,7 +66,7 @@ class MiniPlayer extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                color: colorScheme.surface.withValues(alpha: ApplicationColors.opacityStrong),
+                                color: ApplicationColors.white.withValues(alpha: ApplicationColors.opacityStrong),
                               ),
                             ),
                           ],
@@ -83,6 +82,7 @@ class MiniPlayer extends StatelessWidget {
                       IconButton(
                         onPressed: player.stop,
                         icon: Icon(Icons.close),
+                        color: ApplicationColors.white.withValues(alpha: ApplicationColors.opacityMedium),
                       ),
                     ],
                   ),
