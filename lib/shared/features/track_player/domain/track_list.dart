@@ -6,7 +6,13 @@ class TrackList {
 
   TrackList(List<Track> tracks, this.currentTrack) : tracks = List.unmodifiable(tracks);
 
+  bool get hasCurrentTrack => currentTrack >= 0 && currentTrack < tracks.length;
+
   Track getCurrentTrack() {
+    if (!hasCurrentTrack) {
+      throw StateError('No current track selected');
+    }
+    
     return tracks[currentTrack];
   }
 

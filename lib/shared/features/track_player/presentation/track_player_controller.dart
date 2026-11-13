@@ -10,7 +10,6 @@ class TrackPlayerController extends ChangeNotifier {
   final TrackFavoritesController _trackFavoritesController;
 
   TrackList _trackList = TrackList([], -1);
-  bool isFullPlayerOpen = false;
 
   int _playProgress = 0;
 
@@ -132,11 +131,6 @@ class TrackPlayerController extends ChangeNotifier {
 
   void startSeeking() {
     _isSeeking = true;
-  }
-
-  void setFullPlayerVisibility(bool visible) {
-    isFullPlayerOpen = visible;
-    notifyListeners();
   }
 
   Future<void> toggleFavorite() async {

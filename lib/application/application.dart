@@ -11,6 +11,7 @@ import 'package:music_player/core/track_loader/domain/track_loader.dart';
 import 'package:music_player/core/track_metadata/domain/track_metadata_service.dart';
 import 'package:music_player/core/track_repository/domain/track_repository.dart';
 import 'package:music_player/core/track_tags/domain/track_tags_service.dart';
+import 'package:music_player/shared/features/track_player/presentation/player_overlay_controller.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_player_controller.dart';
 import 'package:music_player/theme/application_theme.dart';
 import 'package:provider/provider.dart';
@@ -34,6 +35,7 @@ class Application extends StatelessWidget {
         Provider<SettingsService>.value(value: dependencies.settingsService),
         ChangeNotifierProvider(create: (context) => SettingsServiceController(context.read<SettingsService>())..loadSettings()),
         ChangeNotifierProvider(create: (context) => TrackFavoritesController(context.read<TrackFavoritesService>())..initialize()),
+        ChangeNotifierProvider(create: (context) => PlayerOverlayController()),
         ChangeNotifierProvider(create: (context) => TrackPlayerController(dependencies.trackPlayerService, context.read<TrackFavoritesController>())),
       ],
       child: Selector<SettingsServiceController, ThemeMode>(

@@ -1,21 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/shared/features/track_player/presentation/playback_controls.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_artwork.dart';
-import 'package:music_player/shared/features/track_player/presentation/track_player.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_player_controller.dart';
 import 'package:music_player/theme/tokens/application_colors.dart';
 import 'package:music_player/theme/tokens/application_dimensions.dart';
 import 'package:provider/provider.dart';
 
 class MiniPlayer extends StatelessWidget {
-  const MiniPlayer({super.key});
+  final VoidCallback onExpand;
+
+  const MiniPlayer({
+    super.key,
+    required this.onExpand,
+  });
 
   @override
   Widget build(BuildContext context) {
     return SafeArea(
       child: Consumer<TrackPlayerController>(
         builder: (context, player, child) {
-          if (player.trackList.currentTrack == -1 || player.isFullPlayerOpen) {
+          if (player.trackList.currentTrack == -1) {
             return const SizedBox.shrink();
           }
       
@@ -28,13 +32,7 @@ class MiniPlayer extends StatelessWidget {
               borderRadius: BorderRadius.circular(ApplicationDimensions.radiusLarge),
               child: InkWell(
                 borderRadius: BorderRadius.circular(ApplicationDimensions.radiusLarge),
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => TrackPlayer(track: track),
-                    ),
-                  );
-                },
+                onTap: onExpand,
                 child: Padding(
                   padding: const EdgeInsets.all(ApplicationDimensions.spacingSmall),
                   child: Row(
@@ -42,7 +40,7 @@ class MiniPlayer extends StatelessWidget {
                       ClipRRect(
                         borderRadius: BorderRadius.circular(ApplicationDimensions.radiusSmall),
                         child: TrackArtwork(
-                          track: player.trackList.getCurrentTrack().path,
+                          track: track.path,
                           size: ApplicationDimensions.iconMedium,
                         ),
                       ),

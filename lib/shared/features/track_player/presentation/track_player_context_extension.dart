@@ -1,24 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/core/track_loader/domain/track.dart';
 import 'package:music_player/shared/features/track_player/domain/track_list.dart';
-import 'package:music_player/shared/features/track_player/presentation/track_player.dart';
+import 'package:music_player/shared/features/track_player/presentation/player_overlay_controller.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_player_controller.dart';
 import 'package:provider/provider.dart';
 
 extension TrackPlayerContextExtension on BuildContext {
-  void openTrackPlayer(Track track, TrackList tracks) {
+  void openTrackPlayer(TrackList tracks) {
     final player = read<TrackPlayerController>();
+    final overlay = read<PlayerOverlayController>();
 
     player.setTrackList(tracks);
-    player.setFullPlayerVisibility(true);
     player.play();
 
-    Navigator.of(this).push(
-      MaterialPageRoute(
-        builder: (_) => TrackPlayer(track: track),
-      ),
-    ).then((_) {
-      player.setFullPlayerVisibility(false);
-    });
+    overlay.expand();
   }
 }

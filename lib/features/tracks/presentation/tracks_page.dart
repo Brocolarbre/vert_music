@@ -13,7 +13,7 @@ class TracksPage extends StatelessWidget {
       child: TrackBrowser(
         path: ApplicationFiles.musicDirectory,
         mode: TrackBrowserMode.tracks,
-        onTrackTap: context.openTrackPlayer,
+        onTrackTap: (track, tracks) => context.openTrackPlayer(tracks),
       ),
     );
   }

@@ -19,7 +19,7 @@ class FoldersPage extends StatelessWidget {
       child: TrackBrowser(
         path: ApplicationFiles.musicDirectory,
         mode: TrackBrowserMode.folders,
-        onTrackTap: context.openTrackPlayer,
+        onTrackTap: (track, tracks) => context.openTrackPlayer(tracks),
         collectionListItemType: collectionListItemType,
       ),
     );

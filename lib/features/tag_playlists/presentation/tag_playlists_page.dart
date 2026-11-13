@@ -335,7 +335,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                           slivers: [
                             TrackListView(
                               tracks: tracks,
-                              onTrackTap: context.openTrackPlayer,
+                              onTrackTap: (track, tracks) => context.openTrackPlayer(tracks),
                             ),
                             if (filterController.error != null)
                               SliverToBoxAdapter(
