@@ -9,6 +9,7 @@ abstract final class ApplicationDimensions {
   static const radiusSmall = 8.0;
   static const radiusMedium = 12.0;
   static const radiusLarge = 20.0;
+  static const radiusExtraLarge = 38.0;
 
   static const borderThin = 1.0;
   static const borderMedium = 1.5;

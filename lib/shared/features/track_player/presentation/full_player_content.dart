@@ -8,13 +8,14 @@ import 'package:music_player/shared/features/track_player/presentation/swipeable
 import 'package:music_player/shared/features/track_player/presentation/track_player_controller.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_progress.dart';
 import 'package:music_player/shared/features/track_tags/presentation/edit_track_tags_page.dart';
+import 'package:music_player/theme/tokens/application_colors.dart';
 import 'package:music_player/theme/tokens/application_dimensions.dart';
 import 'package:provider/provider.dart';
 
-class TrackPlayer extends StatelessWidget {
+class FullPlayerContent extends StatelessWidget {
   final VoidCallback onCollapse;
 
-  const TrackPlayer({
+  const FullPlayerContent({
     super.key,
     required this.onCollapse,
   });
@@ -49,30 +50,42 @@ class TrackPlayer extends StatelessWidget {
                   IconButton(
                     padding: EdgeInsets.all(0.0),
                     iconSize: ApplicationDimensions.iconLarge,
-                    icon: const Icon(Icons.keyboard_arrow_down),
+                    icon: const Icon(
+                      Icons.keyboard_arrow_down,
+                      color: ApplicationColors.black,
+                    ),
                     onPressed: onCollapse,
                   ),
                   Row(
                     children: [
                       IconButton(
                         onPressed: () => state.toggleFavorite(),
-                        icon: Icon(isFavorite ? Icons.favorite : Icons.favorite_outline),
+                        icon: Icon(
+                          isFavorite ? Icons.favorite : Icons.favorite_outline,
+                          color: ApplicationColors.black,
+                        ),
                       ),
                       IconButton(
                         onPressed: () {
-                          Navigator.of(context).push( // root ?
+                          Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (_) => EditTrackTagsPage(track: currentTrack),
                             ),
                           );
                         },
-                        icon: const Icon(Icons.tag),
+                        icon: const Icon(
+                          Icons.tag,
+                          color: ApplicationColors.black,
+                        ),
                       ),
                       IconButton(
                         onPressed: () {
                           
                         },
-                        icon: const Icon(Icons.bar_chart),
+                        icon: const Icon(
+                          Icons.bar_chart,
+                          color: ApplicationColors.black,
+                        ),
                       ),
                     ],
                   ),
@@ -81,27 +94,60 @@ class TrackPlayer extends StatelessWidget {
               SizedBox(height: ApplicationDimensions.spacingExtraLarge),
               Column(
                 children: [
-                  SwipeableTrackArtwork(
-                    track: currentTrack.path,
-                    previousTrack: previousTrack.path,
-                    nextTrack: nextTrack.path,
-                    onNext: () => state.nextTrack(),
-                    onPrevious: () => state.previousTrack(),
+                  Hero(
+                    //tag: 'track-artwork-${currentTrack.path}',
+                    tag: '1',
+                    child: SwipeableTrackArtwork(
+                      track: currentTrack.path,
+                      previousTrack: previousTrack.path,
+                      nextTrack: nextTrack.path,
+                      onNext: () => state.nextTrack(),
+                      onPrevious: () => state.previousTrack(),
+                    ),
                   ),
                   SizedBox(height: ApplicationDimensions.spacingLarge),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: ApplicationDimensions.spacingMedium),
                     child: Column(
                       children: [
-                        SizedBox(
-                          height: ApplicationDimensions.spacingExtraLarge,
-                          child: Marquee(
-                            text: currentTrack.metadata.title,
-                            style: textTheme.headlineSmall,
-                            blankSpace: ApplicationDimensions.spacingExtraLarge,
-                            velocity: 35.0,
-                            startAfter: const Duration(milliseconds: 500),
-                          ),
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            final title = currentTrack.metadata.title;
+                            final style = textTheme.headlineSmall;
+
+                            final textPainter = TextPainter(
+                              text: TextSpan(text: title, style: style),
+                              maxLines: 1,
+                              textDirection: Directionality.of(context),
+                            )..layout();
+
+                            final isTooWide = textPainter.width > constraints.maxWidth;
+
+                            return SizedBox(
+                              width: double.infinity,
+                              height: ApplicationDimensions.spacingExtraLarge,
+                              child: isTooWide
+                                ? Marquee(
+                                  key: ValueKey(currentTrack.path),
+                                  text: title,
+                                  style: style,
+                                  blankSpace: 128.0,
+                                  velocity: 35.0,
+                                  startAfter: const Duration(milliseconds: 500),
+                                  fadingEdgeStartFraction: 0.05,
+                                  fadingEdgeEndFraction: 0.05,
+                                )
+                                : Center(
+                                  child: Text(
+                                    title,
+                                    style: style,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
+                            );
+                          },
                         ),
                         SizedBox(height: ApplicationDimensions.spacingExtraSmall),
                         Text(
