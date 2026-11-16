@@ -10,7 +10,7 @@ class TrackProgress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<TrackPlayerController>();
-    final colorScheme = Theme.of(context).colorScheme;
+    final textStyle = Theme.of(context).textTheme.bodyMedium;
 
     final currentTrack = state.trackList.getCurrentTrack();
     final duration = currentTrack.metadata.duration;
@@ -41,15 +41,11 @@ class TrackProgress extends StatelessWidget {
           children: [
             Text(
               TimeUtils.timeToString(state.playProgress),
-              style: TextStyle(
-                color: colorScheme.onInverseSurface.withValues(alpha: ApplicationColors.opacityStrong),
-              ),
+              style: textStyle?.copyWith(color: textStyle.color?.withValues(alpha: ApplicationColors.opacityStrong)),
             ),
             Text(
               TimeUtils.timeToString(currentTrack.metadata.duration),
-              style: TextStyle(
-                color: colorScheme.onInverseSurface.withValues(alpha: ApplicationColors.opacityStrong),
-              ),
+              style: textStyle?.copyWith(color: textStyle.color?.withValues(alpha: ApplicationColors.opacityStrong)),
             ),
           ],
         ),

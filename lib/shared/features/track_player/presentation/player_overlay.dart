@@ -17,7 +17,7 @@ class PlayerOverlay extends StatefulWidget {
 }
 
 class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProviderStateMixin {
-  static const double miniPlayerHeight = 80.0;
+  static const double miniPlayerHeight = 70.0;
 
   late final PlayerOverlayController _overlayController;
   late final AnimationController _animationController;
@@ -31,7 +31,7 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
     _overlayController = context.read<PlayerOverlayController>();
     _animationController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 350),
+      duration: const Duration(milliseconds: 150),
     );
 
     _overlayController.addListener(_onOverlayStateChanged);
@@ -64,7 +64,7 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
               return AnimatedBuilder(
                 animation: _animationController,
                 builder: (context, child) {
-                  final progress = Curves.easeInOutCubic.transform(_animationController.value);
+                  final progress = Curves.easeInOutQuad.transform(_animationController.value);
                   final height = lerpDouble(miniPlayerHeight, constraints.maxHeight, progress)!;
                   final borderRadius = BorderRadius.lerp(BorderRadius.circular(ApplicationDimensions.radiusExtraLarge), BorderRadius.zero, progress)!;
                   final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
@@ -178,8 +178,8 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
     }
 
     final screenHeight = MediaQuery.of(context).size.height;
-    //final dragDistance = screenHeight * 0.6;
-    final delta = -details.delta.dy / screenHeight;
+    final dragDistance = screenHeight * 0.75;
+    final delta = -details.delta.dy / dragDistance;
 
     _animationController.value = (_animationController.value + delta).clamp(0.0, 1.0);
   }
