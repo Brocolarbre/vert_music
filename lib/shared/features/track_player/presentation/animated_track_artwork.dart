@@ -2,7 +2,6 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:music_player/shared/features/track_player/presentation/swipeable_track_artwork.dart';
-import 'package:music_player/shared/features/track_player/presentation/track_artwork.dart';
 import 'package:music_player/theme/tokens/application_dimensions.dart';
 
 class AnimatedTrackArtwork extends StatelessWidget {

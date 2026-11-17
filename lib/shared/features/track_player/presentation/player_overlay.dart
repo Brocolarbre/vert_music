@@ -19,6 +19,7 @@ class PlayerOverlay extends StatefulWidget {
 
 class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProviderStateMixin {
   static const double miniPlayerHeight = 70.0;
+  static const double fullPlayerArtworkPosition = 130.0;
 
   late final PlayerOverlayController _overlayController;
   late final AnimationController _animationController;
@@ -72,7 +73,7 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
                   final bottomOffset = lerpDouble(bottomInset, 0.0, progress)!;
 
                   final miniRect = Rect.fromLTWH(ApplicationDimensions.spacingMedium, constraints.maxHeight - miniPlayerHeight + (miniPlayerHeight - ApplicationDimensions.iconMedium) / 2, ApplicationDimensions.iconMedium, ApplicationDimensions.iconMedium);
-                  final fullRect = Rect.fromLTWH((constraints.maxWidth - 200) / 2, 120, 200, 200);
+                  final fullRect = Rect.fromLTWH((constraints.maxWidth - FullPlayerContent.artworkSize) / 2.0, fullPlayerArtworkPosition, FullPlayerContent.artworkSize, FullPlayerContent.artworkSize);
           
                   return Stack(
                     children: [

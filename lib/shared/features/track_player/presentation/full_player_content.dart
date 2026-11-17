@@ -4,7 +4,6 @@ import 'package:music_player/core/track_favorites/application/track_favorites_co
 import 'package:music_player/core/track_loader/domain/track.dart';
 import 'package:music_player/shared/features/track_player/presentation/animated_radial_background.dart';
 import 'package:music_player/shared/features/track_player/presentation/playback_controls.dart';
-import 'package:music_player/shared/features/track_player/presentation/swipeable_track_artwork.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_player_controller.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_progress.dart';
 import 'package:music_player/shared/features/track_tags/presentation/edit_track_tags_page.dart';
@@ -13,6 +12,8 @@ import 'package:music_player/theme/tokens/application_dimensions.dart';
 import 'package:provider/provider.dart';
 
 class FullPlayerContent extends StatelessWidget {
+  static const double artworkSize = 200.0;
+
   final VoidCallback onCollapse;
 
   const FullPlayerContent({
@@ -30,8 +31,6 @@ class FullPlayerContent extends StatelessWidget {
     }
 
     Track currentTrack = state.trackList.getCurrentTrack();
-    Track previousTrack = state.trackList.getPreviousTrack();
-    Track nextTrack = state.trackList.getNextTrack();
 
     final isFavorite = context.select<TrackFavoritesController, bool>(
       (controller) => controller.isFavorite(currentTrack.path),
@@ -95,8 +94,8 @@ class FullPlayerContent extends StatelessWidget {
               Column(
                 children: [
                   SizedBox(
-                    width: 200.0,
-                    height: 200.0,
+                    width: artworkSize,
+                    height: artworkSize,
                   ),
                   SizedBox(height: ApplicationDimensions.spacingLarge),
                   Padding(

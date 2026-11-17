@@ -10,7 +10,7 @@ class TrackProgress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<TrackPlayerController>();
-    final textStyle = Theme.of(context).textTheme.bodyMedium;
+    final textStyle = Theme.of(context).textTheme.bodyMedium?.copyWith(color: ApplicationColors.white.withValues(alpha: ApplicationColors.opacityStrong));
 
     final currentTrack = state.trackList.getCurrentTrack();
     final duration = currentTrack.metadata.duration;
@@ -22,6 +22,9 @@ class TrackProgress extends StatelessWidget {
         SliderTheme(
           data: SliderTheme.of(context).copyWith(
             padding: EdgeInsets.all(0.0),
+            thumbColor: ApplicationColors.white.withValues(alpha: 1.0),
+            activeTrackColor: ApplicationColors.white,
+            inactiveTrackColor: ApplicationColors.white.withValues(alpha: ApplicationColors.opacitySubtle),
           ),
           child: Slider(
             value: sliderValue,
@@ -41,11 +44,11 @@ class TrackProgress extends StatelessWidget {
           children: [
             Text(
               TimeUtils.timeToString(state.playProgress),
-              style: textStyle?.copyWith(color: textStyle.color?.withValues(alpha: ApplicationColors.opacityStrong)),
+              style: textStyle,
             ),
             Text(
               TimeUtils.timeToString(currentTrack.metadata.duration),
-              style: textStyle?.copyWith(color: textStyle.color?.withValues(alpha: ApplicationColors.opacityStrong)),
+              style: textStyle,
             ),
           ],
         ),
