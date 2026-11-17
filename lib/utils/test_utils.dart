@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:music_player/application/dependencies.dart';
+import 'package:music_player/application/services.dart';
 import 'package:music_player/core/playlists_repository/domain/playlist.dart';
 import 'package:music_player/core/tag_playlists_repository/domain/tag_filter.dart';
 import 'package:music_player/core/tag_playlists_repository/domain/tag_playlist.dart';
@@ -8,10 +8,10 @@ import 'package:music_player/core/track_tags/domain/track_tag.dart';
 import 'package:path_provider/path_provider.dart';
 
 abstract final class TestUtils {
-  static Future<void> createApplicationData(ApplicationDependencies dependencies) async {
-    final tagsService = dependencies.trackTagsService;
-    final playlistsRepository = dependencies.playlistsRepository;
-    final tagPlaylistsRepository = dependencies.tagPlaylistsService;
+  static Future<void> createApplicationData(ApplicationServices services) async {
+    final tagsService = services.trackTagsService;
+    final playlistsRepository = services.playlistsRepository;
+    final tagPlaylistsRepository = services.tagPlaylistsService;
 
     String track(String folder, String filename) => '/storage/emulated/0/Music/$folder/$filename.mp3';
 

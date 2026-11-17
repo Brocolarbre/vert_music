@@ -12,6 +12,9 @@ class TrackPlayerServiceImpl implements TrackPlayerService {
   Stream<Duration> get progressStream => player.onPositionChanged;
 
   @override
+  Stream<Duration> get durationStream => player.onDurationChanged;
+
+  @override
   Stream<void> get completeStream => player.onPlayerComplete;
 
   @override
@@ -49,8 +52,8 @@ class TrackPlayerServiceImpl implements TrackPlayerService {
   }
 
   @override
-  Future<void> setPlayProgress(int progress) async {
-    await player.seek(Duration(milliseconds: progress));
+  Future<void> seek(Duration position) async {
+    await player.seek(position);
   }
 
   @override

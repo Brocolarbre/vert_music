@@ -35,7 +35,7 @@ class TrackProgress extends StatelessWidget {
               state.updatePlayProgress((value * currentTrack.metadata.duration).toInt());
             },
             onChangeEnd: (value) {
-              state.setPlayProgress((value * currentTrack.metadata.duration).toInt());
+              state.seek(Duration(milliseconds: (value * currentTrack.metadata.duration).toInt()));
             },
           ), 
         ),
