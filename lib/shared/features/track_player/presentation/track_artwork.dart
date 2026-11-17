@@ -74,7 +74,6 @@ class _TrackArtworkState extends State<TrackArtwork> {
 
   @override
   Widget build(BuildContext context) {
-
     if (_isLoading || _imagePath == null) {
       return SizedBox(
         width: widget.size,

@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:music_player/shared/features/track_player/presentation/animated_track_artwork.dart';
 import 'package:music_player/shared/features/track_player/presentation/mini_player_content.dart';
 import 'package:music_player/shared/features/track_player/presentation/player_overlay_controller.dart';
 import 'package:music_player/shared/features/track_player/presentation/full_player_content.dart';
@@ -69,6 +70,9 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
                   final borderRadius = BorderRadius.lerp(BorderRadius.circular(ApplicationDimensions.radiusExtraLarge), BorderRadius.zero, progress)!;
                   final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
                   final bottomOffset = lerpDouble(bottomInset, 0.0, progress)!;
+
+                  final miniRect = Rect.fromLTWH(ApplicationDimensions.spacingMedium, constraints.maxHeight - miniPlayerHeight + (miniPlayerHeight - ApplicationDimensions.iconMedium) / 2, ApplicationDimensions.iconMedium, ApplicationDimensions.iconMedium);
+                  final fullRect = Rect.fromLTWH((constraints.maxWidth - 200) / 2, 120, 200, 200);
           
                   return Stack(
                     children: [
@@ -99,6 +103,17 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
                                       children: [
                                         _buildMiniPlayer(_animationController.value, bottomOffset),
                                         _buildFullPlayer(_animationController.value),
+                                        AnimatedTrackArtwork(
+                                          progress: progress,
+                                          miniRect: miniRect,
+                                          fullRect: fullRect,
+                                          track: player.trackList.getCurrentTrack().path,
+                                          previousTrack: player.trackList.getPreviousTrack().path,
+                                          nextTrack: player.trackList.getNextTrack().path,
+                                          onNext: player.nextTrack,
+                                          onPrevious: player.previousTrack,
+                                          swipeEnabled: _animationController.isCompleted,
+                                        ),
                                       ],
                                     ),
                                   ),

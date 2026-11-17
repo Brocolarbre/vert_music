@@ -7,6 +7,10 @@ class SwipeableTrackArtwork extends StatefulWidget {
   final String nextTrack;
   final VoidCallback onNext;
   final VoidCallback onPrevious;
+  final double borderRadius;
+  final double size;
+  final bool enabled;
+  final double adjacentCardsOpacity;
 
   const SwipeableTrackArtwork({
     super.key,
@@ -15,6 +19,10 @@ class SwipeableTrackArtwork extends StatefulWidget {
     required this.nextTrack,
     required this.onNext,
     required this.onPrevious,
+    required this.borderRadius,
+    required this.size,
+    this.enabled = true,
+    this.adjacentCardsOpacity = 1.0,
   });
 
   @override
@@ -22,8 +30,6 @@ class SwipeableTrackArtwork extends StatefulWidget {
 }
 
 class _SwipeableTrackArtworkState extends State<SwipeableTrackArtwork> with SingleTickerProviderStateMixin {
-  static const double _cardSize = 200.0;
-  static const double _cardSpacing = 400.0;
   static const double _swipeThreshold = 0.5;
 
   late final AnimationController _controller;
@@ -61,6 +67,14 @@ class _SwipeableTrackArtworkState extends State<SwipeableTrackArtwork> with Sing
       _controller.reset();
       _isAnimating = false;
     }
+
+    if (oldWidget.enabled && !widget.enabled) {
+      _dragOffset = 0;
+      _startOffset = 0;
+      _targetOffset = 0;
+      _controller.stop();
+      _isAnimating = false;
+    }
   }
 
   @override
@@ -71,20 +85,31 @@ class _SwipeableTrackArtworkState extends State<SwipeableTrackArtwork> with Sing
 
   @override
   Widget build(BuildContext context) {
+    final cardSpacing = widget.size * 2.0;
+
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onHorizontalDragStart: _handleDragStart,
-      onHorizontalDragUpdate: _handleDragUpdate,
-      onHorizontalDragEnd: _handleDragEnd,
+      onHorizontalDragStart: widget.enabled ? _handleDragStart : null,
+      onHorizontalDragUpdate: widget.enabled ? _handleDragUpdate : null,
+      onHorizontalDragEnd: widget.enabled ? _handleDragEnd : null,
       child: SizedBox(
-        width: _cardSize + _cardSpacing * 2.0,
-        height: _cardSize,
+        width: widget.size + cardSpacing * 2.0,
+        height: widget.size,
         child: Stack(
           clipBehavior: Clip.none,
           alignment: Alignment.center,
           children: [
-            _buildArtwork(track: widget.previousTrack, offset: -_cardSpacing + _dragOffset),
-            _buildArtwork(track: widget.nextTrack, offset: _cardSpacing + _dragOffset),
+            Opacity(
+              opacity: widget.adjacentCardsOpacity,
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.center,
+                children: [
+                  _buildArtwork(track: widget.previousTrack, offset: -cardSpacing + _dragOffset),
+                  _buildArtwork(track: widget.nextTrack, offset: cardSpacing + _dragOffset),
+                ],
+              ),
+            ),
             _buildArtwork(track: widget.track, offset: _dragOffset),
           ],
         ),
@@ -97,16 +122,17 @@ class _SwipeableTrackArtworkState extends State<SwipeableTrackArtwork> with Sing
       key: ValueKey(track),
       alignment: Alignment.center,
       child: Transform.translate(
-        offset: Offset(offset, 0),
+        offset: Offset(offset, 0.0),
         child: SizedBox(
-          width: _cardSize,
-          height: _cardSize,
+          width: widget.size,
+          height: widget.size,
           child: Card(
             margin: EdgeInsets.zero,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(widget.borderRadius)),
             clipBehavior: Clip.antiAlias,
             child: TrackArtwork(
               track: track,
-              size: _cardSize,
+              size: widget.size,
             ),
           ),
         ),
@@ -124,15 +150,18 @@ class _SwipeableTrackArtworkState extends State<SwipeableTrackArtwork> with Sing
   void _handleDragUpdate(DragUpdateDetails details) {
     if (_isAnimating) return;
 
+    final cardSpacing = widget.size * 2.0;
+
     setState(() {
       _dragOffset += details.delta.dx;
-      _dragOffset = _dragOffset.clamp(-_cardSpacing, _cardSpacing);
+      _dragOffset = _dragOffset.clamp(-cardSpacing, cardSpacing);
     });
   }
 
   void _handleDragEnd(DragEndDetails details) {
     final velocity = details.primaryVelocity ?? 0.0;
-    final threshold = _cardSpacing * _swipeThreshold;
+    final cardSpacing = widget.size * 2.0;
+    final threshold = cardSpacing * _swipeThreshold;
 
     int direction = 0;
 
@@ -148,7 +177,7 @@ class _SwipeableTrackArtworkState extends State<SwipeableTrackArtwork> with Sing
     }
 
     _animateTo(
-      direction * _cardSpacing,
+      direction * cardSpacing,
       onCompleted: () {
         if (direction < 0) {
           widget.onNext();

@@ -94,16 +94,9 @@ class FullPlayerContent extends StatelessWidget {
               SizedBox(height: ApplicationDimensions.spacingExtraLarge),
               Column(
                 children: [
-                  Hero(
-                    //tag: 'track-artwork-${currentTrack.path}',
-                    tag: '1',
-                    child: SwipeableTrackArtwork(
-                      track: currentTrack.path,
-                      previousTrack: previousTrack.path,
-                      nextTrack: nextTrack.path,
-                      onNext: () => state.nextTrack(),
-                      onPrevious: () => state.previousTrack(),
-                    ),
+                  SizedBox(
+                    width: 200.0,
+                    height: 200.0,
                   ),
                   SizedBox(height: ApplicationDimensions.spacingLarge),
                   Padding(
