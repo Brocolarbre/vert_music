@@ -1,12 +1,14 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:music_player/core/track_metadata/data/track_artwork_cache_data_source.dart';
 import 'package:music_player/core/track_metadata/data/track_metadata_cache_data_source.dart';
 import 'package:music_player/core/track_metadata/data/track_metadata_data_source.dart';
 import 'package:music_player/core/track_metadata/domain/track_metadata.dart';
 import 'package:music_player/core/track_metadata/domain/track_metadata_service.dart';
 import 'package:music_player/utils/cache.dart';
+import 'package:path/path.dart' as p;
 
 class TrackMetadataServiceImpl implements TrackMetadataService {
   static const Duration _saveDebounce = Duration(milliseconds: 400);
@@ -73,6 +75,30 @@ class TrackMetadataServiceImpl implements TrackMetadataService {
     }
   }
 
+  @override
+  Future<String> getPlaceholderArtworkPath() async {
+    final file = File(p.join(artworkCacheDirectory, 'placeholder_artwork.png'));
+    await file.parent.create(recursive: true);
+
+    if (!await file.exists()) {
+      final byteData = await rootBundle.load('assets/icons/placeholder_artwork.png');
+      file.writeAsBytes(byteData.buffer.asUint8List(byteData.offsetInBytes, byteData.lengthInBytes));
+    }
+
+    return file.path;
+  }
+
+  Future<void> flushCache() async {
+    _saveTimer?.cancel();
+    _saveTimer = null;
+
+    if (_isSaveScheduled) {
+      _enqueueCacheSave();
+    }
+
+    await _pendingWrites;
+  }
+
   Future<String?> _loadTrackArtwork(String path) async {
     var metadata = await getTrackMetadata(path);
     final cachedPath = metadata.imagePath;
@@ -115,17 +141,6 @@ class TrackMetadataServiceImpl implements TrackMetadataService {
     _scheduleCacheSave();
 
     return updatedMetadata;
-  }
-
-  Future<void> flushCache() async {
-    _saveTimer?.cancel();
-    _saveTimer = null;
-
-    if (_isSaveScheduled) {
-      _enqueueCacheSave();
-    }
-
-    await _pendingWrites;
   }
 
   Future<void> _initialize() {

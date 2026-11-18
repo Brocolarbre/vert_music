@@ -18,6 +18,7 @@ class TrackPlayerController extends ChangeNotifier {
   bool _isSeeking = false;
 
   Duration _duration = Duration.zero;
+  int _seekRequestId = 0;
 
   late final StreamSubscription _progressSubscription;
   late final StreamSubscription<Duration> _durationSubscription;
@@ -25,9 +26,7 @@ class TrackPlayerController extends ChangeNotifier {
 
   TrackPlayerController(this._trackPlayerService, this._trackFavoritesController) {
     _progressSubscription = _trackPlayerService.progressStream.listen((duration) {
-      if (_isSeeking) {
-        return;
-      }
+      if (_isSeeking) return;
 
       _playProgress = duration.inMilliseconds;
       notifyListeners();
@@ -39,9 +38,7 @@ class TrackPlayerController extends ChangeNotifier {
     });
 
     _completeSubscription = _trackPlayerService.completeStream.listen((_) async {
-      if (_trackList.tracks.isEmpty) {
-        return;
-      }
+      if (_trackList.tracks.isEmpty) return;
       
       _trackList.selectNextTrack();
       _playProgress = 0;
@@ -65,9 +62,7 @@ class TrackPlayerController extends ChangeNotifier {
   }
 
   Future<void> play() async {
-    if (_trackList.tracks.isEmpty) {
-      return;
-    }
+    if (_trackList.tracks.isEmpty) return;
 
     _isPlaying = true;
     notifyListeners();
@@ -92,12 +87,20 @@ class TrackPlayerController extends ChangeNotifier {
   }
 
   Future<void> seek(Duration position) async {
+    final requestId = ++_seekRequestId;
+
     _playProgress = position.inMilliseconds;
+    _isSeeking = true;
     notifyListeners();
 
-    await _trackPlayerService.seek(position);
-    _isSeeking = false;
-    notifyListeners();
+    try {
+      await _trackPlayerService.seek(position);
+    } finally {
+      if (requestId == _seekRequestId) {
+        _isSeeking = false;
+        notifyListeners();
+      }
+    }
   }
 
   void setTrackList(TrackList trackList) {
@@ -106,9 +109,7 @@ class TrackPlayerController extends ChangeNotifier {
   }
 
   Future<void> nextTrack() async {
-    if (_trackList.tracks.isEmpty) {
-      return;
-    }
+    if (_trackList.tracks.isEmpty) return;
 
     _trackList.selectNextTrack();
 
@@ -123,9 +124,7 @@ class TrackPlayerController extends ChangeNotifier {
   }
 
   Future<void> previousTrack() async {
-    if (_trackList.tracks.isEmpty) {
-      return;
-    }
+    if (_trackList.tracks.isEmpty) return;
 
     _trackList.selectPreviousTrack();
 

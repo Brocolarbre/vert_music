@@ -1,4 +1,5 @@
 import 'package:audio_service/audio_service.dart';
+import 'package:flutter/material.dart';
 import 'package:music_player/core/track_loader/domain/track.dart';
 import 'package:music_player/core/track_metadata/domain/track_metadata_service.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_player_controller.dart';
@@ -9,6 +10,11 @@ class TrackAudioHandler extends BaseAudioHandler {
 
   String? _lastTrack;
   Duration? _lastDuration;
+  bool? _lastPlaying;
+
+  int _artworkRequestId = 0;
+  
+  DateTime _lastPositionUpdate = DateTime.fromMillisecondsSinceEpoch(0);
 
   static Future<TrackAudioHandler> initialize(TrackPlayerController controller, TrackMetadataService metadataService) {
     return AudioService.init(
@@ -47,8 +53,9 @@ class TrackAudioHandler extends BaseAudioHandler {
   }
 
   @override
-  Future<void> seek(Duration position) {
-    return controller.seek(position);
+  Future<void> seek(Duration position) async {
+    await controller.seek(position);
+    return _updatePlaybackState(force: true);
   }
 
   @override
@@ -68,18 +75,22 @@ class TrackAudioHandler extends BaseAudioHandler {
 
   void _onControllerUpdated() {
     final track = controller.currentTrack;
+    final trackChanged = track?.path != _lastTrack;
+    final durationChanged = controller.duration != _lastDuration;
+    final playingChanged = controller.isPlaying != _lastPlaying;
 
-    if (track?.path != _lastTrack) {
+    if (trackChanged) {
       _lastTrack = track?.path;
 
       if (track == null) {
+        _artworkRequestId++;
         mediaItem.add(null);
       } else {
         _updateMediaItem(track);
       }
     }
 
-    if (controller.duration != _lastDuration) {
+    if (durationChanged) {
       _lastDuration = controller.duration;
 
       if (track != null) {
@@ -87,27 +98,31 @@ class TrackAudioHandler extends BaseAudioHandler {
       }
     }
 
-    _updatePlaybackState();   
+    _lastPlaying = controller.isPlaying;
+
+    _updatePlaybackState(force: trackChanged || durationChanged || playingChanged);   
   }
 
   Future<void> _updateMediaItem(Track track) async {
     final trackPath = track.path;
+    final requestId = ++_artworkRequestId;
 
     String? artworkPath;
 
     try {
       artworkPath = await metadataService.getTrackArtworkPath(trackPath);
-    } catch (_) {
-      artworkPath = null;
+    } catch (e) {
+      debugPrint('Artwork loading failed for $trackPath: $e');
     }
 
+    if (requestId != _artworkRequestId) return;
     if (controller.currentTrack?.path != trackPath) return;
     
     mediaItem.add(MediaItem(
       id: trackPath,
       title: track.metadata.title,
       duration: controller.duration,
-      artUri: artworkPath != null ? Uri.file(artworkPath) : null,
+      artUri: Uri.file(artworkPath ?? await metadataService.getPlaceholderArtworkPath()),
     ));
   }
 
@@ -121,7 +136,12 @@ class TrackAudioHandler extends BaseAudioHandler {
     ));
   }
 
-  Future<void> _updatePlaybackState() async {
+  Future<void> _updatePlaybackState({bool force = false}) async {
+    final now = DateTime.now();
+    if (!force && now.difference(_lastPositionUpdate).inMilliseconds < 1000) return;
+
+    _lastPositionUpdate = now;
+
     playbackState.add(PlaybackState(
       controls: [
         MediaControl.skipToPrevious,
