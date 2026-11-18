@@ -1,5 +1,4 @@
 import 'package:audio_service/audio_service.dart';
-import 'package:flutter/material.dart';
 import 'package:music_player/core/track_loader/domain/track.dart';
 import 'package:music_player/core/track_metadata/domain/track_metadata_service.dart';
 import 'package:music_player/shared/features/track_player/presentation/track_player_controller.dart';
@@ -109,11 +108,7 @@ class TrackAudioHandler extends BaseAudioHandler {
 
     String? artworkPath;
 
-    try {
-      artworkPath = await metadataService.getTrackArtworkPath(trackPath);
-    } catch (e) {
-      debugPrint('Artwork loading failed for $trackPath: $e');
-    }
+    artworkPath = await metadataService.getTrackArtworkPath(trackPath);
 
     if (requestId != _artworkRequestId) return;
     if (controller.currentTrack?.path != trackPath) return;
