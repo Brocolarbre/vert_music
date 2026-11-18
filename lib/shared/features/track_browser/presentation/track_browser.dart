@@ -14,6 +14,7 @@ import 'package:music_player/shared/features/track_browser/domain/collection_ite
 import 'package:music_player/shared/features/track_browser/presentation/track_list_section.dart';
 import 'package:music_player/shared/features/track_player/domain/track_list.dart';
 import 'package:music_player/shared/features/track_tags/presentation/edit_track_tags_page.dart';
+import 'package:music_player/shared/widgets/permission/permission_denied_view.dart';
 import 'package:music_player/theme/tokens/application_colors.dart';
 import 'package:music_player/theme/tokens/application_dimensions.dart';
 import 'package:path/path.dart' as p;
@@ -111,9 +112,12 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
     );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        _pagination.loadUntilScrollable();
-      }
+      if (!mounted) return;
+      
+      final controller = context.read<TrackBrowserController>();
+      if (controller.error != null) return;
+
+      _pagination.loadUntilScrollable();
     });
   }
 
@@ -127,9 +131,25 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
   Widget build(BuildContext context) {
     final controller = context.watch<TrackBrowserController>();
 
+    if (controller.permissionError case final error?) {
+      return PermissionDeniedView(
+        title: 'Audio access required',
+        description: 'Allow audio access in your device settings to browse your music.',
+        permanentlyDeniedDescription: 'Music Player needs access to your audio files to display your music.',
+        error: error,
+        onRetry: () async {
+          await controller.retry();
+
+          if (controller.error == null) {
+            await _pagination.loadUntilScrollable();
+          }
+        },
+      );
+    }
+
     if (controller.error != null) {
       return Center(
-        child: Text('Error: ${controller.error}'),
+        child: Text('Something went wrong: ${controller.error}'),
       );
     }
 

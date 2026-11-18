@@ -5,7 +5,7 @@ import 'package:music_player/core/track_repository/data/track_repository_data_so
 import 'package:music_player/core/track_repository/domain/track_directory.dart';
 import 'package:music_player/core/track_repository/domain/track_repository.dart';
 import 'package:music_player/utils/cache.dart';
-import 'package:music_player/utils/permission_utils.dart';
+import 'package:music_player/utils/permission/permission_utils.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class TrackRepositoryImpl implements TrackRepository {
@@ -30,13 +30,11 @@ class TrackRepositoryImpl implements TrackRepository {
   Future<Set<String>> getTracks(String path) async {
     await _initialize();
 
+    await PermissionUtils.requestPermission(Permission.audio);
+
     final cached = _trackCache.get(path);
     if (cached != null) {
       return cached;
-    }
-
-    if (!await PermissionUtils.requestPermission(Permission.audio)) {
-      throw Exception('No audio permission');
     }
 
     final tracks = await _dataSource.findTracks(path);
@@ -48,14 +46,12 @@ class TrackRepositoryImpl implements TrackRepository {
   @override
   Future<TrackDirectory> getDirectories(String path) async {
     await _initialize();
+
+    await PermissionUtils.requestPermission(Permission.audio);
     
     final cached = _directoryCache.get(path);
     if (cached != null) {
       return cached;
-    }
-
-    if (!await PermissionUtils.requestPermission(Permission.audio)) {
-      throw Exception('No audio permission');
     }
 
     final directories = await _dataSource.findDirectories(path);

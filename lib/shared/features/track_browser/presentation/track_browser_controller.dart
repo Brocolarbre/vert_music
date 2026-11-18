@@ -5,6 +5,7 @@ import 'package:music_player/core/track_loader/domain/track_loader.dart';
 import 'package:music_player/core/track_repository/domain/track_directory.dart';
 import 'package:music_player/core/track_repository/domain/track_repository.dart';
 import 'package:music_player/shared/features/track_browser/presentation/pagination/track_batch_loader.dart';
+import 'package:music_player/utils/permission/permission_denied_exception.dart';
 
 enum TrackBrowserMode {
   tracks,
@@ -51,6 +52,13 @@ class TrackBrowserController extends ChangeNotifier {
   bool get hasMore => _batchLoader?.hasMore ?? false;
   bool get canGoBack => _history.isNotEmpty;
 
+  PermissionDeniedException? get permissionError {
+    final currentError = error;
+    return currentError is PermissionDeniedException ? currentError : null;
+  }
+
+  bool get requiresApplicationSettings => permissionError?.isPermanentlyDenied ?? false;
+
   @override
   void dispose() {
     _disposed = true;
@@ -64,7 +72,7 @@ class TrackBrowserController extends ChangeNotifier {
   }
 
   Future<void> open(String path) async {
-    if (_path == path) return;
+    if (_path == path && _error == null) return;
 
     final previousPath = _path;
     final opened = await _openPath(path);
@@ -91,6 +99,14 @@ class TrackBrowserController extends ChangeNotifier {
     await _batchLoader?.loadNextBatch();
   }
 
+  Future<void> retry() async {
+    final currentPath = _path;
+
+    if (currentPath == null || _disposed) return;
+
+    await _openPath(currentPath);
+  }
+
   void _onBatchLoaderChanged() {
     if (!_disposed) {
       notifyListeners();
@@ -113,19 +129,12 @@ class TrackBrowserController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final directoryFuture = trackRepository.getDirectories(path);
-
-      final tracksFuture = switch (mode) {
-        TrackBrowserMode.tracks => trackRepository.getTracks(path),
-        TrackBrowserMode.folders => null,
-      };
-
-      final directory = await directoryFuture;
+      final directory = await trackRepository.getDirectories(path);
 
       if (_disposed || generationToken != _generationToken) return false;
 
       final paths = switch (mode) {
-        TrackBrowserMode.tracks => await tracksFuture!,
+        TrackBrowserMode.tracks => await trackRepository.getTracks(path),
         TrackBrowserMode.folders => directory.tracks,
       };
 
