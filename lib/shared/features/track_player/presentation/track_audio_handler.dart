@@ -58,13 +58,15 @@ class TrackAudioHandler extends BaseAudioHandler {
   }
 
   @override
-  Future<void> skipToPrevious() {
-    return controller.previousTrack();
+  Future<void> skipToPrevious() async {
+    await controller.previousTrack();
+    return _updatePlaybackState(force: true);
   }
 
   @override
-  Future<void> skipToNext() {
-    return controller.nextTrack();
+  Future<void> skipToNext() async {
+    await controller.nextTrack();
+    return _updatePlaybackState(force: true);
   }
 
   @override

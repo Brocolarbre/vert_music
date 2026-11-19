@@ -114,7 +114,6 @@ class TrackPlayerController extends ChangeNotifier {
     _trackList.selectNextTrack();
 
     _playProgress = 0;
-    _duration = Duration.zero;
 
     notifyListeners();
 
@@ -126,10 +125,14 @@ class TrackPlayerController extends ChangeNotifier {
   Future<void> previousTrack() async {
     if (_trackList.tracks.isEmpty) return;
 
+    if (_playProgress >= Duration(seconds: 5).inMilliseconds) {
+      await seek(Duration.zero);
+      return;
+    }
+
     _trackList.selectPreviousTrack();
 
     _playProgress = 0;
-    _duration = Duration.zero;
 
     notifyListeners();
 
