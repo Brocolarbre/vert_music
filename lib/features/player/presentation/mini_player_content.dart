@@ -12,7 +12,7 @@ class MiniPlayerContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<PlayerController>(
       builder: (context, player, child) {
-        if (player.trackList.currentTrack == -1) {
+        if (!player.trackList.hasCurrentTrack) {
           return const SizedBox.shrink();
         }
     

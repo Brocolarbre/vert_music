@@ -1,36 +1,43 @@
 import 'package:music_player/features/library/loader/domain/track.dart';
 
 class TrackList {
-  final List<Track> tracks;
-  int currentTrack;
+  final List<Track> _tracks;
+  int _currentTrack;
 
-  TrackList(List<Track> tracks, this.currentTrack) : tracks = List.unmodifiable(tracks);
+  TrackList(List<Track> tracks, int currentTrack)
+    : _tracks = List.unmodifiable(tracks),
+      _currentTrack = currentTrack;
 
-  bool get hasCurrentTrack => currentTrack >= 0 && currentTrack < tracks.length;
+  bool get hasCurrentTrack => _currentTrack >= 0 && _currentTrack < _tracks.length;
+  List<Track> get tracks => _tracks;
 
   Track getCurrentTrack() {
     if (!hasCurrentTrack) {
       throw StateError('No current track selected');
     }
     
-    return tracks[currentTrack];
+    return _tracks[_currentTrack];
   }
 
   Track getPreviousTrack() {
-    return tracks[currentTrack == 0 ? tracks.length - 1 : currentTrack - 1];
+    return _tracks[_currentTrack == 0 ? _tracks.length - 1 : _currentTrack - 1];
   }
 
   Track getNextTrack() {
-    return tracks[currentTrack == tracks.length - 1 ? 0 : currentTrack + 1];
+    return _tracks[_currentTrack == _tracks.length - 1 ? 0 : _currentTrack + 1];
   }
 
   Track selectPreviousTrack() {
-    currentTrack = currentTrack == 0 ? tracks.length - 1 : currentTrack - 1;
-    return tracks[currentTrack];
+    _currentTrack = _currentTrack == 0 ? _tracks.length - 1 : _currentTrack - 1;
+    return _tracks[_currentTrack];
   }
 
   Track selectNextTrack() {
-    currentTrack = currentTrack == tracks.length - 1 ? 0 : currentTrack + 1;
-    return tracks[currentTrack];
+    _currentTrack = _currentTrack == _tracks.length - 1 ? 0 : _currentTrack + 1;
+    return _tracks[_currentTrack];
+  }
+
+  void deselectTrack() {
+    _currentTrack = -1;
   }
 }

@@ -78,7 +78,7 @@ class PlayerController extends ChangeNotifier {
   Future<void> stop() async {
     _isPlaying = false;
     _playProgress = 0;
-    _trackList.currentTrack = -1;
+    _trackList.deselectTrack();
     _duration = Duration.zero;
 
     notifyListeners();
