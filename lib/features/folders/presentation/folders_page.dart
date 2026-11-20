@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/core/settings/application/settings_service_controller.dart';
-import 'package:music_player/core/settings/domain/collection_list_item_type.dart';
-import 'package:music_player/shared/features/track_browser/presentation/track_browser_controller.dart';
-import 'package:music_player/shared/features/track_browser/presentation/track_browser.dart';
-import 'package:music_player/shared/features/track_player/presentation/track_player_context_extension.dart';
-import 'package:music_player/utils/storage/application_files.dart';
+import 'package:music_player/features/browser/domain/track_browser_mode.dart';
+import 'package:music_player/features/settings/presentation/settings_controller.dart';
+import 'package:music_player/features/settings/domain/collection_list_item_type.dart';
+import 'package:music_player/features/browser/presentation/track_browser.dart';
+import 'package:music_player/features/player/presentation/player_context_extension.dart';
+import 'package:music_player/core/utils/files.dart';
 import 'package:provider/provider.dart';
 
 class FoldersPage extends StatelessWidget {
@@ -12,7 +12,7 @@ class FoldersPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final collectionListItemType = context.select<SettingsServiceController, CollectionListItemType>(
+    final collectionListItemType = context.select<SettingsController, CollectionListItemType>(
       (controller) => controller.settings.collectionListItemType,
     );
 

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/features/favorites/presentation/favorites_page_controller.dart';
-import 'package:music_player/shared/features/track_browser/presentation/item/track_menu_action.dart';
-import 'package:music_player/shared/features/track_browser/presentation/track_list_section.dart';
-import 'package:music_player/shared/features/track_player/presentation/track_player_context_extension.dart';
-import 'package:music_player/shared/features/track_tags/presentation/edit_track_tags_page.dart';
-import 'package:music_player/theme/tokens/application_dimensions.dart';
+import 'package:music_player/features/browser/presentation/item/track_menu_action.dart';
+import 'package:music_player/features/browser/presentation/track_list_section.dart';
+import 'package:music_player/features/player/presentation/player_context_extension.dart';
+import 'package:music_player/features/tags/presentation/edit_track_tags_page.dart';
+import 'package:music_player/core/theme/dimensions.dart';
 import 'package:provider/provider.dart';
 
 class FavoritesPage extends StatelessWidget {

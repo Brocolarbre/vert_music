@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/core/settings/application/settings_service_controller.dart';
-import 'package:music_player/core/track_favorites/application/track_favorites_controller.dart';
-import 'package:music_player/core/track_loader/domain/track_loader.dart';
-import 'package:music_player/core/track_tags/domain/track_tags_service.dart';
+import 'package:music_player/features/settings/presentation/settings_controller.dart';
+import 'package:music_player/features/favorites/presentation/favorites_controller.dart';
+import 'package:music_player/features/library/loader/domain/loader_service.dart';
+import 'package:music_player/features/tags/domain/tag_repository.dart';
 import 'package:music_player/features/favorites/presentation/favorites_page.dart';
 import 'package:music_player/features/favorites/presentation/favorites_page_controller.dart';
 import 'package:music_player/features/folders/presentation/folders_page.dart';
@@ -59,11 +59,11 @@ class HomePage extends StatelessWidget {
             PlaylistsPage(),
             TagPlaylistsPage(),
             ChangeNotifierProvider(
-              create: (context) => TagsPageController(tagsService: context.read<TrackTagsService>()),
+              create: (context) => TagsPageController(tagRepository: context.read<TagRepository>()),
               child: TagsPage(),
             ),
             ChangeNotifierProvider(
-              create: (context) => FavoritesPageController(favoritesController: context.read<TrackFavoritesController>(), settingsServiceController: context.read<SettingsServiceController>(), trackLoader: context.read<TrackLoader>())..initialize(),
+              create: (context) => FavoritesPageController(favoritesController: context.read<FavoritesController>(), settingsController: context.read<SettingsController>(), loaderService: context.read<LoaderService>())..initialize(),
               child: FavoritesPage(),
             ),
           ],

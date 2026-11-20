@@ -1,22 +1,22 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/core/permission_service/domain/permission_service.dart';
-import 'package:music_player/core/settings/application/settings_service_controller.dart';
-import 'package:music_player/core/tag_playlists_repository/domain/tag_filter.dart';
-import 'package:music_player/core/tag_playlists_repository/domain/tag_playlist.dart';
-import 'package:music_player/core/tag_playlists_repository/domain/tag_playlists_repository.dart';
-import 'package:music_player/core/track_loader/domain/track_loader.dart';
-import 'package:music_player/core/track_repository/domain/track_repository.dart';
-import 'package:music_player/core/track_tags/domain/track_tag.dart';
-import 'package:music_player/core/track_tags/domain/track_tags_service.dart';
+import 'package:music_player/features/library/permission/domain/permission_service.dart';
+import 'package:music_player/features/settings/presentation/settings_controller.dart';
+import 'package:music_player/features/tag_playlists/domain/tag_filter.dart';
+import 'package:music_player/features/tag_playlists/domain/tag_playlist.dart';
+import 'package:music_player/features/tag_playlists/domain/tag_playlist_repository.dart';
+import 'package:music_player/features/library/loader/domain/loader_service.dart';
+import 'package:music_player/features/library/library/domain/library_repository.dart';
+import 'package:music_player/features/tags/domain/tag.dart';
+import 'package:music_player/features/tags/domain/tag_repository.dart';
 import 'package:music_player/features/tag_playlists/presentation/tag_filtering_controller.dart';
-import 'package:music_player/shared/features/track_browser/presentation/collection/track_list_view.dart';
-import 'package:music_player/shared/features/track_browser/presentation/pagination/infinite_scroll_handler.dart';
-import 'package:music_player/shared/features/track_player/presentation/track_player_context_extension.dart';
-import 'package:music_player/shared/widgets/label/label_editor.dart';
-import 'package:music_player/shared/widgets/tag/tag_selection_view.dart';
-import 'package:music_player/theme/tokens/application_dimensions.dart';
-import 'package:music_player/utils/color_utils.dart';
-import 'package:music_player/utils/storage/application_files.dart';
+import 'package:music_player/features/browser/presentation/collection/track_list_view.dart';
+import 'package:music_player/features/browser/presentation/pagination/infinite_scroll_handler.dart';
+import 'package:music_player/features/player/presentation/player_context_extension.dart';
+import 'package:music_player/shared/widgets/label_editor.dart';
+import 'package:music_player/shared/widgets/tag_selection_view.dart';
+import 'package:music_player/core/theme/dimensions.dart';
+import 'package:music_player/core/utils/color.dart';
+import 'package:music_player/core/utils/files.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 
@@ -31,7 +31,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
   static const double _minFilterHeight = 100.0;
   static const double _minTrackListHeight = 150.0;
 
-  Set<TrackTag> _tags = {};
+  Set<Tag> _tags = {};
   Set<TagPlaylist> _tagPlaylists = {};
 
   Set<String> _selectedTags = {};
@@ -46,7 +46,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
   bool _isLoading = true;
   Object? _error;
 
-  TagFilteringController? _filterController;
+  TagFilteringController? _tagFilteringController;
   InfiniteScrollHandler? _pagination;
 
   @override
@@ -60,8 +60,8 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
 
   @override
   void dispose() {
-    _filterController?.removeListener(_onFilterControllerChanged);
-    _filterController?.dispose();
+    _tagFilteringController?.removeListener(_onFilterControllerChanged);
+    _tagFilteringController?.dispose();
     _pagination?.dispose();
 
     super.dispose();
@@ -69,10 +69,10 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final filterController = _filterController;
+    final tagFilteringController = _tagFilteringController;
 
-    final tracks = filterController?.tracks ?? [];
-    final matchingPaths = filterController?.matchingPaths ?? [];
+    final tracks = tagFilteringController?.tracks ?? [];
+    final matchingPaths = tagFilteringController?.matchingPaths ?? [];
 
     return SafeArea(
       child: LayoutBuilder(
@@ -327,7 +327,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                         ),
                       ),
                     )
-                    : filterController == null
+                    : tagFilteringController == null
                       ? const SizedBox.shrink()
                       : matchingPaths.isEmpty
                         ? const Center(
@@ -342,7 +342,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                               tracks: tracks,
                               onTrackTap: (track, tracks) => context.openTrackPlayer(tracks),
                             ),
-                            if (filterController.error != null)
+                            if (tagFilteringController.error != null)
                               SliverToBoxAdapter(
                                 child: Padding(
                                   padding: const EdgeInsets.all(ApplicationDimensions.spacingMedium),
@@ -350,20 +350,20 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                                     children: [
                                       Text(
                                         'Could not load tracks: '
-                                        '${filterController.error}',
+                                        '${tagFilteringController.error}',
                                       ),
                                       const SizedBox(height: ApplicationDimensions.spacingSmall),
                                       FilledButton(
-                                        onPressed: filterController.isLoading
+                                        onPressed: tagFilteringController.isLoading
                                           ? null
-                                          : filterController.loadNextBatch,
+                                          : tagFilteringController.loadNextBatch,
                                         child: const Text('Retry'),
                                       ),
                                     ],
                                   ),
                                 ),
                               )
-                            else if (filterController.isLoading)
+                            else if (tagFilteringController.isLoading)
                               const SliverToBoxAdapter(
                                 child: Padding(
                                   padding: EdgeInsets.all(ApplicationDimensions.spacingMedium),
@@ -390,31 +390,31 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
 
     try {
       final permissionService = context.read<PermissionService>();
-      final trackRepository = context.read<TrackRepository>();
-      final trackLoader = context.read<TrackLoader>();
-      final trackTagsService = context.read<TrackTagsService>();
-      final tagPlaylistsRepository = context.read<TagPlaylistsRepository>();
+      final loaderService = context.read<LoaderService>();
+      final libraryRepository = context.read<LibraryRepository>();
+      final tagRepository = context.read<TagRepository>();
+      final tagPlaylistRepository = context.read<TagPlaylistRepository>();
 
       await permissionService.request(Permission.audio);
 
       final results = await Future.wait([
-        trackTagsService.getTags(),
-        tagPlaylistsRepository.getTagPlaylists(),
-        trackRepository.getTracks(ApplicationFiles.musicDirectory),
-        trackTagsService.getTracksTags(),
+        libraryRepository.getTracks(ApplicationFiles.musicDirectory),
+        tagRepository.getTags(),
+        tagRepository.getTracksTags(),
+        tagPlaylistRepository.getTagPlaylists(),
       ]);
 
-      final tags = results[0] as Set<TrackTag>;
-      final tagPlaylists = results[1] as Set<TagPlaylist>;
-      final paths = results[2] as Set<String>;
-      final tracksTags = results[3] as Map<String, Set<TrackTag>>;
+      final trackPaths = results[0] as Set<String>;
+      final tags = results[1] as Set<Tag>;
+      final tracksTags = results[2] as Map<String, Set<Tag>>;
+      final tagPlaylists = results[3] as Set<TagPlaylist>;
 
       if (!mounted) return;
 
       final controller = TagFilteringController(
-        trackLoader: trackLoader,
-        settingsServiceController: context.read<SettingsServiceController>(),
-        trackPaths: paths,
+        loaderService: loaderService,
+        settingsController: context.read<SettingsController>(),
+        trackPaths: trackPaths,
         tracksTags: tracksTags,
       );
 
@@ -427,8 +427,8 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
 
       controller.addListener(_onFilterControllerChanged);
 
-      _filterController?.removeListener(_onFilterControllerChanged);
-      _filterController?.dispose();
+      _tagFilteringController?.removeListener(_onFilterControllerChanged);
+      _tagFilteringController?.dispose();
       _pagination?.dispose();
 
       setState(() {
@@ -437,7 +437,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
 
         _selectedTags.removeWhere((name) => !tags.any((tag) => tag.name == name));
 
-        _filterController = controller;
+        _tagFilteringController = controller;
         _pagination = pagination;
 
         _isLoading = false;
@@ -461,15 +461,15 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
   }
 
   Future<void> _applyCurrentFilter() async {
-    final controller = _filterController;
-    if (controller == null) return;
+    final tagFilteringController = _tagFilteringController;
+    if (tagFilteringController == null) return;
 
     final filter = TagFilter(
       tags: Set<String>.of(_selectedTags),
       mode: _selectedMatchMode,
     );
 
-    await controller.applyFilter(filter);
+    await tagFilteringController.applyFilter(filter);
     if (!mounted) return;
 
     await _pagination?.loadUntilScrollable();
@@ -497,27 +497,17 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
     final normalizedName = name.trim();
 
     if (normalizedName.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Playlist name cannot be empty.')),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Playlist name cannot be empty.')));
       return false;
     }
 
     if (_tagPlaylists.any((tagPlaylist) => tagPlaylist.name == normalizedName)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('A playlist with this name already exists.'),
-        ),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('A playlist with this name already exists.')));
       return false;
     }
 
     if (_selectedTags.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Select at least one tag to create a playlist.'),
-        ),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Select at least one tag to create a playlist.')));
       return false;
     }
 
@@ -527,12 +517,12 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
       filter: filter,
     );
 
-    final tagPlaylistsRepository = context.read<TagPlaylistsRepository>();
-    await tagPlaylistsRepository.createTagPlaylist(tagPlaylist);
+    final tagPlaylistRepository = context.read<TagPlaylistRepository>();
+    await tagPlaylistRepository.createTagPlaylist(tagPlaylist);
 
     if (!mounted) return false;
 
-    final updatedTagPlaylists = await tagPlaylistsRepository.getTagPlaylists();
+    final updatedTagPlaylists = await tagPlaylistRepository.getTagPlaylists();
 
     if (!mounted) return false;
 
@@ -541,34 +531,25 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
       _tagPlaylists = updatedTagPlaylists;
     });
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Playlist "${tagPlaylist.name}" created.')),
-    );
-
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Playlist "${tagPlaylist.name}" created.')));
     return true;
   }
 
   Future<bool> _editTagPlaylist(String name, String newName, Color newColor, TagFilter newFilter) async {
-    final tagPlaylistsRepository = context.read<TagPlaylistsRepository>();
+    final tagPlaylistRepository = context.read<TagPlaylistRepository>();
     final normalizedName = newName.trim();
 
     if (normalizedName.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Playlist name cannot be empty.')),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Playlist name cannot be empty.')));
       return false;
     }
 
     if (_tagPlaylists.any((tagPlaylist) => tagPlaylist.name == normalizedName && tagPlaylist.name != name)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('A playlist with this name already exists.'),
-        ),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('A playlist with this name already exists.')));
       return false;
     }
 
-    await tagPlaylistsRepository.editTagPlaylist(
+    await tagPlaylistRepository.editTagPlaylist(
       name,
       TagPlaylist(
         name: normalizedName,
@@ -579,7 +560,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
 
     if (!mounted) return false;
 
-    final updatedTagPlaylists = await tagPlaylistsRepository.getTagPlaylists();
+    final updatedTagPlaylists = await tagPlaylistRepository.getTagPlaylists();
 
     if (!mounted) return false;
 
@@ -592,12 +573,12 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
   }
 
   Future<void> _removeTagPlaylist(String name) async {
-    final tagPlaylistsRepository = context.read<TagPlaylistsRepository>();
-    await tagPlaylistsRepository.removeTagPlaylist(name);
+    final tagPlaylistRepository = context.read<TagPlaylistRepository>();
+    await tagPlaylistRepository.removeTagPlaylist(name);
 
     if (!mounted) return;
 
-    final updatedTagPlaylists = await tagPlaylistsRepository.getTagPlaylists();
+    final updatedTagPlaylists = await tagPlaylistRepository.getTagPlaylists();
 
     if (!mounted) return;
 

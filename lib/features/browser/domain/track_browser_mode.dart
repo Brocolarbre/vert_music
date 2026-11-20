@@ -1,0 +1,4 @@
+enum TrackBrowserMode {
+  tracks,
+  folders,
+}

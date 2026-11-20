@@ -1,52 +1,52 @@
 import 'package:flutter/foundation.dart';
-import 'package:music_player/core/track_tags/domain/track_tag.dart';
-import 'package:music_player/core/track_tags/domain/track_tags_service.dart';
+import 'package:music_player/features/tags/domain/tag.dart';
+import 'package:music_player/features/tags/domain/tag_repository.dart';
 
 class TagsPageController extends ChangeNotifier {
-  final TrackTagsService tagsService;
+  final TagRepository tagRepository;
 
-  Set<TrackTag> _tags = {};
-  Map<String, Set<TrackTag>> _tracksTags = {};
+  Set<Tag> _tags = {};
+  Map<String, Set<Tag>> _tracksTags = {};
 
-  TagsPageController({required this.tagsService});
+  TagsPageController({required this.tagRepository});
 
-  Set<TrackTag> get tags => Set.unmodifiable(_tags);
-  Map<String, Set<TrackTag>> get tracksTags => Map.unmodifiable(_tracksTags);
+  Set<Tag> get tags => Set.unmodifiable(_tags);
+  Map<String, Set<Tag>> get tracksTags => Map.unmodifiable(_tracksTags);
 
   Future<void> load() async {
-    _tags = await tagsService.getTags();
-    _tracksTags = await tagsService.getTracksTags();
+    _tags = await tagRepository.getTags();
+    _tracksTags = await tagRepository.getTracksTags();
 
     notifyListeners();
   }
 
-  Future<void> createTag(TrackTag tag) async {
-    await tagsService.createTag(tag);
+  Future<void> createTag(Tag tag) async {
+    await tagRepository.createTag(tag);
     await load();
   }
 
   Future<void> removeTags(Set<String> tags) async {
-    await tagsService.removeTags(tags);
+    await tagRepository.removeTags(tags);
     await load();
   }
 
   Future<void> removeTag(String tag) async {
-    await tagsService.removeTag(tag);
+    await tagRepository.removeTag(tag);
     await load();
   }
 
-  Future<void> editTag(String tag, TrackTag newTag) async {
-    await tagsService.editTag(tag, newTag);
+  Future<void> editTag(String tag, Tag newTag) async {
+    await tagRepository.editTag(tag, newTag);
     await load();
   }
 
   Future<void> addTagsToTracks(Set<String> tags, Set<String> tracks) async {
-    await tagsService.addTagsToTracks(tags, tracks);
+    await tagRepository.addTagsToTracks(tags, tracks);
     await load();   
   }
 
   Future<void> setTagTracks(String tag, Set<String> tracks) async {
-    await tagsService.setTagTracks(tag, tracks);
+    await tagRepository.setTagTracks(tag, tracks);
     await load();
   }
 }

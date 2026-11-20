@@ -1,0 +1,75 @@
+import 'package:music_player/features/library/permission/data/permission_service_impl.dart';
+import 'package:music_player/features/library/permission/domain/permission_service.dart';
+import 'package:music_player/features/playlists/data/playlist_repository_impl.dart';
+import 'package:music_player/features/playlists/domain/playlist_repository.dart';
+import 'package:music_player/features/settings/data/settings_repository_impl.dart';
+import 'package:music_player/features/settings/domain/settings_repository.dart';
+import 'package:music_player/features/tag_playlists/data/tag_playlist_repository_impl.dart';
+import 'package:music_player/features/tag_playlists/domain/tag_playlist_repository.dart';
+import 'package:music_player/features/favorites/data/favorite_repository_impl.dart';
+import 'package:music_player/features/favorites/domain/favorite_repository.dart';
+import 'package:music_player/features/library/loader/data/loader_service_impl.dart';
+import 'package:music_player/features/library/loader/domain/loader_service.dart';
+import 'package:music_player/features/library/metadata/data/metadata_repository_impl.dart';
+import 'package:music_player/features/library/metadata/domain/metadata_repository.dart';
+import 'package:music_player/features/library/library/data/library_repository_impl.dart';
+import 'package:music_player/features/library/library/domain/library_repository.dart';
+import 'package:music_player/features/tags/data/tag_repository_impl.dart';
+import 'package:music_player/features/tags/domain/tag_repository.dart';
+import 'package:music_player/features/player/data/player_service_impl.dart';
+import 'package:music_player/features/player/domain/player_service.dart';
+import 'package:music_player/core/utils/directories.dart';
+import 'package:music_player/core/utils/files.dart';
+import 'package:path/path.dart' as p;
+
+class DependencyContainer {
+  final LibraryRepository libraryRepository;
+  final MetadataRepository metadataRepository;
+  final PlaylistRepository playlistRepository;
+  final FavoriteRepository favoriteRepository;
+  final TagRepository tagRepository;
+  final TagPlaylistRepository tagPlaylistRepository;
+  final SettingsRepository settingsRepository;
+  final LoaderService loaderService;
+  final PlayerService playerService;
+  final PermissionService permissionService;
+
+  DependencyContainer._({
+    required this.libraryRepository,
+    required this.metadataRepository,
+    required this.playlistRepository,
+    required this.favoriteRepository,
+    required this.tagRepository,
+    required this.tagPlaylistRepository,
+    required this.settingsRepository,
+    required this.loaderService,
+    required this.playerService,
+    required this.permissionService,
+  });
+
+  factory DependencyContainer.create(ApplicationDirectories directories) {
+    final libraryRepository = LibraryRepositoryImpl(cachePath: p.join(directories.cache, ApplicationFiles.libraryRepositoryCache));
+    final metadataRepository = MetadataRepositoryImpl(cachePath: p.join(directories.cache, ApplicationFiles.metadataCache), artworkCacheDirectory: p.join(directories.cache, ApplicationFiles.artworkCacheSubdirectory));
+    final playlistRepository = PlaylistRepositoryImpl(path: p.join(directories.support, ApplicationFiles.playlists));
+    final favoriteRepository = FavoriteRepositoryImpl(path: p.join(directories.support, ApplicationFiles.favorites));
+    final tagRepository = TagRepositoryImpl(tagsPath: p.join(directories.support, ApplicationFiles.tags), tracksTagsPath: p.join(directories.support, ApplicationFiles.tracksTags));
+    final tagPlaylistRepository = TagPlaylistRepositoryImpl(path: p.join(directories.support, ApplicationFiles.tagPlaylists));
+    final settingsRepository = SettingsRepositoryImpl(path: p.join(directories.support, ApplicationFiles.settings));
+    final loaderService = LoaderServiceImpl(metadataRepository: metadataRepository, tagRepository: tagRepository);
+    final playerService = PlayerServiceImpl();
+    final permissionService = PermissionServiceImpl();
+
+    return DependencyContainer._(
+      libraryRepository: libraryRepository,
+      metadataRepository: metadataRepository,
+      playlistRepository: playlistRepository,
+      tagRepository: tagRepository,
+      tagPlaylistRepository: tagPlaylistRepository,
+      favoriteRepository: favoriteRepository,
+      loaderService: loaderService,
+      playerService: playerService,
+      settingsRepository: settingsRepository,
+      permissionService: permissionService,
+    );
+  }
+}

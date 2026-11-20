@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/core/playlists_repository/domain/playlist.dart';
-import 'package:music_player/core/playlists_repository/domain/playlists_repository.dart';
-import 'package:music_player/core/settings/application/settings_service_controller.dart';
-import 'package:music_player/core/track_loader/domain/track_loader.dart';
+import 'package:music_player/features/browser/domain/track_browser_mode.dart';
+import 'package:music_player/features/playlists/domain/playlist.dart';
+import 'package:music_player/features/playlists/domain/playlist_repository.dart';
+import 'package:music_player/features/settings/presentation/settings_controller.dart';
+import 'package:music_player/features/library/loader/domain/loader_service.dart';
 import 'package:music_player/features/playlists/presentation/playlist_page.dart';
-import 'package:music_player/shared/features/track_browser/presentation/collection_section.dart';
-import 'package:music_player/shared/features/track_browser/presentation/pagination/track_batch_loader.dart';
-import 'package:music_player/shared/features/track_browser/presentation/track_browser_controller.dart';
-import 'package:music_player/shared/features/track_browser/presentation/item/collection_item_data.dart';
-import 'package:music_player/shared/features/track_browser/presentation/track_selector.dart';
-import 'package:music_player/shared/widgets/label/label_editor.dart';
-import 'package:music_player/theme/tokens/application_dimensions.dart';
-import 'package:music_player/utils/color_utils.dart';
-import 'package:music_player/utils/storage/application_files.dart';
+import 'package:music_player/features/browser/presentation/collection_section.dart';
+import 'package:music_player/features/browser/presentation/pagination/track_batch_loader.dart';
+import 'package:music_player/features/browser/presentation/item/collection_item_data.dart';
+import 'package:music_player/features/browser/presentation/track_selector.dart';
+import 'package:music_player/shared/widgets/label_editor.dart';
+import 'package:music_player/core/theme/dimensions.dart';
+import 'package:music_player/core/utils/color.dart';
+import 'package:music_player/core/utils/files.dart';
 import 'package:provider/provider.dart';
 
 class PlaylistsPage extends StatefulWidget {
@@ -44,7 +44,7 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final itemsPerRow = context.select<SettingsServiceController, int>(
+    final itemsPerRow = context.select<SettingsController, int>(
       (controller) => controller.settings.playlistsPageItemsPerRow,
     );
 
@@ -203,8 +203,8 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
         builder: (_) => ChangeNotifierProvider(
           create: (_) => TrackBatchLoader(
             tracksToLoad: playlist.tracks.toList(),
-            batchSize: context.read<SettingsServiceController>().settings.loadBatchSize,
-            trackLoader: context.read<TrackLoader>(),
+            batchSize: context.read<SettingsController>().settings.loadBatchSize,
+            loaderService: context.read<LoaderService>(),
           )..loadNextBatch(),
           child: PlaylistPage(playlist: playlist),
         ),
@@ -225,7 +225,7 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
     });
 
     try {
-      final playlistsRepository = context.read<PlaylistsRepository>();
+      final playlistsRepository = context.read<PlaylistRepository>();
       final playlists = await playlistsRepository.getPlaylists();
 
       if (!mounted) return;
@@ -282,7 +282,7 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
       tracks: tracks,
     );
 
-    final playlistsRepository = context.read<PlaylistsRepository>();
+    final playlistsRepository = context.read<PlaylistRepository>();
 
     await playlistsRepository.editPlaylist(name, newPlaylist);
     if (!mounted) return false;
@@ -324,7 +324,7 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
       tracks: tracks,
     );
 
-    final playlistsRepository = context.read<PlaylistsRepository>();
+    final playlistsRepository = context.read<PlaylistRepository>();
     await playlistsRepository.createPlaylist(playlist);
 
     if (!mounted) return false;
@@ -346,7 +346,7 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
 
     final playlistsToRemove = Set.of(playlists);
 
-    final playlistsRepository = context.read<PlaylistsRepository>();
+    final playlistsRepository = context.read<PlaylistRepository>();
     await playlistsRepository.removePlaylists(playlistsToRemove);
 
     if (!mounted) return;

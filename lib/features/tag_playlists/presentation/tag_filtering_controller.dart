@@ -1,30 +1,30 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/core/settings/application/settings_service_controller.dart';
-import 'package:music_player/core/tag_playlists_repository/domain/tag_filter.dart';
-import 'package:music_player/core/track_loader/domain/track.dart';
-import 'package:music_player/core/track_loader/domain/track_loader.dart';
-import 'package:music_player/core/track_tags/domain/track_tag.dart';
-import 'package:music_player/shared/features/track_browser/presentation/pagination/track_batch_loader.dart';
+import 'package:music_player/features/settings/presentation/settings_controller.dart';
+import 'package:music_player/features/tag_playlists/domain/tag_filter.dart';
+import 'package:music_player/features/library/loader/domain/track.dart';
+import 'package:music_player/features/library/loader/domain/loader_service.dart';
+import 'package:music_player/features/tags/domain/tag.dart';
+import 'package:music_player/features/browser/presentation/pagination/track_batch_loader.dart';
 
 class TagFilteringController extends ChangeNotifier {
-  final TrackLoader trackLoader;
-  final SettingsServiceController settingsServiceController;
+  final LoaderService loaderService;
+  final SettingsController settingsController;
 
   final Set<String> allTrackPaths;
-  final Map<String, Set<TrackTag>> tracksTags;
+  final Map<String, Set<Tag>> tracksTags;
 
   TrackBatchLoader? _batchLoader;
 
   bool _disposed = false;
 
   TagFilteringController({
-    required this.trackLoader,
-    required this.settingsServiceController,
+    required this.loaderService,
+    required this.settingsController,
     required Set<String> trackPaths,
-    required Map<String, Set<TrackTag>> tracksTags,
+    required Map<String, Set<Tag>> tracksTags,
   }) :
     allTrackPaths = Set.unmodifiable(trackPaths),
-    tracksTags = Map.unmodifiable(tracksTags.map((path, tags) => MapEntry(path, Set<TrackTag>.unmodifiable(tags))));
+    tracksTags = Map.unmodifiable(tracksTags.map((path, tags) => MapEntry(path, Set<Tag>.unmodifiable(tags))));
 
   List<Track> get tracks => _batchLoader?.tracks ?? const [];
   List<String> get matchingPaths => _batchLoader?.tracksToLoad ?? const [];
@@ -43,15 +43,15 @@ class TagFilteringController extends ChangeNotifier {
     if (_disposed) return;
 
     final matchingPaths = allTrackPaths.where((path) {
-      final tags = tracksTags[path] ?? <TrackTag>{};
+      final tags = tracksTags[path] ?? <Tag>{};
 
       return filter.matches(tags.map((tag) => tag.name));
     }).toList()..sort();
 
     final loader = TrackBatchLoader(
       tracksToLoad: matchingPaths,
-      batchSize: settingsServiceController.settings.loadBatchSize,
-      trackLoader: trackLoader,
+      batchSize: settingsController.settings.loadBatchSize,
+      loaderService: loaderService,
     );
 
     _replaceBatchLoader(loader);

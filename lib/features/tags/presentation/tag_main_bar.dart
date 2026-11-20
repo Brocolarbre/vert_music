@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/theme/tokens/application_dimensions.dart';
+import 'package:music_player/core/theme/dimensions.dart';
 
 class TagMainBar extends StatelessWidget {
   final VoidCallback onCreate;

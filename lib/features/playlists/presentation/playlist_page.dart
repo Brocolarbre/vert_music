@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/core/playlists_repository/domain/playlist.dart';
-import 'package:music_player/core/playlists_repository/domain/playlists_repository.dart';
-import 'package:music_player/shared/features/track_browser/presentation/item/track_menu_action.dart';
-import 'package:music_player/shared/features/track_browser/presentation/pagination/infinite_scroll_handler.dart';
-import 'package:music_player/shared/features/track_browser/presentation/pagination/track_batch_loader.dart';
-import 'package:music_player/shared/features/track_browser/presentation/track_list_section.dart';
-import 'package:music_player/shared/features/track_player/presentation/track_player_context_extension.dart';
-import 'package:music_player/shared/features/track_tags/presentation/edit_track_tags_page.dart';
-import 'package:music_player/theme/tokens/application_dimensions.dart';
+import 'package:music_player/features/playlists/domain/playlist.dart';
+import 'package:music_player/features/playlists/domain/playlist_repository.dart';
+import 'package:music_player/features/browser/presentation/item/track_menu_action.dart';
+import 'package:music_player/features/browser/presentation/pagination/infinite_scroll_handler.dart';
+import 'package:music_player/features/browser/presentation/pagination/track_batch_loader.dart';
+import 'package:music_player/features/browser/presentation/track_list_section.dart';
+import 'package:music_player/features/player/presentation/player_context_extension.dart';
+import 'package:music_player/features/tags/presentation/edit_track_tags_page.dart';
+import 'package:music_player/core/theme/dimensions.dart';
 import 'package:provider/provider.dart';
 
 class PlaylistPage extends StatefulWidget {
@@ -143,7 +143,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
   }
 
   Future<void> _removeTrackFromPlaylist(String trackPath) async {
-    final playlistsRepository = context.read<PlaylistsRepository>();
+    final playlistsRepository = context.read<PlaylistRepository>();
 
     try {
       await playlistsRepository.removeTrackFromPlaylist(trackPath, _playlist.name);

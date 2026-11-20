@@ -1,29 +1,29 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/application/controllers.dart';
-import 'package:music_player/application/services.dart';
-import 'package:music_player/application/main_shell.dart';
-import 'package:music_player/core/permission_service/domain/permission_service.dart';
-import 'package:music_player/core/playlists_repository/domain/playlists_repository.dart';
-import 'package:music_player/core/settings/application/settings_service_controller.dart';
-import 'package:music_player/core/settings/domain/settings_service.dart';
-import 'package:music_player/core/settings/domain/application_theme_mode.dart';
-import 'package:music_player/core/settings/presentation/application_theme_mode_extension.dart';
-import 'package:music_player/core/tag_playlists_repository/domain/tag_playlists_repository.dart';
-import 'package:music_player/core/track_favorites/domain/track_favorites_service.dart';
-import 'package:music_player/core/track_loader/domain/track_loader.dart';
-import 'package:music_player/core/track_metadata/domain/track_metadata_service.dart';
-import 'package:music_player/core/track_repository/domain/track_repository.dart';
-import 'package:music_player/core/track_tags/domain/track_tags_service.dart';
-import 'package:music_player/theme/application_theme.dart';
+import 'package:music_player/application/controller_container.dart';
+import 'package:music_player/application/dependency_container.dart';
+import 'package:music_player/application/shell.dart';
+import 'package:music_player/features/library/permission/domain/permission_service.dart';
+import 'package:music_player/features/playlists/domain/playlist_repository.dart';
+import 'package:music_player/features/settings/presentation/settings_controller.dart';
+import 'package:music_player/features/settings/domain/settings_repository.dart';
+import 'package:music_player/features/settings/domain/theme_mode.dart';
+import 'package:music_player/features/settings/presentation/theme_mode_extension.dart';
+import 'package:music_player/features/tag_playlists/domain/tag_playlist_repository.dart';
+import 'package:music_player/features/favorites/domain/favorite_repository.dart';
+import 'package:music_player/features/library/loader/domain/loader_service.dart';
+import 'package:music_player/features/library/metadata/domain/metadata_repository.dart';
+import 'package:music_player/features/library/library/domain/library_repository.dart';
+import 'package:music_player/features/tags/domain/tag_repository.dart';
+import 'package:music_player/core/theme/theme.dart';
 import 'package:provider/provider.dart';
 
 class Application extends StatelessWidget {
-  final ApplicationServices services;
-  final ApplicationControllers controllers;
+  final DependencyContainer dependencies;
+  final ControllerContainer controllers;
 
   const Application({
     super.key,
-    required this.services,
+    required this.dependencies,
     required this.controllers,
   });
 
@@ -31,21 +31,21 @@ class Application extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        Provider<TrackRepository>.value(value: services.trackRepository),
-        Provider<TrackMetadataService>.value(value: services.trackMetadataService),
-        Provider<PlaylistsRepository>.value(value: services.playlistsRepository),
-        Provider<TrackTagsService>.value(value: services.trackTagsService),
-        Provider<TrackFavoritesService>.value(value: services.trackFavoritesService),
-        Provider<TagPlaylistsRepository>.value(value: services.tagPlaylistsService),
-        Provider<TrackLoader>.value(value: services.trackLoader),
-        Provider<SettingsService>.value(value: services.settingsService),
-        Provider<PermissionService>.value(value: services.permissionService),
-        ChangeNotifierProvider.value(value: controllers.trackPlayerController),
-        ChangeNotifierProvider(create: (context) => controllers.settingsServiceController),
-        ChangeNotifierProvider(create: (context) => controllers.trackFavoritesController),
+        Provider<LibraryRepository>.value(value: dependencies.libraryRepository),
+        Provider<MetadataRepository>.value(value: dependencies.metadataRepository),
+        Provider<PlaylistRepository>.value(value: dependencies.playlistRepository),
+        Provider<TagRepository>.value(value: dependencies.tagRepository),
+        Provider<FavoriteRepository>.value(value: dependencies.favoriteRepository),
+        Provider<TagPlaylistRepository>.value(value: dependencies.tagPlaylistRepository),
+        Provider<LoaderService>.value(value: dependencies.loaderService),
+        Provider<SettingsRepository>.value(value: dependencies.settingsRepository),
+        Provider<PermissionService>.value(value: dependencies.permissionService),
+        ChangeNotifierProvider.value(value: controllers.playerController),
+        ChangeNotifierProvider(create: (context) => controllers.settingsController),
+        ChangeNotifierProvider(create: (context) => controllers.favoritesController),
         ChangeNotifierProvider(create: (context) => controllers.playerOverlayController),
       ],
-      child: Selector<SettingsServiceController, ApplicationThemeMode>(
+      child: Selector<SettingsController, ApplicationThemeMode>(
         selector: (context, controller) => controller.settings.themeMode,
         builder: (context, themeMode, child) {
           return MaterialApp(
@@ -53,7 +53,7 @@ class Application extends StatelessWidget {
             theme: ApplicationTheme.light,
             darkTheme: ApplicationTheme.dark,
             themeMode: themeMode.toThemeMode(),
-            home: const MainShell(),
+            home: const Shell(),
           );
         },
       ),

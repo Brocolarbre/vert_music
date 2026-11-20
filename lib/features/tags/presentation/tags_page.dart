@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/core/track_tags/domain/track_tag.dart';
+import 'package:music_player/features/tags/domain/tag.dart';
+import 'package:music_player/features/tags/presentation/tag_bar_state.dart';
 import 'package:music_player/features/tags/presentation/tags_page_controller.dart';
-import 'package:music_player/shared/features/track_browser/presentation/track_selector.dart';
-import 'package:music_player/shared/widgets/label/label_editor.dart';
+import 'package:music_player/features/browser/presentation/track_selector.dart';
+import 'package:music_player/shared/widgets/label_editor.dart';
 import 'package:music_player/features/tags/presentation/tag_main_bar.dart';
 import 'package:music_player/features/tags/presentation/tag_selection_bar.dart';
-import 'package:music_player/shared/widgets/tag/tag_selection_view.dart';
-import 'package:music_player/theme/tokens/application_dimensions.dart';
-import 'package:music_player/utils/color_utils.dart';
-import 'package:music_player/utils/storage/application_files.dart';
+import 'package:music_player/shared/widgets/tag_selection_view.dart';
+import 'package:music_player/core/theme/dimensions.dart';
+import 'package:music_player/core/utils/color.dart';
+import 'package:music_player/core/utils/files.dart';
 import 'package:provider/provider.dart';
 
 class TagsPage extends StatefulWidget {
@@ -16,13 +17,6 @@ class TagsPage extends StatefulWidget {
 
   @override
   State<TagsPage> createState() => _TagsPage();
-}
-
-enum TagBarState {
-  main,
-  creation,
-  edition,
-  selection,
 }
 
 class _TagsPage extends State<TagsPage> {
@@ -61,7 +55,7 @@ class _TagsPage extends State<TagsPage> {
                   return LabelEditor(
                     onConfirm: (name, color) async {
                       final String colorCode = ColorUtils.colorToHexadecimal(color);
-                      await state.createTag(TrackTag(name: name, color: colorCode));
+                      await state.createTag(Tag(name: name, color: colorCode));
                       if (!mounted) return false;
 
                       setState(() {
@@ -81,7 +75,7 @@ class _TagsPage extends State<TagsPage> {
                   return LabelEditor(
                     onConfirm: (name, color) async {
                       final String colorCode = ColorUtils.colorToHexadecimal(color);
-                      await state.editTag(_selectedTags.first, TrackTag(name: name, color: colorCode));
+                      await state.editTag(_selectedTags.first, Tag(name: name, color: colorCode));
                       
                       setState(() {
                         _tagBarState = TagBarState.main;

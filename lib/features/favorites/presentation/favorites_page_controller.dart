@@ -1,16 +1,16 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:music_player/core/settings/application/settings_service_controller.dart';
-import 'package:music_player/core/track_favorites/application/track_favorites_controller.dart';
-import 'package:music_player/core/track_loader/domain/track_loader.dart';
-import 'package:music_player/shared/features/track_browser/presentation/pagination/infinite_scroll_handler.dart';
-import 'package:music_player/shared/features/track_browser/presentation/pagination/track_batch_loader.dart';
+import 'package:music_player/features/settings/presentation/settings_controller.dart';
+import 'package:music_player/features/favorites/presentation/favorites_controller.dart';
+import 'package:music_player/features/library/loader/domain/loader_service.dart';
+import 'package:music_player/features/browser/presentation/pagination/infinite_scroll_handler.dart';
+import 'package:music_player/features/browser/presentation/pagination/track_batch_loader.dart';
 
 class FavoritesPageController extends ChangeNotifier {
-  final TrackFavoritesController favoritesController;
-  final SettingsServiceController settingsServiceController;
-  final TrackLoader trackLoader;
+  final FavoritesController favoritesController;
+  final SettingsController settingsController;
+  final LoaderService loaderService;
 
   TrackBatchLoader? _loader;
   late final InfiniteScrollHandler _pagination;
@@ -26,8 +26,8 @@ class FavoritesPageController extends ChangeNotifier {
 
   FavoritesPageController({
     required this.favoritesController,
-    required this.settingsServiceController,
-    required this.trackLoader,
+    required this.settingsController,
+    required this.loaderService,
   }) {
     _pagination = InfiniteScrollHandler(
       isLoading: () => _isInitializing || (_loader?.isLoading ?? false),
@@ -82,7 +82,7 @@ class FavoritesPageController extends ChangeNotifier {
     try {
       if (generation != _loaderGeneration) return;
 
-      await _createLoader(_knownFavorites, settingsServiceController.settings.loadBatchSize);
+      await _createLoader(_knownFavorites, settingsController.settings.loadBatchSize);
 
       notifyListeners();
 
@@ -123,7 +123,7 @@ class FavoritesPageController extends ChangeNotifier {
         return;
       }
 
-      await _createLoader(_knownFavorites, settingsServiceController.settings.loadBatchSize);
+      await _createLoader(_knownFavorites, settingsController.settings.loadBatchSize);
 
       _isInitializing = false;
       notifyListeners();
@@ -168,7 +168,7 @@ class FavoritesPageController extends ChangeNotifier {
 
       await _createLoader(
         _knownFavorites,
-        settingsServiceController.settings.loadBatchSize,
+        settingsController.settings.loadBatchSize,
       );
 
       if (generation != _loaderGeneration) return;
@@ -200,7 +200,7 @@ class FavoritesPageController extends ChangeNotifier {
     final newLoader = TrackBatchLoader(
       tracksToLoad: paths,
       batchSize: batchSize,
-      trackLoader: trackLoader,
+      loaderService: loaderService,
     );
 
     _loader = newLoader;

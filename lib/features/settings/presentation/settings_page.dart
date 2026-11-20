@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/core/settings/application/settings_service_controller.dart';
-import 'package:music_player/core/settings/domain/application_theme_mode.dart';
-import 'package:music_player/theme/tokens/application_colors.dart';
-import 'package:music_player/theme/tokens/application_dimensions.dart';
+import 'package:music_player/features/settings/presentation/settings_controller.dart';
+import 'package:music_player/features/settings/domain/theme_mode.dart';
+import 'package:music_player/core/theme/colors.dart';
+import 'package:music_player/core/theme/dimensions.dart';
 import 'package:provider/provider.dart';
 
 class SettingsPage extends StatefulWidget {
@@ -15,7 +15,7 @@ class SettingsPage extends StatefulWidget {
 class _SettingsPageState extends State<SettingsPage> {
   @override
   Widget build(BuildContext context) {
-    final settings = context.watch<SettingsServiceController>().settings;
+    final settings = context.watch<SettingsController>().settings;
     
     return Scaffold(
       appBar: AppBar(
@@ -34,7 +34,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ).toList(),
               onChanged: (value) {
                 if (value != null) {
-                  context.read<SettingsServiceController>().setThemeMode(value);
+                  context.read<SettingsController>().setThemeMode(value);
                 }
               },
             ),
@@ -51,7 +51,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ).toList(),
               onChanged: (value) {
                 if (value != null) {
-                  context.read<SettingsServiceController>().setLoadBatchSize(value);
+                  context.read<SettingsController>().setLoadBatchSize(value);
                 }
               },
             ),
