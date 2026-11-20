@@ -8,7 +8,7 @@ class TagsPageController extends ChangeNotifier {
   Set<TrackTag> _tags = {};
   Map<String, Set<TrackTag>> _tracksTags = {};
 
-  TagsPageController({ required this.tagsService });
+  TagsPageController({required this.tagsService});
 
   Set<TrackTag> get tags => Set.unmodifiable(_tags);
   Map<String, Set<TrackTag>> get tracksTags => Map.unmodifiable(_tracksTags);
@@ -22,43 +22,31 @@ class TagsPageController extends ChangeNotifier {
 
   Future<void> createTag(TrackTag tag) async {
     await tagsService.createTag(tag);
-    _tags = await tagsService.getTags();
-
-    notifyListeners();
+    await load();
   }
 
   Future<void> removeTags(Set<String> tags) async {
     await tagsService.removeTags(tags);
-    _tags = await tagsService.getTags();
-
-    notifyListeners();
+    await load();
   }
 
   Future<void> removeTag(String tag) async {
     await tagsService.removeTag(tag);
-    _tags = await tagsService.getTags();
-
-    notifyListeners();
+    await load();
   }
 
   Future<void> editTag(String tag, TrackTag newTag) async {
     await tagsService.editTag(tag, newTag);
-    _tags = await tagsService.getTags();
-
-    notifyListeners();
+    await load();
   }
 
   Future<void> addTagsToTracks(Set<String> tags, Set<String> tracks) async {
     await tagsService.addTagsToTracks(tags, tracks);
-
-    _tracksTags = await tagsService.getTracksTags();
-    notifyListeners();    
+    await load();   
   }
 
   Future<void> setTagTracks(String tag, Set<String> tracks) async {
     await tagsService.setTagTracks(tag, tracks);
-
-    _tracksTags = await tagsService.getTracksTags();
-    notifyListeners();
+    await load();
   }
 }

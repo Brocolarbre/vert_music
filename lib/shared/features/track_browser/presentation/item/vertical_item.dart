@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/shared/features/track_browser/domain/collection_item_data.dart';
+import 'package:music_player/shared/features/track_browser/presentation/item/collection_item_data.dart';
 import 'package:music_player/shared/features/track_browser/presentation/item/item_card.dart';
 import 'package:music_player/shared/features/track_browser/presentation/item/item_description.dart';
 import 'package:music_player/theme/tokens/application_dimensions.dart';

@@ -1,4 +1,4 @@
-import 'package:music_player/utils/permission/permission_denied_exception.dart';
+import 'package:music_player/core/permission_service/domain/permission_denied_exception.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 abstract final class PermissionUtils {

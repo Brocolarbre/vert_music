@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:music_player/core/permission_service/domain/permission_service.dart';
 import 'package:music_player/core/settings/application/settings_service_controller.dart';
+import 'package:music_player/core/settings/domain/collection_list_item_type.dart';
 import 'package:music_player/core/track_loader/domain/track.dart';
 import 'package:music_player/core/track_loader/domain/track_loader.dart';
 import 'package:music_player/core/track_repository/domain/track_directory.dart';
 import 'package:music_player/core/track_repository/domain/track_repository.dart';
 import 'package:music_player/shared/features/track_browser/domain/collection_sorting.dart';
-import 'package:music_player/shared/features/track_browser/domain/track_menu_action.dart';
+import 'package:music_player/shared/features/track_browser/presentation/item/track_menu_action.dart';
 import 'package:music_player/shared/features/track_browser/domain/track_sorting.dart';
 import 'package:music_player/shared/features/track_browser/presentation/collection_section.dart';
 import 'package:music_player/shared/features/track_browser/presentation/pagination/infinite_scroll_handler.dart';
 import 'package:music_player/shared/features/track_browser/presentation/track_browser_controller.dart';
-import 'package:music_player/shared/features/track_browser/domain/collection_item_data.dart';
+import 'package:music_player/shared/features/track_browser/presentation/item/collection_item_data.dart';
 import 'package:music_player/shared/features/track_browser/presentation/track_list_section.dart';
 import 'package:music_player/shared/features/track_player/domain/track_list.dart';
 import 'package:music_player/shared/features/track_tags/presentation/edit_track_tags_page.dart';
@@ -19,11 +21,6 @@ import 'package:music_player/theme/tokens/application_colors.dart';
 import 'package:music_player/theme/tokens/application_dimensions.dart';
 import 'package:path/path.dart' as p;
 import 'package:provider/provider.dart';
-
-enum CollectionListItemType {
-  horizontal,
-  vertical,
-}
 
 class TrackBrowser extends StatelessWidget {
   final String path;
@@ -51,6 +48,7 @@ class TrackBrowser extends StatelessWidget {
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (_) => TrackBrowserController(
+        permissionService: context.read<PermissionService>(),
         trackRepository: context.read<TrackRepository>(),
         trackLoader: context.read<TrackLoader>(),
         settingsServiceController: context.read<SettingsServiceController>(),

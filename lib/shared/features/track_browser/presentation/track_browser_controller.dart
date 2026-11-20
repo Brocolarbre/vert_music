@@ -1,11 +1,13 @@
 import 'package:flutter/foundation.dart';
+import 'package:music_player/core/permission_service/domain/permission_service.dart';
 import 'package:music_player/core/settings/application/settings_service_controller.dart';
 import 'package:music_player/core/track_loader/domain/track.dart';
 import 'package:music_player/core/track_loader/domain/track_loader.dart';
 import 'package:music_player/core/track_repository/domain/track_directory.dart';
 import 'package:music_player/core/track_repository/domain/track_repository.dart';
 import 'package:music_player/shared/features/track_browser/presentation/pagination/track_batch_loader.dart';
-import 'package:music_player/utils/permission/permission_denied_exception.dart';
+import 'package:music_player/core/permission_service/domain/permission_denied_exception.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 enum TrackBrowserMode {
   tracks,
@@ -13,6 +15,7 @@ enum TrackBrowserMode {
 }
 
 class TrackBrowserController extends ChangeNotifier {
+  final PermissionService permissionService;
   final TrackRepository trackRepository;
   final TrackLoader trackLoader;
   final SettingsServiceController settingsServiceController;
@@ -34,6 +37,7 @@ class TrackBrowserController extends ChangeNotifier {
   final List<String> _history = [];
 
   TrackBrowserController({
+    required this.permissionService,
     required this.trackRepository,
     required this.trackLoader,
     required this.settingsServiceController,
@@ -129,6 +133,8 @@ class TrackBrowserController extends ChangeNotifier {
     notifyListeners();
 
     try {
+      await permissionService.request(Permission.audio);
+
       final directory = await trackRepository.getDirectories(path);
 
       if (_disposed || generationToken != _generationToken) return false;

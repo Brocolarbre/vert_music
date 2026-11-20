@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:music_player/core/settings/domain/collection_list_item_type.dart';
 import 'package:music_player/core/settings/domain/settings.dart';
 import 'package:music_player/core/settings/domain/settings_service.dart';
-import 'package:music_player/shared/features/track_browser/presentation/track_browser.dart';
+import 'package:music_player/core/settings/domain/application_theme_mode.dart';
 
 class SettingsServiceController extends ChangeNotifier {
   final SettingsService _settingsService;
@@ -32,7 +33,7 @@ class SettingsServiceController extends ChangeNotifier {
     await _save();
   }
 
-  Future<void> setThemeMode(ThemeMode value) async {
+  Future<void> setThemeMode(ApplicationThemeMode value) async {
     _settings = _settings.copyWith(themeMode: value);
     await _save();
   }

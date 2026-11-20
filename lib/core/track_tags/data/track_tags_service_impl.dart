@@ -65,7 +65,7 @@ class TrackTagsServiceImpl implements TrackTagsService {
 
   @override
   Future<void> removeTrackTag(String track, String tag) async {
-    removeTrackTags(track, {tag});
+    await removeTrackTags(track, {tag});
   }
 
   @override

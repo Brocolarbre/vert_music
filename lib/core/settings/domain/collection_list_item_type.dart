@@ -1,0 +1,4 @@
+enum CollectionListItemType {
+  horizontal,
+  vertical,
+}

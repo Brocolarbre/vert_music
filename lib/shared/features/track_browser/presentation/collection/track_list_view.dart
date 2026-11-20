@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/core/track_loader/domain/track.dart';
-import 'package:music_player/shared/features/track_browser/domain/track_menu_action.dart';
+import 'package:music_player/shared/features/track_browser/presentation/item/track_menu_action.dart';
 import 'package:music_player/shared/features/track_browser/presentation/item/track_item.dart';
 import 'package:music_player/shared/features/track_player/domain/track_list.dart';
 

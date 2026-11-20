@@ -1,6 +1,6 @@
 import 'package:music_player/application/controllers.dart';
 import 'package:music_player/application/services.dart';
-import 'package:music_player/shared/features/track_player/presentation/track_audio_handler.dart';
+import 'package:music_player/core/infrastructure/track_audio_handler.dart';
 import 'package:music_player/utils/storage/application_directories.dart';
 
 class ApplicationDependencies {

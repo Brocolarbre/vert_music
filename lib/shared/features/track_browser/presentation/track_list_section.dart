@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:music_player/core/settings/application/settings_service_controller.dart';
 import 'package:music_player/core/track_loader/domain/track.dart';
 import 'package:music_player/core/track_loader/domain/track_loader.dart';
-import 'package:music_player/shared/features/track_browser/domain/track_menu_action.dart';
+import 'package:music_player/shared/features/track_browser/presentation/item/track_menu_action.dart';
 import 'package:music_player/shared/features/track_browser/domain/track_sorting.dart';
 import 'package:music_player/shared/features/track_browser/presentation/collection/track_list_view.dart';
 import 'package:music_player/shared/features/track_browser/presentation/search_page.dart';

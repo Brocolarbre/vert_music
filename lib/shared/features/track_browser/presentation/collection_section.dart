@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/shared/features/track_browser/domain/collection_item_data.dart';
+import 'package:music_player/core/settings/domain/collection_list_item_type.dart';
+import 'package:music_player/shared/features/track_browser/presentation/item/collection_item_data.dart';
 import 'package:music_player/shared/features/track_browser/domain/collection_sorting.dart';
 import 'package:music_player/shared/features/track_browser/presentation/collection/collection_grid_view.dart';
 import 'package:music_player/shared/features/track_browser/presentation/collection/collection_list_view.dart';
-import 'package:music_player/shared/features/track_browser/presentation/track_browser.dart';
 import 'package:music_player/theme/tokens/application_dimensions.dart';
 
 enum CollectionViewType {
@@ -111,7 +111,7 @@ class _CollectionSectionState<T> extends State<CollectionSection<T>> {
                         icon: Icon(
                           switch (_sorting) {
                             CollectionSorting.alphabeticalAscending || CollectionSorting.alphabeticalDescending => Icons.sort_by_alpha,
-                            CollectionSorting.trackCountAscending || CollectionSorting.trackCountDescending => Icons.timer,
+                            CollectionSorting.trackCountAscending || CollectionSorting.trackCountDescending => Icons.format_list_numbered_rounded,
                           },
                         ),
                         itemBuilder: (context) => [
@@ -142,7 +142,7 @@ class _CollectionSectionState<T> extends State<CollectionSection<T>> {
         children: [
           Expanded(child: Text(label)),
           if (sorting == _sorting)
-            const Icon(Icons.check, size: ApplicationDimensions.iconSmall),
+            const Icon(Icons.check_rounded, size: ApplicationDimensions.iconSmall),
         ],
       ),
     );

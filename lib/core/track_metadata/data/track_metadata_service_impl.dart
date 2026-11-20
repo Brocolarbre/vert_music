@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:music_player/core/track_metadata/data/track_artwork_cache_data_source.dart';
 import 'package:music_player/core/track_metadata/data/track_metadata_cache_data_source.dart';
@@ -82,7 +83,7 @@ class TrackMetadataServiceImpl implements TrackMetadataService {
 
     if (!await file.exists()) {
       final byteData = await rootBundle.load('assets/icons/placeholder_artwork.png');
-      file.writeAsBytes(byteData.buffer.asUint8List(byteData.offsetInBytes, byteData.lengthInBytes));
+      await file.writeAsBytes(byteData.buffer.asUint8List(byteData.offsetInBytes, byteData.lengthInBytes));
     }
 
     return file.path;
@@ -172,6 +173,9 @@ class TrackMetadataServiceImpl implements TrackMetadataService {
 
     final snapshot = Map<String, TrackMetadata>.from(_cache.data());
 
-    _pendingWrites = _pendingWrites.then((_) => _persistentDataSource.save(cachePath, snapshot));
+    _pendingWrites = _pendingWrites.catchError((error, stackTrace) {
+      debugPrint('[TrackMetadataService] Failed to save cache at "$cachePath": $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }).then((_) => _persistentDataSource.save(cachePath, snapshot));
   }
 }

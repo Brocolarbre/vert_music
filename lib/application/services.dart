@@ -1,3 +1,5 @@
+import 'package:music_player/core/permission_service/data/permission_service_impl.dart';
+import 'package:music_player/core/permission_service/domain/permission_service.dart';
 import 'package:music_player/core/playlists_repository/data/playlists_repository_impl.dart';
 import 'package:music_player/core/playlists_repository/domain/playlists_repository.dart';
 import 'package:music_player/core/settings/data/settings_service_impl.dart';
@@ -30,6 +32,7 @@ class ApplicationServices {
   final TrackLoader trackLoader;
   final TrackPlayerService trackPlayerService;
   final SettingsService settingsService;
+  final PermissionService permissionService;
 
   ApplicationServices._({
     required this.trackRepository,
@@ -41,6 +44,7 @@ class ApplicationServices {
     required this.trackLoader,
     required this.trackPlayerService,
     required this.settingsService,
+    required this.permissionService,
   });
 
   factory ApplicationServices.create(ApplicationDirectories directories) {
@@ -53,6 +57,7 @@ class ApplicationServices {
     final trackLoader = TrackLoaderImpl(metadataService: trackMetadataService, tagsService: trackTagsService);
     final trackPlayerService = TrackPlayerServiceImpl();
     final settingsService = SettingsServiceImpl(path: p.join(directories.support, ApplicationFiles.settings));
+    final permissionService = PermissionServiceImpl();
 
     return ApplicationServices._(
       trackRepository: trackRepository,
@@ -64,6 +69,7 @@ class ApplicationServices {
       trackLoader: trackLoader,
       trackPlayerService: trackPlayerService,
       settingsService: settingsService,
+      permissionService: permissionService,
     );
   }
 }

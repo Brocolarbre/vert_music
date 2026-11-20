@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:music_player/core/permission_service/domain/permission_service.dart';
 import 'package:music_player/core/settings/application/settings_service_controller.dart';
 import 'package:music_player/core/tag_playlists_repository/domain/tag_filter.dart';
 import 'package:music_player/core/tag_playlists_repository/domain/tag_playlist.dart';
@@ -16,6 +17,7 @@ import 'package:music_player/shared/widgets/tag/tag_selection_view.dart';
 import 'package:music_player/theme/tokens/application_dimensions.dart';
 import 'package:music_player/utils/color_utils.dart';
 import 'package:music_player/utils/storage/application_files.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 
 class TagPlaylistsPage extends StatefulWidget {
@@ -175,8 +177,9 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                       Expanded(
                         child: LabelEditor(
                           onConfirm: (name, color) async {
+                            final bool success;
                             if (_isCreatingTagPlaylist) {
-                              await _createTagPlaylist(
+                              success = await _createTagPlaylist(
                                 name,
                                 color,
                                 TagFilter(
@@ -185,7 +188,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                                 ),
                               );
                             } else {
-                              await _editTagPlaylist(
+                              success = await _editTagPlaylist(
                                 _activePlaylist!,
                                 name,
                                 color,
@@ -196,12 +199,14 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                               );
                             }
           
-                            if (!mounted) return;
+                            if (!success || !mounted) return false;
           
                             setState(() {
                               _isCreatingTagPlaylist = false;
                               _isEditingTagPlaylist = false;
                             });
+
+                            return true;
                           },
                           onCancel: () {
                             setState(() {
@@ -218,8 +223,8 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                           },
                           name: _isEditingTagPlaylist ? _activePlaylist! : null,
                           color: _isEditingTagPlaylist
-                              ? ColorUtils.hexadecimalToColor(_getTagPlaylistFromName(_activePlaylist!).color)
-                              : null,
+                            ? ColorUtils.hexadecimalToColor(_getTagPlaylistFromName(_activePlaylist!).color)
+                            : null,
                           hint: 'Tag playlist name',
                         ),
                       ),
@@ -384,10 +389,13 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
     });
 
     try {
+      final permissionService = context.read<PermissionService>();
       final trackRepository = context.read<TrackRepository>();
       final trackLoader = context.read<TrackLoader>();
       final trackTagsService = context.read<TrackTagsService>();
       final tagPlaylistsRepository = context.read<TagPlaylistsRepository>();
+
+      await permissionService.request(Permission.audio);
 
       final results = await Future.wait([
         trackTagsService.getTags(),
@@ -485,14 +493,14 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
     return _tagPlaylists.firstWhere((tagPlaylist) => tagPlaylist.name == name);
   }
 
-  Future<void> _createTagPlaylist(String name, Color color, TagFilter filter) async {
+  Future<bool> _createTagPlaylist(String name, Color color, TagFilter filter) async {
     final normalizedName = name.trim();
 
     if (normalizedName.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Playlist name cannot be empty.')),
       );
-      return;
+      return false;
     }
 
     if (_tagPlaylists.any((tagPlaylist) => tagPlaylist.name == normalizedName)) {
@@ -501,7 +509,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
           content: Text('A playlist with this name already exists.'),
         ),
       );
-      return;
+      return false;
     }
 
     if (_selectedTags.isEmpty) {
@@ -510,7 +518,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
           content: Text('Select at least one tag to create a playlist.'),
         ),
       );
-      return;
+      return false;
     }
 
     final tagPlaylist = TagPlaylist(
@@ -522,11 +530,11 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
     final tagPlaylistsRepository = context.read<TagPlaylistsRepository>();
     await tagPlaylistsRepository.createTagPlaylist(tagPlaylist);
 
-    if (!mounted) return;
+    if (!mounted) return false;
 
     final updatedTagPlaylists = await tagPlaylistsRepository.getTagPlaylists();
 
-    if (!mounted) return;
+    if (!mounted) return false;
 
     setState(() {
       _activePlaylist = tagPlaylist.name;
@@ -536,9 +544,11 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('Playlist "${tagPlaylist.name}" created.')),
     );
+
+    return true;
   }
 
-  Future<void> _editTagPlaylist(String name, String newName, Color newColor, TagFilter newFilter) async {
+  Future<bool> _editTagPlaylist(String name, String newName, Color newColor, TagFilter newFilter) async {
     final tagPlaylistsRepository = context.read<TagPlaylistsRepository>();
     final normalizedName = newName.trim();
 
@@ -546,7 +556,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Playlist name cannot be empty.')),
       );
-      return;
+      return false;
     }
 
     if (_tagPlaylists.any((tagPlaylist) => tagPlaylist.name == normalizedName && tagPlaylist.name != name)) {
@@ -555,7 +565,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
           content: Text('A playlist with this name already exists.'),
         ),
       );
-      return;
+      return false;
     }
 
     await tagPlaylistsRepository.editTagPlaylist(
@@ -567,16 +577,18 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
       ),
     );
 
-    if (!mounted) return;
+    if (!mounted) return false;
 
     final updatedTagPlaylists = await tagPlaylistsRepository.getTagPlaylists();
 
-    if (!mounted) return;
+    if (!mounted) return false;
 
     setState(() {
       _tagPlaylists = updatedTagPlaylists;
       _activePlaylist = normalizedName;
     });
+
+    return true;
   }
 
   Future<void> _removeTagPlaylist(String name) async {

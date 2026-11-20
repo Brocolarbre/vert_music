@@ -62,11 +62,13 @@ class _TagsPage extends State<TagsPage> {
                     onConfirm: (name, color) async {
                       final String colorCode = ColorUtils.colorToHexadecimal(color);
                       await state.createTag(TrackTag(name: name, color: colorCode));
-                      if (!mounted) return;
+                      if (!mounted) return false;
 
                       setState(() {
                         _tagBarState = TagBarState.main;
                       });
+
+                      return true;
                     },
                     onCancel: () {
                       setState(() {
@@ -77,14 +79,16 @@ class _TagsPage extends State<TagsPage> {
                   );
                 case TagBarState.edition:
                   return LabelEditor(
-                    onConfirm: (name, color) {
+                    onConfirm: (name, color) async {
                       final String colorCode = ColorUtils.colorToHexadecimal(color);
-                      state.editTag(_selectedTags.first, TrackTag(name: name, color: colorCode));
+                      await state.editTag(_selectedTags.first, TrackTag(name: name, color: colorCode));
                       
                       setState(() {
                         _tagBarState = TagBarState.main;
                         _selectedTags.clear();
                       });
+
+                      return true;
                     },
                     onCancel: () {
                       setState(() {

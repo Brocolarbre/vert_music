@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:music_player/core/settings/domain/collection_list_item_type.dart';
 import 'package:music_player/core/settings/domain/settings.dart';
-import 'package:music_player/shared/features/track_browser/presentation/track_browser.dart';
+import 'package:music_player/core/settings/domain/application_theme_mode.dart';
 
 class SettingsMapper {
   static Map<String, dynamic> toJson(Settings settings) => {
@@ -32,8 +32,8 @@ class SettingsMapper {
     );
   }
 
-  static ThemeMode jsonToThemeMode(String? value) {
-    return ThemeMode.values.firstWhere(
+  static ApplicationThemeMode jsonToThemeMode(String? value) {
+    return ApplicationThemeMode.values.firstWhere(
       (element) => element.name == value,
       orElse: () => Settings.defaultThemeMode,
     );

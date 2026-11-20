@@ -7,7 +7,7 @@ import 'package:music_player/features/playlists/presentation/playlist_page.dart'
 import 'package:music_player/shared/features/track_browser/presentation/collection_section.dart';
 import 'package:music_player/shared/features/track_browser/presentation/pagination/track_batch_loader.dart';
 import 'package:music_player/shared/features/track_browser/presentation/track_browser_controller.dart';
-import 'package:music_player/shared/features/track_browser/domain/collection_item_data.dart';
+import 'package:music_player/shared/features/track_browser/presentation/item/collection_item_data.dart';
 import 'package:music_player/shared/features/track_browser/presentation/track_selector.dart';
 import 'package:music_player/shared/widgets/label/label_editor.dart';
 import 'package:music_player/theme/tokens/application_dimensions.dart';
@@ -145,18 +145,22 @@ class _PlaylistsPageState extends State<PlaylistsPage> {
                 LabelEditor(
                   onConfirm: (name, color) async {
                     if (_isCreatingPlaylist) {
-                      if (!await _createPlaylist(name, color, Set<String>.unmodifiable(_selectedTracks))) return;
+                      final success = await _createPlaylist(name, color, Set<String>.unmodifiable(_selectedTracks));
+                      if (!success) return false;
                     } else if (_isEditingPlaylist) {
-                      if (!await _editPlaylist(_selectedPlaylists.first, name, color, Set<String>.unmodifiable(_selectedTracks))) return;
+                      final success = await _editPlaylist(_selectedPlaylists.first, name, color, Set<String>.unmodifiable(_selectedTracks));
+                      if (!success) return false;
                     }
                     
-                    if (!mounted) return;
+                    if (!mounted) return false;
 
                     setState(() {
                       _isCreatingPlaylist = false;
                       _isEditingPlaylist = false;
                       _selectedTracks.clear();
                     });
+
+                    return true;
                   },
                   onCancel: () {
                     setState(() {

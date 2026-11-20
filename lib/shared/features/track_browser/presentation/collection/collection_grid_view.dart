@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
-import 'package:music_player/shared/features/track_browser/domain/collection_item_data.dart';
+import 'package:music_player/shared/features/track_browser/presentation/item/collection_item_data.dart';
 import 'package:music_player/shared/features/track_browser/presentation/item/vertical_item.dart';
 import 'package:music_player/theme/tokens/application_dimensions.dart';
 

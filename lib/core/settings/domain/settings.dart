@@ -1,16 +1,16 @@
-import 'package:flutter/material.dart';
-import 'package:music_player/shared/features/track_browser/presentation/track_browser.dart';
+import 'package:music_player/core/settings/domain/collection_list_item_type.dart';
+import 'package:music_player/core/settings/domain/application_theme_mode.dart';
 
 class Settings {
   static const int defaultLoadBatchSize = 15;
   static const int defaultPlaylistsPageItemsPerRow = 3;
   static const CollectionListItemType defaultCollectionListItemType = CollectionListItemType.vertical;
-  static const ThemeMode defaultThemeMode = ThemeMode.system;
+  static const ApplicationThemeMode defaultThemeMode = ApplicationThemeMode.system;
 
   final int loadBatchSize;
   final int playlistsPageItemsPerRow;
   final CollectionListItemType collectionListItemType;
-  final ThemeMode themeMode;
+  final ApplicationThemeMode themeMode;
 
   Settings({
     required this.loadBatchSize,
@@ -31,7 +31,7 @@ class Settings {
     int? loadBatchSize,
     int? playlistsPageItemsPerRow,
     CollectionListItemType? collectionListItemType,
-    ThemeMode? themeMode,
+    ApplicationThemeMode? themeMode,
   }) {
     return Settings(
       loadBatchSize: loadBatchSize ?? this.loadBatchSize,

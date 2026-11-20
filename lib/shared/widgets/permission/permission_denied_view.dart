@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/theme/tokens/application_dimensions.dart';
-import 'package:music_player/utils/permission/permission_denied_exception.dart';
-import 'package:music_player/utils/permission/permission_utils.dart';
+import 'package:music_player/core/permission_service/domain/permission_denied_exception.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 class PermissionDeniedView extends StatelessWidget {
   final String title;
@@ -50,7 +50,7 @@ class PermissionDeniedView extends StatelessWidget {
             if (permanentlyDenied) ...[
               FilledButton.icon(
                 onPressed: () async {
-                  await PermissionUtils.openSettings();
+                  await openAppSettings();
                 },
                 icon: const Icon(Icons.settings_outlined),
                 label: const Text('Open settings'),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/core/playlists_repository/domain/playlist.dart';
 import 'package:music_player/core/playlists_repository/domain/playlists_repository.dart';
-import 'package:music_player/shared/features/track_browser/domain/track_menu_action.dart';
+import 'package:music_player/shared/features/track_browser/presentation/item/track_menu_action.dart';
 import 'package:music_player/shared/features/track_browser/presentation/pagination/infinite_scroll_handler.dart';
 import 'package:music_player/shared/features/track_browser/presentation/pagination/track_batch_loader.dart';
 import 'package:music_player/shared/features/track_browser/presentation/track_list_section.dart';

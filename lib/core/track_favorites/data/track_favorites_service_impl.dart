@@ -13,7 +13,7 @@ class TrackFavoritesServiceImpl implements TrackFavoritesService {
   @override
   Future<Set<String>> getFavorites() async {
     await _load();
-    return _favorites;
+    return Set.unmodifiable(_favorites);
   }
 
   @override

@@ -30,8 +30,6 @@ class TrackRepositoryImpl implements TrackRepository {
   Future<Set<String>> getTracks(String path) async {
     await _initialize();
 
-    await PermissionUtils.requestPermission(Permission.audio);
-
     final cached = _trackCache.get(path);
     if (cached != null) {
       return cached;
@@ -46,8 +44,6 @@ class TrackRepositoryImpl implements TrackRepository {
   @override
   Future<TrackDirectory> getDirectories(String path) async {
     await _initialize();
-
-    await PermissionUtils.requestPermission(Permission.audio);
     
     final cached = _directoryCache.get(path);
     if (cached != null) {

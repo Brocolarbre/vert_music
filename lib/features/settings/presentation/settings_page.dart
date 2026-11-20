@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/core/settings/application/settings_service_controller.dart';
+import 'package:music_player/core/settings/domain/application_theme_mode.dart';
 import 'package:music_player/theme/tokens/application_colors.dart';
 import 'package:music_player/theme/tokens/application_dimensions.dart';
 import 'package:provider/provider.dart';
@@ -23,10 +24,10 @@ class _SettingsPageState extends State<SettingsPage> {
       body: Column(
         children: [
           _buildSettingsListTile(
-            widget: DropdownButton<ThemeMode>(
+            widget: DropdownButton<ApplicationThemeMode>(
               value: settings.themeMode,
-              items: ThemeMode.values.map(
-                (themeMode) => DropdownMenuItem<ThemeMode>(
+              items: ApplicationThemeMode.values.map(
+                (themeMode) => DropdownMenuItem<ApplicationThemeMode>(
                   value: themeMode,
                   child: Text(themeMode.name[0].toUpperCase() + themeMode.name.substring(1)),
                   )
