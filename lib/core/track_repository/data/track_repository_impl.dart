@@ -5,8 +5,6 @@ import 'package:music_player/core/track_repository/data/track_repository_data_so
 import 'package:music_player/core/track_repository/domain/track_directory.dart';
 import 'package:music_player/core/track_repository/domain/track_repository.dart';
 import 'package:music_player/utils/cache.dart';
-import 'package:music_player/utils/permission/permission_utils.dart';
-import 'package:permission_handler/permission_handler.dart';
 
 class TrackRepositoryImpl implements TrackRepository {
   static const Duration _saveDebounce = Duration(milliseconds: 400);
