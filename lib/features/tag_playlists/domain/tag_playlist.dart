@@ -16,4 +16,16 @@ class TagPlaylist {
 
   @override
   int get hashCode => name.hashCode;
+
+  TagPlaylist copyWith({
+    String? name,
+    String? color,
+    TagFilter? filter,
+  }) {
+    return TagPlaylist(
+      name: name ?? this.name,
+      color: color ?? this.color,
+      filter: filter ?? this.filter,
+    );
+  }
 }

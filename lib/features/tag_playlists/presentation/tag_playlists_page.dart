@@ -1,38 +1,56 @@
 import 'package:flutter/material.dart';
+import 'package:music_player/features/library/library/domain/library_repository.dart';
+import 'package:music_player/features/library/loader/domain/loader_service.dart';
 import 'package:music_player/features/library/permission/domain/permission_service.dart';
 import 'package:music_player/features/settings/presentation/settings_controller.dart';
 import 'package:music_player/features/tag_playlists/domain/tag_filter.dart';
 import 'package:music_player/features/tag_playlists/domain/tag_playlist.dart';
 import 'package:music_player/features/tag_playlists/domain/tag_playlist_repository.dart';
-import 'package:music_player/features/library/loader/domain/loader_service.dart';
-import 'package:music_player/features/library/library/domain/library_repository.dart';
-import 'package:music_player/features/tags/domain/tag.dart';
-import 'package:music_player/features/tags/domain/tag_repository.dart';
-import 'package:music_player/features/tag_playlists/presentation/tag_filtering_controller.dart';
+import 'package:music_player/features/tag_playlists/domain/use_cases/create_tag_playlist_use_case.dart';
+import 'package:music_player/features/tag_playlists/domain/use_cases/edit_tag_playlist_use_case.dart';
+import 'package:music_player/features/tag_playlists/presentation/tag_playlists_controller.dart';
 import 'package:music_player/features/browser/presentation/collection/track_list_view.dart';
-import 'package:music_player/features/browser/presentation/pagination/infinite_scroll_handler.dart';
 import 'package:music_player/features/player/presentation/player_context_extension.dart';
+import 'package:music_player/features/tags/domain/tag_repository.dart';
 import 'package:music_player/shared/widgets/label_editor.dart';
 import 'package:music_player/shared/widgets/tag_selection_view.dart';
 import 'package:music_player/core/theme/dimensions.dart';
 import 'package:music_player/core/utils/color.dart';
-import 'package:music_player/core/utils/files.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 
-class TagPlaylistsPage extends StatefulWidget {
+class TagPlaylistsPage extends StatelessWidget {
   const TagPlaylistsPage({super.key});
 
   @override
-  State<TagPlaylistsPage> createState() => _TagPlaylistsPageState();
+  Widget build(BuildContext context) {
+    final tagPlaylistRepository = context.read<TagPlaylistRepository>();
+
+    return ChangeNotifierProvider(
+      create: (context) => TagPlaylistsController(
+        permissionService: context.read<PermissionService>(),
+        loaderService: context.read<LoaderService>(),
+        libraryRepository: context.read<LibraryRepository>(),
+        tagRepository: context.read<TagRepository>(),
+        tagPlaylistRepository: tagPlaylistRepository,
+        settingsController: context.read<SettingsController>(),
+        createTagPlaylistUseCase: CreateTagPlaylistUseCase(tagPlaylistRepository),
+        editTagPlaylistUseCase: EditTagPlaylistUseCase(tagPlaylistRepository),
+      ),
+      child: const _TagPlaylistsPageView(),
+    );
+  }
 }
 
-class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
+class _TagPlaylistsPageView extends StatefulWidget {
+  const _TagPlaylistsPageView();
+
+  @override
+  State<_TagPlaylistsPageView> createState() => _TagPlaylistsPageViewState();
+}
+
+class _TagPlaylistsPageViewState extends State<_TagPlaylistsPageView> {
   static const double _minFilterHeight = 100.0;
   static const double _minTrackListHeight = 150.0;
-
-  Set<Tag> _tags = {};
-  Set<TagPlaylist> _tagPlaylists = {};
 
   Set<String> _selectedTags = {};
   TagMatchMode _selectedMatchMode = TagMatchMode.all;
@@ -43,36 +61,21 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
 
   double _filterPanelHeight = 220.0;
 
-  bool _isLoading = true;
-  Object? _error;
-
-  TagFilteringController? _tagFilteringController;
-  InfiniteScrollHandler? _pagination;
-
   @override
   void initState() {
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _loadData();
+      context.read<TagPlaylistsController>().load();
     });
   }
 
   @override
-  void dispose() {
-    _tagFilteringController?.removeListener(_onFilterControllerChanged);
-    _tagFilteringController?.dispose();
-    _pagination?.dispose();
-
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final tagFilteringController = _tagFilteringController;
+    final tagPlaylistsController = context.watch<TagPlaylistsController>();
 
-    final tracks = tagFilteringController?.tracks ?? [];
-    final matchingPaths = tagFilteringController?.matchingPaths ?? [];
+    final tracks = tagPlaylistsController.tagFilteringController?.tracks ?? [];
+    final matchingPaths = tagPlaylistsController.tagFilteringController?.matchingPaths ?? [];
 
     return SafeArea(
       child: LayoutBuilder(
@@ -100,7 +103,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                                 isExpanded: true,
                                 hint: const Text('Select a playlist'),
                                 value: _activePlaylist,
-                                items: _tagPlaylists.map((tagPlaylist) {
+                                items: tagPlaylistsController.tagPlaylists.map((tagPlaylist) {
                                   return DropdownMenuItem<String>(
                                     value: tagPlaylist.name,
                                     child: Row(
@@ -125,12 +128,12 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                                     ),
                                   );
                                 }).toList(),
-                                onChanged: _isLoading
+                                onChanged: tagPlaylistsController.isLoading
                                   ? null
                                   : (tagPlaylistName) {
                                       if (tagPlaylistName == null) return;
           
-                                      final tagPlaylist = _getTagPlaylistFromName(tagPlaylistName);
+                                      final tagPlaylist = tagPlaylistsController.getTagPlaylistByName(tagPlaylistName);
           
                                       setState(() {
                                         _selectedTags = Set.from(tagPlaylist.filter.tags);
@@ -138,16 +141,14 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                                         _activePlaylist = tagPlaylistName;
                                       });
           
-                                      _applyCurrentFilter();
+                                      tagPlaylistsController.applyFilter(TagFilter(tags: Set<String>.unmodifiable(_selectedTags), mode: _selectedMatchMode));
                                     },
                               ),
                             ),
                             if (_activePlaylist != null) ...[
                               IconButton(
                                 visualDensity: VisualDensity.compact,
-                                onPressed: () {
-                                  _removeTagPlaylist(_activePlaylist!);
-                                },
+                                onPressed: _removeTagPlaylist,
                                 icon: const Icon(Icons.delete),
                               ),
                               IconButton(
@@ -164,7 +165,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                         ),
                       ),
                       FilledButton(
-                        onPressed: _isLoading
+                        onPressed: tagPlaylistsController.isLoading
                           ? null
                           : () {
                               setState(() {
@@ -176,42 +177,11 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                     ] else
                       Expanded(
                         child: LabelEditor(
-                          onConfirm: (name, color) async {
-                            final bool success;
-                            if (_isCreatingTagPlaylist) {
-                              success = await _createTagPlaylist(
-                                name,
-                                color,
-                                TagFilter(
-                                  tags: Set<String>.unmodifiable(_selectedTags),
-                                  mode: _selectedMatchMode,
-                                ),
-                              );
-                            } else {
-                              success = await _editTagPlaylist(
-                                _activePlaylist!,
-                                name,
-                                color,
-                                TagFilter(
-                                  tags: Set<String>.unmodifiable(_selectedTags),
-                                  mode: _selectedMatchMode,
-                                ),
-                              );
-                            }
-          
-                            if (!success || !mounted) return false;
-          
-                            setState(() {
-                              _isCreatingTagPlaylist = false;
-                              _isEditingTagPlaylist = false;
-                            });
-
-                            return true;
-                          },
+                          onConfirm: _saveTagPlaylist,
                           onCancel: () {
                             setState(() {
                               if (_isEditingTagPlaylist) {
-                                final tagPlaylist = _getTagPlaylistFromName(_activePlaylist!);
+                                final tagPlaylist = tagPlaylistsController.getTagPlaylistByName(_activePlaylist!);
           
                                 _selectedTags = Set.from(tagPlaylist.filter.tags);
                                 _selectedMatchMode = tagPlaylist.filter.mode;
@@ -222,9 +192,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                             });
                           },
                           name: _isEditingTagPlaylist ? _activePlaylist! : null,
-                          color: _isEditingTagPlaylist
-                            ? ColorUtils.hexadecimalToColor(_getTagPlaylistFromName(_activePlaylist!).color)
-                            : null,
+                          color: _isEditingTagPlaylist ? ColorUtils.hexadecimalToColor(tagPlaylistsController.getTagPlaylistByName(_activePlaylist!).color) : null,
                           hint: 'Tag playlist name',
                         ),
                       ),
@@ -250,7 +218,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                           ),
                         ],
                         selected: {_selectedMatchMode},
-                        onSelectionChanged: _isLoading
+                        onSelectionChanged: tagPlaylistsController.isLoading
                           ? null
                           : (selection) {
                               setState(() {
@@ -261,12 +229,12 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                                 }
                               });
         
-                              _applyCurrentFilter();
+                              tagPlaylistsController.applyFilter(TagFilter(tags: Set<String>.unmodifiable(_selectedTags), mode: _selectedMatchMode));
                             },
                       ),
                     ),
                     TextButton.icon(
-                      onPressed: _isLoading || (_selectedTags.isEmpty && _selectedMatchMode == TagMatchMode.all) ? null : _clearFilters,
+                      onPressed: tagPlaylistsController.isLoading || (_selectedTags.isEmpty && _selectedMatchMode == TagMatchMode.all) ? null : _clearFilters,
                       icon: const Icon(Icons.clear),
                       label: const Text('Clear filters'),
                     ),
@@ -275,12 +243,12 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
               ),
               SizedBox(
                 height: filterHeight,
-                child: _isLoading
+                child: tagPlaylistsController.isLoading
                   ? const Center(child: CircularProgressIndicator())
-                  : _error != null
+                  : tagPlaylistsController.error != null
                     ? const SizedBox.shrink()
                     : TagSelectionView(
-                        tags: _tags,
+                        tags: tagPlaylistsController.tags,
                         selectedTags: _selectedTags,
                         onToggle: _toggleTag,
                       ),
@@ -308,26 +276,26 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                 ),
               ),
               Expanded(
-                child: _isLoading
+                child: tagPlaylistsController.isLoading
                   ? const Center(child: CircularProgressIndicator())
-                  : _error != null
+                  : tagPlaylistsController.error != null
                     ? Center(
                       child: Padding(
                         padding: const EdgeInsets.all(ApplicationDimensions.spacingMedium),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text('Could not load tracks: $_error'),
+                            Text('Could not load tracks: ${tagPlaylistsController.error}'),
                             const SizedBox(height: ApplicationDimensions.spacingSmall),
                             FilledButton(
-                              onPressed: _loadData,
+                              onPressed: tagPlaylistsController.load,
                               child: const Text('Retry'),
                             ),
                           ],
                         ),
                       ),
                     )
-                    : tagFilteringController == null
+                    : tagPlaylistsController.tagFilteringController == null
                       ? const SizedBox.shrink()
                       : matchingPaths.isEmpty
                         ? const Center(
@@ -336,13 +304,13 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                           ),
                         )
                         : CustomScrollView(
-                          controller: _pagination!.scrollController,
+                          controller: tagPlaylistsController.pagination!.scrollController,
                           slivers: [
                             TrackListView(
                               tracks: tracks,
                               onTrackTap: (track, tracks) => context.openTrackPlayer(tracks),
                             ),
-                            if (tagFilteringController.error != null)
+                            if (tagPlaylistsController.tagFilteringController?.error != null)
                               SliverToBoxAdapter(
                                 child: Padding(
                                   padding: const EdgeInsets.all(ApplicationDimensions.spacingMedium),
@@ -350,20 +318,20 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
                                     children: [
                                       Text(
                                         'Could not load tracks: '
-                                        '${tagFilteringController.error}',
+                                        '${tagPlaylistsController.tagFilteringController?.error}',
                                       ),
                                       const SizedBox(height: ApplicationDimensions.spacingSmall),
                                       FilledButton(
-                                        onPressed: tagFilteringController.isLoading
+                                        onPressed: tagPlaylistsController.tagFilteringController!.isLoading
                                           ? null
-                                          : tagFilteringController.loadNextBatch,
+                                          : tagPlaylistsController.tagFilteringController?.loadNextBatch,
                                         child: const Text('Retry'),
                                       ),
                                     ],
                                   ),
                                 ),
                               )
-                            else if (tagFilteringController.isLoading)
+                            else if (tagPlaylistsController.tagFilteringController!.isLoading)
                               const SliverToBoxAdapter(
                                 child: Padding(
                                   padding: EdgeInsets.all(ApplicationDimensions.spacingMedium),
@@ -382,99 +350,6 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
     );
   }
 
-  Future<void> _loadData() async {
-    setState(() {
-      _isLoading = true;
-      _error = null;
-    });
-
-    try {
-      final permissionService = context.read<PermissionService>();
-      final loaderService = context.read<LoaderService>();
-      final libraryRepository = context.read<LibraryRepository>();
-      final tagRepository = context.read<TagRepository>();
-      final tagPlaylistRepository = context.read<TagPlaylistRepository>();
-
-      await permissionService.request(Permission.audio);
-
-      final results = await Future.wait([
-        libraryRepository.getTracks(ApplicationFiles.musicDirectory),
-        tagRepository.getTags(),
-        tagRepository.getTracksTags(),
-        tagPlaylistRepository.getTagPlaylists(),
-      ]);
-
-      final trackPaths = results[0] as Set<String>;
-      final tags = results[1] as Set<Tag>;
-      final tracksTags = results[2] as Map<String, Set<Tag>>;
-      final tagPlaylists = results[3] as Set<TagPlaylist>;
-
-      if (!mounted) return;
-
-      final controller = TagFilteringController(
-        loaderService: loaderService,
-        settingsController: context.read<SettingsController>(),
-        trackPaths: trackPaths,
-        tracksTags: tracksTags,
-      );
-
-      final pagination = InfiniteScrollHandler(
-        isLoading: () => controller.isLoading,
-        hasMore: () => controller.hasMore,
-        error: () => controller.error,
-        loadNextBatch: controller.loadNextBatch,
-      );
-
-      controller.addListener(_onFilterControllerChanged);
-
-      _tagFilteringController?.removeListener(_onFilterControllerChanged);
-      _tagFilteringController?.dispose();
-      _pagination?.dispose();
-
-      setState(() {
-        _tags = tags;
-        _tagPlaylists = tagPlaylists;
-
-        _selectedTags.removeWhere((name) => !tags.any((tag) => tag.name == name));
-
-        _tagFilteringController = controller;
-        _pagination = pagination;
-
-        _isLoading = false;
-      });
-
-      await _applyCurrentFilter();
-    } catch (error) {
-      if (!mounted) return;
-
-      setState(() {
-        _error = error;
-        _isLoading = false;
-      });
-    }
-  }
-
-  void _onFilterControllerChanged() {
-    if (mounted) {
-      setState(() {});
-    }
-  }
-
-  Future<void> _applyCurrentFilter() async {
-    final tagFilteringController = _tagFilteringController;
-    if (tagFilteringController == null) return;
-
-    final filter = TagFilter(
-      tags: Set<String>.of(_selectedTags),
-      mode: _selectedMatchMode,
-    );
-
-    await tagFilteringController.applyFilter(filter);
-    if (!mounted) return;
-
-    await _pagination?.loadUntilScrollable();
-  }
-
   void _toggleTag(String tagName) {
     setState(() {
       if (!_selectedTags.remove(tagName)) {
@@ -486,108 +361,7 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
       }
     });
 
-    _applyCurrentFilter();
-  }
-
-  TagPlaylist _getTagPlaylistFromName(String name) {
-    return _tagPlaylists.firstWhere((tagPlaylist) => tagPlaylist.name == name);
-  }
-
-  Future<bool> _createTagPlaylist(String name, Color color, TagFilter filter) async {
-    final normalizedName = name.trim();
-
-    if (normalizedName.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Playlist name cannot be empty.')));
-      return false;
-    }
-
-    if (_tagPlaylists.any((tagPlaylist) => tagPlaylist.name == normalizedName)) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('A playlist with this name already exists.')));
-      return false;
-    }
-
-    if (_selectedTags.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Select at least one tag to create a playlist.')));
-      return false;
-    }
-
-    final tagPlaylist = TagPlaylist(
-      name: normalizedName,
-      color: ColorUtils.colorToHexadecimal(color),
-      filter: filter,
-    );
-
-    final tagPlaylistRepository = context.read<TagPlaylistRepository>();
-    await tagPlaylistRepository.createTagPlaylist(tagPlaylist);
-
-    if (!mounted) return false;
-
-    final updatedTagPlaylists = await tagPlaylistRepository.getTagPlaylists();
-
-    if (!mounted) return false;
-
-    setState(() {
-      _activePlaylist = tagPlaylist.name;
-      _tagPlaylists = updatedTagPlaylists;
-    });
-
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Playlist "${tagPlaylist.name}" created.')));
-    return true;
-  }
-
-  Future<bool> _editTagPlaylist(String name, String newName, Color newColor, TagFilter newFilter) async {
-    final tagPlaylistRepository = context.read<TagPlaylistRepository>();
-    final normalizedName = newName.trim();
-
-    if (normalizedName.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Playlist name cannot be empty.')));
-      return false;
-    }
-
-    if (_tagPlaylists.any((tagPlaylist) => tagPlaylist.name == normalizedName && tagPlaylist.name != name)) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('A playlist with this name already exists.')));
-      return false;
-    }
-
-    await tagPlaylistRepository.editTagPlaylist(
-      name,
-      TagPlaylist(
-        name: normalizedName,
-        color: ColorUtils.colorToHexadecimal(newColor),
-        filter: newFilter,
-      ),
-    );
-
-    if (!mounted) return false;
-
-    final updatedTagPlaylists = await tagPlaylistRepository.getTagPlaylists();
-
-    if (!mounted) return false;
-
-    setState(() {
-      _tagPlaylists = updatedTagPlaylists;
-      _activePlaylist = normalizedName;
-    });
-
-    return true;
-  }
-
-  Future<void> _removeTagPlaylist(String name) async {
-    final tagPlaylistRepository = context.read<TagPlaylistRepository>();
-    await tagPlaylistRepository.removeTagPlaylist(name);
-
-    if (!mounted) return;
-
-    final updatedTagPlaylists = await tagPlaylistRepository.getTagPlaylists();
-
-    if (!mounted) return;
-
-    setState(() {
-      _activePlaylist = null;
-      _tagPlaylists = updatedTagPlaylists;
-    });
-
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Playlist $name removed.')));
+    context.read<TagPlaylistsController>().applyFilter(TagFilter(tags: Set<String>.unmodifiable(_selectedTags), mode: _selectedMatchMode));
   }
 
   void _clearFilters() {
@@ -597,6 +371,60 @@ class _TagPlaylistsPageState extends State<TagPlaylistsPage> {
       _activePlaylist = null;
     });
 
-    _applyCurrentFilter();
+    context.read<TagPlaylistsController>().applyFilter(TagFilter(tags: Set<String>.unmodifiable(_selectedTags), mode: _selectedMatchMode));
+  }
+
+  Future<bool> _saveTagPlaylist(String name, Color color) async {
+    if (!_isCreatingTagPlaylist && _activePlaylist == null) return false;
+
+    final tagPlaylistsController = context.read<TagPlaylistsController>();
+    final tagPlaylist = TagPlaylist(name: name, color: ColorUtils.colorToHexadecimal(color), filter: TagFilter(tags: Set<String>.unmodifiable(_selectedTags), mode: _selectedMatchMode));
+
+    final success = _isCreatingTagPlaylist ? await tagPlaylistsController.createTagPlaylist(tagPlaylist) : await tagPlaylistsController.editTagPlaylist(_activePlaylist!, tagPlaylist);
+    if (!mounted) return false;
+
+    if (!success) {
+      _displaySnackBar(tagPlaylistsController.error.toString());
+      return false;
+    }
+
+    _displaySnackBar(_isCreatingTagPlaylist ? 'Tag playlist "$name" created.' : 'Tag playlist "$name" edited.');
+
+    setState(() {
+      if (!_isCreatingTagPlaylist) {
+        _activePlaylist = name;
+      }
+      
+      _isCreatingTagPlaylist = false;
+      _isEditingTagPlaylist = false;
+    });
+
+    return true;
+  }
+
+  Future<bool> _removeTagPlaylist() async {
+    if (_activePlaylist == null) return false;
+
+    final tagPlaylistsController = context.read<TagPlaylistsController>();
+
+    final success = await tagPlaylistsController.removeTagPlaylist(_activePlaylist!);
+    if (!mounted) return false;
+
+    if (!success) {
+      _displaySnackBar(tagPlaylistsController.error.toString());
+      return false;
+    }
+
+    _displaySnackBar('Tag playlist "${_activePlaylist!}" removed.');
+
+    setState(() {
+      _activePlaylist = null;
+    });
+    
+    return true;
+  }
+
+  void _displaySnackBar(String text) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 }
