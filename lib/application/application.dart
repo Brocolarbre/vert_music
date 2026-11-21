@@ -41,9 +41,9 @@ class Application extends StatelessWidget {
         Provider<SettingsRepository>.value(value: dependencies.settingsRepository),
         Provider<PermissionService>.value(value: dependencies.permissionService),
         ChangeNotifierProvider.value(value: controllers.playerController),
-        ChangeNotifierProvider(create: (context) => controllers.settingsController),
-        ChangeNotifierProvider(create: (context) => controllers.favoritesController),
-        ChangeNotifierProvider(create: (context) => controllers.playerOverlayController),
+        ChangeNotifierProvider.value(value: controllers.settingsController),
+        ChangeNotifierProvider.value(value: controllers.favoritesController),
+        ChangeNotifierProvider.value(value: controllers.playerOverlayController),
       ],
       child: Selector<SettingsController, ApplicationThemeMode>(
         selector: (context, controller) => controller.settings.themeMode,
