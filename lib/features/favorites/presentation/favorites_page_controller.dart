@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:music_player/features/browser/presentation/pagination/paged_track_list_controller.dart';
 import 'package:music_player/features/settings/presentation/settings_controller.dart';
 import 'package:music_player/features/favorites/presentation/favorites_controller.dart';
 import 'package:music_player/features/library/loader/domain/loader_service.dart';
@@ -9,49 +10,36 @@ import 'package:music_player/features/browser/presentation/pagination/track_batc
 
 class FavoritesPageController extends ChangeNotifier {
   final FavoritesController favoritesController;
-  final SettingsController settingsController;
-  final LoaderService loaderService;
-
-  TrackBatchLoader? _loader;
-  late final InfiniteScrollHandler _pagination;
+  late final PagedTrackListController pagedTrackListController;
 
   bool _isInitializing = true;
-  bool _isInitialized = false;
   Object? _error;
 
   Set<String> _knownFavorites = {};
 
   Future<void>? _initializationFuture;
-  int _loaderGeneration = 0;
 
   FavoritesPageController({
     required this.favoritesController,
-    required this.settingsController,
-    required this.loaderService,
+    required SettingsController settingsController,
+    required LoaderService loaderService,
   }) {
-    _pagination = InfiniteScrollHandler(
-      isLoading: () => _isInitializing || (_loader?.isLoading ?? false),
-      hasMore: () => _loader?.hasMore ?? false,
-      error: () => _error ?? _loader?.error,
-      loadNextBatch: loadNextBatch,
+    pagedTrackListController = PagedTrackListController(
+      loaderService: loaderService,
+      batchSize: settingsController.settings.loadBatchSize,
     );
 
     favoritesController.addListener(_onFavoritesChanged);
   }
 
-  TrackBatchLoader? get loader => _loader;
-  InfiniteScrollHandler get pagination => _pagination;
-  bool get isInitializing => _isInitializing;
-  Object? get error => _error;
+  TrackBatchLoader? get loader => pagedTrackListController.loader;
+  InfiniteScrollHandler get pagination => pagedTrackListController.pagination;
+  Object? get error => _error ?? pagedTrackListController.error;
 
   @override
   void dispose() {
     favoritesController.removeListener(_onFavoritesChanged);
-
-    _loader?.removeListener(_onLoaderChanged);
-    _loader?.dispose();
-
-    _pagination.dispose();
+    pagedTrackListController.dispose();
 
     super.dispose();
   }
@@ -60,43 +48,9 @@ class FavoritesPageController extends ChangeNotifier {
     return _initializationFuture ??= _initialize();
   }
 
-  Future<void> loadNextBatch() async {
-    await _loader?.loadNextBatch();
-  }
-
   Future<void> refresh() async {
-    _error = null;
     _knownFavorites = favoritesController.favorites;
-
-    final generation = ++_loaderGeneration;
-
-    if (_knownFavorites.isEmpty) {
-      _loader?.removeListener(_onLoaderChanged);
-      _loader?.dispose();
-      _loader = null;
-
-      notifyListeners();
-      return;
-    }
-
-    try {
-      if (generation != _loaderGeneration) return;
-
-      await _createLoader(_knownFavorites, settingsController.settings.loadBatchSize);
-
-      notifyListeners();
-
-      await _loader!.loadNextBatch();
-
-      if (generation != _loaderGeneration) return;
-
-      await _pagination.loadUntilScrollable();
-    } catch (error) {
-      if (generation != _loaderGeneration) return;
-
-      _error = error;
-      notifyListeners();
-    }
+    await _reloadFavorites();
   }
 
   Future<void> _initialize() async {
@@ -112,34 +66,18 @@ class FavoritesPageController extends ChangeNotifier {
       }
 
       _knownFavorites = favoritesController.favorites;
-      _isInitialized = true;
-
-      if (_knownFavorites.isEmpty) {
-        _loader?.dispose();
-        _loader = null;
-
-        _isInitializing = false;
-        notifyListeners();
-        return;
-      }
-
-      await _createLoader(_knownFavorites, settingsController.settings.loadBatchSize);
-
-      _isInitializing = false;
-      notifyListeners();
-
-      await _loader!.loadNextBatch();
-      await _pagination.loadUntilScrollable();
+      await pagedTrackListController.load(_knownFavorites);
     } catch (error) {
       _error = error;
-      _isInitializing = false;
       _initializationFuture = null;
+    } finally {
+      _isInitializing = false;
       notifyListeners();
     }
   }
 
   void _onFavoritesChanged() {
-    if (!_isInitialized) return;
+    if (!_isInitializing) return;
 
     final newFavorites = favoritesController.favorites;
 
@@ -151,65 +89,9 @@ class FavoritesPageController extends ChangeNotifier {
   }
 
   Future<void> _reloadFavorites() async {
-    final generation = ++_loaderGeneration;
+    _error = null;
 
-    if (_knownFavorites.isEmpty) {
-      _loader?.removeListener(_onLoaderChanged);
-      _loader?.dispose();
-      _loader = null;
-
-      _error = null;
-      notifyListeners();
-      return;
-    }
-
-    try {
-      if (generation != _loaderGeneration) return;
-
-      await _createLoader(
-        _knownFavorites,
-        settingsController.settings.loadBatchSize,
-      );
-
-      if (generation != _loaderGeneration) return;
-
-      notifyListeners();
-
-      await _loader!.loadNextBatch();
-
-      if (generation != _loaderGeneration) return;
-
-      await _pagination.loadUntilScrollable();
-    } catch (error) {
-      if (generation != _loaderGeneration) return;
-
-      _error = error;
-      notifyListeners();
-    }
-  }
-
-  Future<void> _createLoader(Set<String> favoritePaths, int batchSize) async {
-    final paths = favoritePaths.toList()..sort();
-
-    final previousLoader = _loader;
-
-    if (previousLoader != null) {
-      previousLoader.removeListener(_onLoaderChanged);
-    }
-
-    final newLoader = TrackBatchLoader(
-      tracksToLoad: paths,
-      batchSize: batchSize,
-      loaderService: loaderService,
-    );
-
-    _loader = newLoader;
-    newLoader.addListener(_onLoaderChanged);
-
-    previousLoader?.dispose();
-  }
-
-  void _onLoaderChanged() {
+    await pagedTrackListController.load(favoritesController.favorites);
     notifyListeners();
   }
 }

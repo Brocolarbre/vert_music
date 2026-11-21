@@ -1,22 +1,22 @@
 import 'package:flutter/foundation.dart';
 import 'package:music_player/features/browser/domain/track_browser_mode.dart';
+import 'package:music_player/features/browser/presentation/pagination/paged_track_list_controller.dart';
 import 'package:music_player/features/library/permission/domain/permission_service.dart';
 import 'package:music_player/features/settings/presentation/settings_controller.dart';
 import 'package:music_player/features/library/loader/domain/track.dart';
 import 'package:music_player/features/library/loader/domain/loader_service.dart';
 import 'package:music_player/features/library/library/domain/library_directory.dart';
 import 'package:music_player/features/library/library/domain/library_repository.dart';
-import 'package:music_player/features/browser/presentation/pagination/track_batch_loader.dart';
 import 'package:music_player/features/library/permission/domain/permission_denied_exception.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class TrackBrowserController extends ChangeNotifier {
   final PermissionService permissionService;
-  final LoaderService loaderService;
   final LibraryRepository libraryRepository;
-  final SettingsController settingsController;
+  late final PagedTrackListController pagedTrackListController;
 
   final TrackBrowserMode mode;
+  final List<String> _history = [];
 
   int _generationToken = 0;
   bool _isLoading = false;
@@ -28,29 +28,30 @@ class TrackBrowserController extends ChangeNotifier {
   Set<LibraryDirectory> _directories = {};
   Set<String> _trackPaths = {};
 
-  TrackBatchLoader? _batchLoader;
-
-  final List<String> _history = [];
 
   TrackBrowserController({
     required this.permissionService,
-    required this.loaderService,
+    required LoaderService loaderService,
     required this.libraryRepository,
-    required this.settingsController,
+    required SettingsController settingsController,
     required this.mode,
-  });
+  }) {
+    pagedTrackListController = PagedTrackListController(
+      loaderService: loaderService,
+      batchSize: settingsController.settings.loadBatchSize,
+    );
+
+    pagedTrackListController.addListener(_onPagedTrackListChanged);
+  }
 
   String? get path => _path;
-
+  bool get canGoBack => _history.isNotEmpty;
   List<LibraryDirectory> get directories => List.unmodifiable(_directories);
   List<String> get trackPaths => List.unmodifiable(_trackPaths);
-  List<Track> get tracks => _batchLoader?.tracks ?? const <Track>[];
-
-  bool get isLoading => _isLoading || (_batchLoader?.isLoading ?? false);
-  Object? get error => _error ?? _batchLoader?.error;
-
-  bool get hasMore => _batchLoader?.hasMore ?? false;
-  bool get canGoBack => _history.isNotEmpty;
+  List<Track> get tracks => pagedTrackListController.tracks;
+  bool get isLoading => _isLoading || pagedTrackListController.isLoading;
+  bool get hasMore => pagedTrackListController.hasMore;
+  Object? get error => _error ?? pagedTrackListController.error;
 
   PermissionDeniedException? get permissionError {
     final currentError = error;
@@ -64,9 +65,8 @@ class TrackBrowserController extends ChangeNotifier {
     _disposed = true;
     _generationToken++;
 
-    _batchLoader?.removeListener(_onBatchLoaderChanged);
-    _batchLoader?.dispose();
-    _batchLoader = null;
+    pagedTrackListController.removeListener(_onPagedTrackListChanged);
+    pagedTrackListController.dispose();
 
     super.dispose();
   }
@@ -93,24 +93,12 @@ class TrackBrowserController extends ChangeNotifier {
     }
   }
 
-  Future<void> loadNextBatch() async {
-    if (_isLoading || !hasMore) return;
-
-    await _batchLoader?.loadNextBatch();
-  }
-
   Future<void> retry() async {
     final currentPath = _path;
 
     if (currentPath == null || _disposed) return;
 
     await _openPath(currentPath);
-  }
-
-  void _onBatchLoaderChanged() {
-    if (!_disposed) {
-      notifyListeners();
-    }
   }
 
   Future<bool> _openPath(String path) async {
@@ -123,8 +111,6 @@ class TrackBrowserController extends ChangeNotifier {
     _path = path;
     _directories = {};
     _trackPaths = {};
-
-    _replaceBatchLoader(null);
 
     notifyListeners();
 
@@ -145,15 +131,7 @@ class TrackBrowserController extends ChangeNotifier {
       _directories = directory.directories;
       _trackPaths = paths;
 
-      final batchLoader = TrackBatchLoader(
-        tracksToLoad: paths.toList(),
-        batchSize: settingsController.settings.loadBatchSize,
-        loaderService: loaderService,
-      );
-
-      _replaceBatchLoader(batchLoader);
-
-      await batchLoader.loadNextBatch();
+      await pagedTrackListController.load(paths, loadUntilScrollable: false);
 
       if (_disposed || generationToken != _generationToken) return false;
 
@@ -171,13 +149,9 @@ class TrackBrowserController extends ChangeNotifier {
     }
   }
 
-  void _replaceBatchLoader(TrackBatchLoader? loader) {
-    final previous = _batchLoader;
-
-    previous?.removeListener(_onBatchLoaderChanged);
-    _batchLoader = loader;
-    previous?.dispose();
-
-    loader?.addListener(_onBatchLoaderChanged);
+  void _onPagedTrackListChanged() {
+    if (!_disposed) {
+      notifyListeners();
+    }
   }
 }

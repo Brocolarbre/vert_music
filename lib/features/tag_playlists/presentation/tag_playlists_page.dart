@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:music_player/features/browser/presentation/pagination/paged_track_list_view.dart';
 import 'package:music_player/features/library/library/domain/library_repository.dart';
 import 'package:music_player/features/library/loader/domain/loader_service.dart';
 import 'package:music_player/features/library/permission/domain/permission_service.dart';
@@ -65,17 +66,19 @@ class _TagPlaylistsPageViewState extends State<_TagPlaylistsPageView> {
   void initState() {
     super.initState();
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<TagPlaylistsController>().load();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final controller = context.read<TagPlaylistsController>();
+
+      await controller.load();
+      if (!mounted) return;
+      
+      await controller.applyFilter(TagFilter(tags: Set<String>.unmodifiable(_selectedTags), mode: _selectedMatchMode));
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final tagPlaylistsController = context.watch<TagPlaylistsController>();
-
-    final tracks = tagPlaylistsController.tagFilteringController?.tracks ?? [];
-    final matchingPaths = tagPlaylistsController.tagFilteringController?.matchingPaths ?? [];
 
     return SafeArea(
       child: LayoutBuilder(
@@ -90,7 +93,10 @@ class _TagPlaylistsPageViewState extends State<_TagPlaylistsPageView> {
           return Column(
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: ApplicationDimensions.spacingSmall, vertical: ApplicationDimensions.spacingExtraSmall),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: ApplicationDimensions.spacingSmall,
+                  vertical: ApplicationDimensions.spacingExtraSmall,
+                ),
                 child: Row(
                   children: [
                     if (!_isCreatingTagPlaylist && !_isEditingTagPlaylist) ...[
@@ -99,7 +105,9 @@ class _TagPlaylistsPageViewState extends State<_TagPlaylistsPageView> {
                           children: [
                             Expanded(
                               child: DropdownButton<String>(
-                                borderRadius: BorderRadius.circular(ApplicationDimensions.radiusMedium),
+                                borderRadius: BorderRadius.circular(
+                                  ApplicationDimensions.radiusMedium,
+                                ),
                                 isExpanded: true,
                                 hint: const Text('Select a playlist'),
                                 value: _activePlaylist,
@@ -129,20 +137,20 @@ class _TagPlaylistsPageViewState extends State<_TagPlaylistsPageView> {
                                   );
                                 }).toList(),
                                 onChanged: tagPlaylistsController.isLoading
-                                  ? null
-                                  : (tagPlaylistName) {
-                                      if (tagPlaylistName == null) return;
-          
-                                      final tagPlaylist = tagPlaylistsController.getTagPlaylistByName(tagPlaylistName);
-          
-                                      setState(() {
-                                        _selectedTags = Set.from(tagPlaylist.filter.tags);
-                                        _selectedMatchMode = tagPlaylist.filter.mode;
-                                        _activePlaylist = tagPlaylistName;
-                                      });
-          
-                                      tagPlaylistsController.applyFilter(TagFilter(tags: Set<String>.unmodifiable(_selectedTags), mode: _selectedMatchMode));
-                                    },
+                                    ? null
+                                    : (tagPlaylistName) {
+                                        if (tagPlaylistName == null) return;
+
+                                        final tagPlaylist = tagPlaylistsController.getTagPlaylistByName(tagPlaylistName);
+
+                                        setState(() {
+                                          _selectedTags = Set.from(tagPlaylist.filter.tags);
+                                          _selectedMatchMode = tagPlaylist.filter.mode;
+                                          _activePlaylist = tagPlaylistName;
+                                        });
+
+                                        tagPlaylistsController.applyFilter(TagFilter(tags: Set<String>.unmodifiable(_selectedTags), mode: _selectedMatchMode));
+                                      },
                               ),
                             ),
                             if (_activePlaylist != null) ...[
@@ -166,12 +174,12 @@ class _TagPlaylistsPageViewState extends State<_TagPlaylistsPageView> {
                       ),
                       FilledButton(
                         onPressed: tagPlaylistsController.isLoading
-                          ? null
-                          : () {
-                              setState(() {
-                                _isCreatingTagPlaylist = true;
-                              });
-                            },
+                            ? null
+                            : () {
+                                setState(() {
+                                  _isCreatingTagPlaylist = true;
+                                });
+                              },
                         child: const Text('Create playlist'),
                       ),
                     ] else
@@ -182,11 +190,11 @@ class _TagPlaylistsPageViewState extends State<_TagPlaylistsPageView> {
                             setState(() {
                               if (_isEditingTagPlaylist) {
                                 final tagPlaylist = tagPlaylistsController.getTagPlaylistByName(_activePlaylist!);
-          
+
                                 _selectedTags = Set.from(tagPlaylist.filter.tags);
                                 _selectedMatchMode = tagPlaylist.filter.mode;
                               }
-          
+
                               _isCreatingTagPlaylist = false;
                               _isEditingTagPlaylist = false;
                             });
@@ -219,18 +227,18 @@ class _TagPlaylistsPageViewState extends State<_TagPlaylistsPageView> {
                         ],
                         selected: {_selectedMatchMode},
                         onSelectionChanged: tagPlaylistsController.isLoading
-                          ? null
-                          : (selection) {
-                              setState(() {
-                                _selectedMatchMode = selection.first;
-        
-                                if (!_isEditingTagPlaylist) {
-                                  _activePlaylist = null;
-                                }
-                              });
-        
-                              tagPlaylistsController.applyFilter(TagFilter(tags: Set<String>.unmodifiable(_selectedTags), mode: _selectedMatchMode));
-                            },
+                            ? null
+                            : (selection) {
+                                setState(() {
+                                  _selectedMatchMode = selection.first;
+
+                                  if (!_isEditingTagPlaylist) {
+                                    _activePlaylist = null;
+                                  }
+                                });
+
+                                tagPlaylistsController.applyFilter(TagFilter(tags: Set<String>.unmodifiable(_selectedTags), mode: _selectedMatchMode));
+                              },
                       ),
                     ),
                     TextButton.icon(
@@ -244,8 +252,8 @@ class _TagPlaylistsPageViewState extends State<_TagPlaylistsPageView> {
               SizedBox(
                 height: filterHeight,
                 child: tagPlaylistsController.isLoading
-                  ? const Center(child: CircularProgressIndicator())
-                  : tagPlaylistsController.error != null
+                    ? const Center(child: CircularProgressIndicator())
+                    : tagPlaylistsController.error != null
                     ? const SizedBox.shrink()
                     : TagSelectionView(
                         tags: tagPlaylistsController.tags,
@@ -277,75 +285,44 @@ class _TagPlaylistsPageViewState extends State<_TagPlaylistsPageView> {
               ),
               Expanded(
                 child: tagPlaylistsController.isLoading
-                  ? const Center(child: CircularProgressIndicator())
-                  : tagPlaylistsController.error != null
+                    ? const Center(child: CircularProgressIndicator())
+                    : tagPlaylistsController.error != null
                     ? Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(ApplicationDimensions.spacingMedium),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text('Could not load tracks: ${tagPlaylistsController.error}'),
-                            const SizedBox(height: ApplicationDimensions.spacingSmall),
-                            FilledButton(
-                              onPressed: tagPlaylistsController.load,
-                              child: const Text('Retry'),
-                            ),
-                          ],
-                        ),
-                      ),
-                    )
-                    : tagPlaylistsController.tagFilteringController == null
-                      ? const SizedBox.shrink()
-                      : matchingPaths.isEmpty
-                        ? const Center(
-                          child: Text(
-                            'No tracks match the selected tags.',
-                          ),
-                        )
-                        : CustomScrollView(
-                          controller: tagPlaylistsController.pagination!.scrollController,
-                          slivers: [
-                            TrackListView(
-                              tracks: tracks,
-                              onTrackTap: (track, tracks) => context.openTrackPlayer(tracks),
-                            ),
-                            if (tagPlaylistsController.tagFilteringController?.error != null)
-                              SliverToBoxAdapter(
-                                child: Padding(
-                                  padding: const EdgeInsets.all(ApplicationDimensions.spacingMedium),
-                                  child: Column(
-                                    children: [
-                                      Text(
-                                        'Could not load tracks: '
-                                        '${tagPlaylistsController.tagFilteringController?.error}',
-                                      ),
-                                      const SizedBox(height: ApplicationDimensions.spacingSmall),
-                                      FilledButton(
-                                        onPressed: tagPlaylistsController.tagFilteringController!.isLoading
-                                          ? null
-                                          : tagPlaylistsController.tagFilteringController?.loadNextBatch,
-                                        child: const Text('Retry'),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              )
-                            else if (tagPlaylistsController.tagFilteringController!.isLoading)
-                              const SliverToBoxAdapter(
-                                child: Padding(
-                                  padding: EdgeInsets.all(ApplicationDimensions.spacingMedium),
-                                  child: Center(
-                                    child: CircularProgressIndicator(),
-                                  ),
-                                ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(ApplicationDimensions.spacingMedium),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text('Could not load tracks: ${tagPlaylistsController.error}'),
+                              const SizedBox(height: ApplicationDimensions.spacingSmall),
+                              FilledButton(
+                                onPressed: tagPlaylistsController.load,
+                                child: const Text('Retry'),
                               ),
-                          ],
+                            ],
+                          ),
                         ),
+                      )
+                    : tagPlaylistsController.tagFilteringController == null
+                    ? const SizedBox.shrink()
+                    : PagedTrackListView(
+                        controller: tagPlaylistsController.tagFilteringController!.pagedTrackListController,
+                        builder: (context) {
+                          return TrackListView(
+                            tracks: tagPlaylistsController.tracks,
+                            onTrackTap: (track, tracks) {
+                              context.openTrackPlayer(tracks);
+                            },
+                          );
+                        },
+                        emptyMessage: 'No tracks match the selected tags.',
+                        loadingErrorMessage: 'Could not load tracks',
+                        retryButtonText: 'Retry',
+                      ),
               ),
             ],
           );
-        }
+        },
       ),
     );
   }

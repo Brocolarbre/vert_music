@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/core/utils/files.dart';
-import 'package:music_player/features/browser/presentation/pagination/infinite_scroll_handler.dart';
 import 'package:music_player/features/library/library/domain/library_repository.dart';
 import 'package:music_player/features/library/loader/domain/loader_service.dart';
 import 'package:music_player/features/library/loader/domain/track.dart';
@@ -34,7 +33,6 @@ class TagPlaylistsController extends ChangeNotifier {
   Object? _error;
 
   TagFilteringController? _tagFilteringController;
-  InfiniteScrollHandler? _pagination;
 
   TagPlaylistsController({
     required this._permissionService,
@@ -54,7 +52,6 @@ class TagPlaylistsController extends ChangeNotifier {
   Object? get error => _error;
 
   TagFilteringController? get tagFilteringController => _tagFilteringController;
-  InfiniteScrollHandler? get pagination => _pagination;
 
   List<Track> get tracks => _tagFilteringController?.tracks ?? const [];
   List<String> get matchingPaths => _tagFilteringController?.matchingPaths ?? const [];
@@ -63,7 +60,6 @@ class TagPlaylistsController extends ChangeNotifier {
   void dispose() {
     _tagFilteringController?.removeListener(_onFilteringChanged);
     _tagFilteringController?.dispose();
-    _pagination?.dispose();
 
     super.dispose();
   }
@@ -95,17 +91,7 @@ class TagPlaylistsController extends ChangeNotifier {
         tracksTags: tracksTags,
       );
 
-      final pagination = InfiniteScrollHandler(
-        isLoading: () => tagFilteringController.isLoading,
-        hasMore: () => tagFilteringController.hasMore,
-        error: () => tagFilteringController.error,
-        loadNextBatch: tagFilteringController.loadNextBatch,
-      );
-
       _replaceFilteringController(tagFilteringController);
-
-      _pagination?.dispose();
-      _pagination = pagination;
 
       _tags = tags;
       _tagPlaylists = tagPlaylists;
@@ -130,14 +116,10 @@ class TagPlaylistsController extends ChangeNotifier {
   }
 
   Future<void> applyFilter(TagFilter filter) async {
-    if (_tagFilteringController == null) return;
+    final controller = _tagFilteringController;
+    if (controller == null) return;
 
-    await _tagFilteringController?.applyFilter(filter);
-    await _pagination?.loadUntilScrollable();
-  }
-
-  Future<void> loadNextBatch() async {
-    await _tagFilteringController?.loadNextBatch();
+    await controller.applyFilter(filter);
   }
 
   TagPlaylist getTagPlaylistByName(String name) {

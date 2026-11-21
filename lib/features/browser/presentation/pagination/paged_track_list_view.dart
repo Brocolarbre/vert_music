@@ -1,0 +1,90 @@
+import 'package:flutter/material.dart';
+import 'package:music_player/core/theme/dimensions.dart';
+import 'package:music_player/features/browser/presentation/pagination/paged_track_list_controller.dart';
+
+class PagedTrackListView extends StatelessWidget {
+  final PagedTrackListController controller;
+  final Widget Function(BuildContext context) builder;
+
+  final String emptyMessage;
+  final String loadingErrorMessage;
+  final String retryButtonText;
+
+  const PagedTrackListView({
+    super.key,
+    required this.controller,
+    required this.builder,
+    required this.emptyMessage,
+    required this.loadingErrorMessage,
+    required this.retryButtonText,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, _) {
+        if (controller.error != null && controller.tracks.isEmpty) {
+          return Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('$loadingErrorMessage ${controller.error}'),
+                const SizedBox(height: ApplicationDimensions.spacingSmall),
+                FilledButton(
+                  onPressed: controller.refresh,
+                  child: Text(retryButtonText),
+                ),
+              ],
+            ),
+          );
+        }
+        if (controller.isEmpty) {
+          return Center(
+            child: Text(emptyMessage),
+          );
+        }
+        return CustomScrollView(
+          controller: controller.pagination.scrollController,
+          slivers: [
+            builder(context),
+            if (controller.error != null)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.all(ApplicationDimensions.spacingMedium),
+                  child: Column(
+                    children: [
+                      Text('$loadingErrorMessage ${controller.error}'),
+                      const SizedBox(height: ApplicationDimensions.spacingSmall),
+                      FilledButton(
+                        onPressed: controller.loadNextBatch,
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            else if (controller.isLoading)
+              const SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.all(ApplicationDimensions.spacingMedium),
+                  child: Center(
+                    child: CircularProgressIndicator(),
+                  )
+                ),
+              )
+            else if (controller.tracks.isEmpty && !controller.hasMore)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.all(ApplicationDimensions.spacingLarge),
+                  child: Center(
+                    child: Text(emptyMessage),
+                  )
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}

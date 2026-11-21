@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:music_player/features/browser/presentation/item/edit_track_tags_menu_action.dart';
 import 'package:music_player/features/playlists/domain/playlist.dart';
 import 'package:music_player/features/playlists/domain/playlist_repository.dart';
 import 'package:music_player/features/browser/presentation/item/track_menu_action.dart';
@@ -6,7 +7,6 @@ import 'package:music_player/features/browser/presentation/pagination/infinite_s
 import 'package:music_player/features/browser/presentation/pagination/track_batch_loader.dart';
 import 'package:music_player/features/browser/presentation/track_list_section.dart';
 import 'package:music_player/features/player/presentation/player_context_extension.dart';
-import 'package:music_player/features/tags/presentation/edit_track_tags_page.dart';
 import 'package:music_player/core/theme/dimensions.dart';
 import 'package:provider/provider.dart';
 
@@ -80,17 +80,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
               tracks: loader.tracks,
               onTrackTap: (track, tracks) => context.openTrackPlayer(tracks),
               menuBuilder: (track) => [
-                TrackMenuAction(
-                  label: 'Edit tags',
-                  icon: Icons.edit,
-                  onSelected: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => EditTrackTagsPage(track: track),
-                      ),
-                    );
-                  },
-                ),
+                EditTrackTagsMenuAction.build(context: context, track: track),
                 TrackMenuAction(
                   label: 'Remove from playlist',
                   icon: Icons.remove_circle_outline,

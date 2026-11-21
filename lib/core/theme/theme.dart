@@ -22,7 +22,7 @@ abstract final class ApplicationTheme {
   static ThemeData _buildTheme(Brightness brightness) {
     final colorScheme = ColorScheme.fromSeed(
       seedColor: ApplicationColors.primary,
-      brightness: Brightness.light,
+      brightness: brightness,
     );
 
     final inputDecorationTheme = InputDecorationTheme(

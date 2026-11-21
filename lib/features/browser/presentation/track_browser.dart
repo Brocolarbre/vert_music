@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/features/browser/domain/track_browser_mode.dart';
+import 'package:music_player/features/browser/presentation/item/edit_track_tags_menu_action.dart';
 import 'package:music_player/features/library/permission/domain/permission_service.dart';
 import 'package:music_player/features/settings/presentation/settings_controller.dart';
 import 'package:music_player/features/settings/domain/collection_list_item_type.dart';
@@ -8,15 +9,12 @@ import 'package:music_player/features/library/loader/domain/loader_service.dart'
 import 'package:music_player/features/library/library/domain/library_directory.dart';
 import 'package:music_player/features/library/library/domain/library_repository.dart';
 import 'package:music_player/features/browser/domain/collection_sorting.dart';
-import 'package:music_player/features/browser/presentation/item/track_menu_action.dart';
 import 'package:music_player/features/browser/domain/track_sorting.dart';
 import 'package:music_player/features/browser/presentation/collection_section.dart';
-import 'package:music_player/features/browser/presentation/pagination/infinite_scroll_handler.dart';
 import 'package:music_player/features/browser/presentation/track_browser_controller.dart';
 import 'package:music_player/features/browser/presentation/item/collection_item_data.dart';
 import 'package:music_player/features/browser/presentation/track_list_section.dart';
 import 'package:music_player/features/player/domain/track_list.dart';
-import 'package:music_player/features/tags/presentation/edit_track_tags_page.dart';
 import 'package:music_player/features/browser/presentation/permission_denied_view.dart';
 import 'package:music_player/core/theme/colors.dart';
 import 'package:music_player/core/theme/dimensions.dart';
@@ -91,24 +89,9 @@ class _TrackBrowserView extends StatefulWidget {
 }
 
 class _TrackBrowserViewState extends State<_TrackBrowserView> {
-  late final InfiniteScrollHandler _pagination;
-  bool _paginationInitialized = false;
-
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-
-    if (_paginationInitialized) return;
-    _paginationInitialized = true;
-
-    final controller = context.read<TrackBrowserController>();
-
-    _pagination = InfiniteScrollHandler(
-      isLoading: () => controller.isLoading,
-      hasMore: () => controller.hasMore,
-      error: () => controller.error,
-      loadNextBatch: controller.loadNextBatch,
-    );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -116,14 +99,8 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
       final controller = context.read<TrackBrowserController>();
       if (controller.error != null) return;
 
-      _pagination.loadUntilScrollable();
+      controller.pagedTrackListController.pagination.loadUntilScrollable();
     });
-  }
-
-  @override
-  void dispose() {
-    _pagination.dispose();
-    super.dispose();
   }
 
   @override
@@ -138,10 +115,9 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
         error: error,
         onRetry: () async {
           await controller.retry();
+          if (!mounted || controller.error != null) return;
 
-          if (controller.error == null) {
-            await _pagination.loadUntilScrollable();
-          }
+          await controller.pagedTrackListController.pagination.loadUntilScrollable();
         },
       );
     }
@@ -162,7 +138,7 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
         controller.goBack();
       },
       child: CustomScrollView(
-        controller: _pagination.scrollController,
+        controller: controller.pagedTrackListController.pagination.scrollController,
         slivers: [
           if (widget.mode == TrackBrowserMode.folders)
             _buildPath(controller),
@@ -263,17 +239,7 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
       onTrackTap: widget.onTrackTap,
       onSelectionChanged: widget.onSelectionChanged,
       menuBuilder: (track) => [
-        TrackMenuAction(
-          label: 'Edit tags',
-          icon: Icons.edit,
-          onSelected: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => EditTrackTagsPage(track: track),
-              ),
-            );
-          },
-        ),
+        EditTrackTagsMenuAction.build(context: context, track: track),
       ],
       initialSorting: TrackSorting.alphabeticalAscending,
     );
@@ -281,10 +247,9 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
 
   Future<void> _openDirectory(TrackBrowserController controller, String path) async {
     await controller.open(path);
+    if (!mounted || controller.error != null) return;
 
-    if (!mounted) return;
-
-    await _pagination.loadUntilScrollable();
+    await controller.pagedTrackListController.pagination.loadUntilScrollable();
   }
 
   PopupMenuItem<CollectionListItemType> _listItemTypeItem(CollectionListItemType listItemType, String label) {
