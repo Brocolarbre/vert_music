@@ -87,26 +87,7 @@ class _PlaylistsPageViewState extends State<_PlaylistsPageView> {
                         icon: const Icon(Icons.edit_note),
                       ),
                     IconButton(
-                      onPressed: () async {
-                        final selected = Set<String>.from(_selectedPlaylists);
-                        final success = await playlistsController.removePlaylists(selected);
-                        if (!mounted) return;
-
-                        if (!success) {
-                          _displaySnackBar(playlistsController.error.toString());
-                          return;
-                        }
-
-                        if (selected.length == 1) {
-                          _displaySnackBar('Playlist "${selected.first}" removed.');
-                        } else {
-                          _displaySnackBar('Removed ${selected.length} playlists.');
-                        }
-
-                        setState(() {
-                          _selectedPlaylists.clear();
-                        });
-                      },
+                      onPressed: _removePlaylists,
                       icon: const Icon(Icons.delete),
                     ),
                   ],
@@ -250,6 +231,31 @@ class _PlaylistsPageViewState extends State<_PlaylistsPageView> {
       _isCreatingPlaylist = false;
       _isEditingPlaylist = false;
       _selectedTracks.clear();
+    });
+
+    return true;
+  }
+
+  Future<bool> _removePlaylists() async {
+    final playlistsController = context.read<PlaylistsController>();
+    final selected = Set<String>.from(_selectedPlaylists);
+
+    final success = await playlistsController.removePlaylists(selected);
+    if (!mounted) return false;
+
+    if (!success) {
+      _displaySnackBar(playlistsController.error.toString());
+      return false;
+    }
+
+    if (selected.length == 1) {
+      _displaySnackBar('Playlist "${selected.first}" removed.');
+    } else {
+      _displaySnackBar('Removed ${selected.length} playlists.');
+    }
+
+    setState(() {
+      _selectedPlaylists.clear();
     });
 
     return true;

@@ -10,7 +10,7 @@ class EditPlaylistUseCase {
     final trimmedName = newPlaylist.name.trim();
 
     if (trimmedName.isEmpty) {
-      throw ArgumentError('Playlist name cannot be empty.');
+      throw ArgumentError('A playlist name cannot be empty.');
     }
 
     if (newPlaylist.tracks.isEmpty) {
