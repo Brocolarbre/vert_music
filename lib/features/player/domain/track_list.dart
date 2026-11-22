@@ -20,19 +20,35 @@ class TrackList {
   }
 
   Track getPreviousTrack() {
+    if (!hasCurrentTrack) {
+      throw StateError('No current track selected.');
+    }
+
     return _tracks[_currentTrack == 0 ? _tracks.length - 1 : _currentTrack - 1];
   }
 
   Track getNextTrack() {
+    if (!hasCurrentTrack) {
+      throw StateError('No current track selected');
+    }
+
     return _tracks[_currentTrack == _tracks.length - 1 ? 0 : _currentTrack + 1];
   }
 
   Track selectPreviousTrack() {
+    if (!hasCurrentTrack) {
+      throw StateError('No current track selected');
+    }
+
     _currentTrack = _currentTrack == 0 ? _tracks.length - 1 : _currentTrack - 1;
     return _tracks[_currentTrack];
   }
 
   Track selectNextTrack() {
+    if (!hasCurrentTrack) {
+      throw StateError('No current track selected');
+    }
+    
     _currentTrack = _currentTrack == _tracks.length - 1 ? 0 : _currentTrack + 1;
     return _tracks[_currentTrack];
   }

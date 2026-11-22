@@ -99,40 +99,40 @@ class _SwipeableArtworkState extends State<SwipeableArtwork> with SingleTickerPr
           clipBehavior: Clip.none,
           alignment: Alignment.center,
           children: [
-            Opacity(
-              opacity: widget.adjacentCardsOpacity,
-              child: Stack(
-                clipBehavior: Clip.none,
-                alignment: Alignment.center,
-                children: [
-                  _buildArtwork(track: widget.previousTrack, offset: -cardSpacing + _dragOffset),
-                  _buildArtwork(track: widget.nextTrack, offset: cardSpacing + _dragOffset),
-                ],
-              ),
+            Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.center,
+              children: [
+                _buildArtwork(track: widget.previousTrack, offset: -cardSpacing + _dragOffset, opacity: widget.adjacentCardsOpacity),
+                _buildArtwork(track: widget.nextTrack, offset: cardSpacing + _dragOffset, opacity: widget.adjacentCardsOpacity),
+                _buildArtwork(track: widget.track, offset: _dragOffset),
+              ],
             ),
-            _buildArtwork(track: widget.track, offset: _dragOffset),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildArtwork({required String track, required double offset}) {
+  Widget _buildArtwork({required String track, required double offset, double opacity = 1.0}) {
     return Align(
       key: ValueKey(track),
       alignment: Alignment.center,
-      child: Transform.translate(
-        offset: Offset(offset, 0.0),
-        child: SizedBox(
-          width: widget.size,
-          height: widget.size,
-          child: Card(
-            margin: EdgeInsets.zero,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(widget.borderRadius)),
-            clipBehavior: Clip.antiAlias,
-            child: Artwork(
-              track: track,
-              size: widget.size,
+      child: Opacity(
+        opacity: opacity,
+        child: Transform.translate(
+          offset: Offset(offset, 0.0),
+          child: SizedBox(
+            width: widget.size,
+            height: widget.size,
+            child: Card(
+              margin: EdgeInsets.zero,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(widget.borderRadius)),
+              clipBehavior: Clip.antiAlias,
+              child: Artwork(
+                track: track,
+                size: widget.size,
+              ),
             ),
           ),
         ),
