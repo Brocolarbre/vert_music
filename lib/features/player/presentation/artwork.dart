@@ -42,10 +42,10 @@ class _ArtworkState extends State<Artwork> {
   Future<void> _loadArtwork() async {
     final requestId = ++_requestId;
 
-    /*setState(() {
+    setState(() {
       _isLoading = true;
       _imagePath = null;
-    });*/
+    });
 
     try {
       final path = await context.read<MetadataRepository>().getArtworkPath(widget.track);
@@ -74,7 +74,7 @@ class _ArtworkState extends State<Artwork> {
 
   @override
   Widget build(BuildContext context) {
-    if (_imagePath == null) {
+    if (_isLoading || _imagePath == null) {
       return SizedBox(
         width: widget.size,
         height: widget.size,
