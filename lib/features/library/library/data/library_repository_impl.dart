@@ -13,8 +13,7 @@ class LibraryRepositoryImpl implements LibraryRepository {
 
   final LibraryRepositoryDataSource _dataSource = LibraryRepositoryDataSource();
   final LibraryRepositoryCacheDataSource _persistentDataSource = LibraryRepositoryCacheDataSource();
-  final Cache<String, Set<String>> _trackCache = Cache();
-  final Cache<String, LibraryDirectory> _directoryCache = Cache();
+  final Cache<String, LibraryDirectory> _cache = Cache();
 
   Future<void>? _initialization;
   Future<void> _pendingWrites = Future.value();
@@ -25,31 +24,16 @@ class LibraryRepositoryImpl implements LibraryRepository {
   LibraryRepositoryImpl({required this.cachePath});
 
   @override
-  Future<Set<String>> getTracks(String path) async {
-    await _initialize();
-
-    final cached = _trackCache.get(path);
-    if (cached != null) {
-      return cached;
-    }
-
-    final tracks = await _dataSource.findTracks(path);
-    _trackCache.set(path, tracks);
-
-    return tracks;
-  }
-
-  @override
   Future<LibraryDirectory> getDirectories(String path) async {
     await _initialize();
     
-    final cached = _directoryCache.get(path);
+    final cached = _cache.get(path);
     if (cached != null) {
       return cached;
     }
 
     final directories = await _dataSource.findDirectories(path);
-    _directoryCache.set(directories.path, directories);
+    _cache.set(directories.path, directories);
 
     _scheduleCacheSave();
 
@@ -64,25 +48,16 @@ class LibraryRepositoryImpl implements LibraryRepository {
     final directories = await _persistentDataSource.load(cachePath);
 
     for (final directory in directories.values) {
-      _restoreTrackCache(directory);
+      _restoreCache(directory);
     }
   }
 
-  void _restoreTrackCache(LibraryDirectory directory) {
-    _trackCache.set(directory.path, _collectTracks(directory));
-    _directoryCache.set(directory.path, directory);
+  void _restoreCache(LibraryDirectory directory) {
+    _cache.set(directory.path, directory);
 
     for (final subdirectory in directory.directories) {
-      _restoreTrackCache(subdirectory);
+      _restoreCache(subdirectory);
     }
-  }
-
-  Set<String> _collectTracks(LibraryDirectory directory) {
-    return {
-      ...directory.tracks,
-      for (final subdirectory in directory.directories)
-        ..._collectTracks(subdirectory),
-    };
   }
 
   void _scheduleCacheSave() {
@@ -100,7 +75,7 @@ class LibraryRepositoryImpl implements LibraryRepository {
 
     _isSaveScheduled = false;
 
-    final snapshot = Map<String, LibraryDirectory>.from(_directoryCache.data());
+    final snapshot = Map<String, LibraryDirectory>.from(_cache.data());
 
     _pendingWrites = _pendingWrites.then((_) => _persistentDataSource.save(cachePath, snapshot));
   }

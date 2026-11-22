@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/core/utils/files.dart';
+import 'package:music_player/features/library/library/domain/library_directory.dart';
 import 'package:music_player/features/library/library/domain/library_repository.dart';
 import 'package:music_player/features/library/loader/domain/loader_service.dart';
 import 'package:music_player/features/library/loader/domain/track.dart';
@@ -73,13 +74,13 @@ class TagPlaylistsController extends ChangeNotifier {
       await _permissionService.request(Permission.audio);
 
       final results = await Future.wait([
-        _libraryRepository.getTracks(ApplicationFiles.musicDirectory),
+        _libraryRepository.getDirectories(ApplicationFiles.musicDirectory),
         _tagRepository.getTags(),
         _tagRepository.getTracksTags(),
         _tagPlaylistRepository.getTagPlaylists(),
       ]);
 
-      final trackPaths = results[0] as Set<String>;
+      final trackDirectories = results[0] as LibraryDirectory;
       final tags = results[1] as Set<Tag>;
       final tracksTags = results[2] as Map<String, Set<Tag>>;
       final tagPlaylists = results[3] as Set<TagPlaylist>;
@@ -87,7 +88,7 @@ class TagPlaylistsController extends ChangeNotifier {
       final tagFilteringController = TagFilteringController(
         loaderService: _loaderService,
         settingsController: _settingsController,
-        trackPaths: trackPaths,
+        trackPaths: trackDirectories.allTracks,
         tracksTags: tracksTags,
       );
 

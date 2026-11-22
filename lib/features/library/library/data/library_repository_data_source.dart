@@ -14,24 +14,6 @@ class LibraryRepositoryDataSource {
     '.opus',
   };
 
-  Future<Set<String>> findTracks(String path) async {
-    final directory = Directory(path);
-
-    if (!await directory.exists()) return {};
-
-    final tracks = <String>{};
-
-    await for (final entity in directory.list(recursive: true, followLinks: false)) {
-      if (_isHidden(entity.path)) continue;
-
-      if (entity is File && _isAudioFile(entity.path)) {
-        tracks.add(entity.path);
-      }
-    }
-
-    return tracks;
-  }
-
   Future<LibraryDirectory> findDirectories(String path) async {
     final directory = Directory(path);
 

@@ -8,4 +8,10 @@ class LibraryDirectory {
     required this.tracks,
     required this.directories
   });
+
+  Set<String> get allTracks => {
+    ...tracks,
+    for (final directory in directories)
+      ...directory.allTracks,
+  };
 }

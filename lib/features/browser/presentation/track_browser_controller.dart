@@ -122,7 +122,7 @@ class TrackBrowserController extends ChangeNotifier {
       if (_disposed || generationToken != _generationToken) return false;
 
       final paths = switch (mode) {
-        TrackBrowserMode.tracks => await libraryRepository.getTracks(path),
+        TrackBrowserMode.tracks => directory.allTracks,
         TrackBrowserMode.folders => directory.tracks,
       };
 
