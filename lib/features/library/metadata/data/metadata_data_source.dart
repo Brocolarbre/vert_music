@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:audio_metadata_reader/audio_metadata_reader.dart';
@@ -7,33 +8,47 @@ import 'package:path/path.dart';
 
 class MetadataDataSource {
   Future<Metadata> loadMetadata(String path) async {
-    final title = basenameWithoutExtension(path);
+    final result = await Isolate.run(() => _readMetadata(path));
 
-    try {
-      final metadata = readMetadata(File(path), getImage: false);
-
-      return Metadata(
-        title: title,
-        artist: metadata.artist ?? 'Unknown artist',
-        duration: metadata.duration?.inMilliseconds ?? 0,
-      );
-    } catch (_) {
-      return Metadata(
-        title: title,
-        artist: 'Unknown artist',
-        duration: 0,
-      );
-    }
+    return Metadata(
+      title: result['title'] as String,
+      artist: result['artist'] as String,
+      duration: result['duration'] as int,
+    );
   }
 
   Future<Uint8List?> loadArtwork(String path) async {
-    try {
-      final metadata = readMetadata(File(path), getImage: true);
-      if (metadata.pictures.isEmpty) return null;
+    return Isolate.run(() => _readArtwork(path));
+  }
+}
 
-      return metadata.pictures.first.bytes;
-    } catch (_) {
-      return null;
-    }
+Map<String, dynamic> _readMetadata(String path) {
+  final title = basenameWithoutExtension(path);
+
+  try {
+    final metadata = readMetadata(File(path), getImage: false);
+
+    return {
+      'title': title,
+      'artist': metadata.artist ?? 'Unknown artist',
+      'duration': metadata.duration?.inMilliseconds ?? 0,
+    };
+  } catch (_) {
+    return {
+      'title': title,
+      'artist': 'Unknown artist',
+      'duration': 0,
+    };
+  }
+}
+
+Uint8List? _readArtwork(String path) {
+  try {
+    final metadata = readMetadata(File(path), getImage: true);
+    if (metadata.pictures.isEmpty) return null;
+
+    return metadata.pictures.first.bytes;
+  } catch (_) {
+    return null;
   }
 }
