@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:music_player/features/browser/domain/collection_view_type.dart';
 import 'package:music_player/features/browser/domain/track_browser_mode.dart';
 import 'package:music_player/features/playlists/domain/playlist.dart';
 import 'package:music_player/features/playlists/domain/playlist_repository.dart';

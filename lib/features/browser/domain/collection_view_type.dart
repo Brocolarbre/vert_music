@@ -1,0 +1,4 @@
+enum CollectionViewType {
+  grid,
+  list,
+}

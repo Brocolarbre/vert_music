@@ -41,21 +41,36 @@ class TrackListSection extends StatefulWidget {
 
 class _TrackListSectionState extends State<TrackListSection> {
   late TrackSorting _sorting;
+  late List<Track> _sortedTracks;
 
   @override
   void initState() {
     super.initState();
+
     _sorting = widget.initialSorting;
+    
+    _updateSortedTracks();
+  }
+
+  @override
+  void didUpdateWidget(covariant TrackListSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.initialSorting != widget.initialSorting) {
+      _sorting = widget.initialSorting;
+      _updateSortedTracks();
+    } else if (oldWidget.tracks != widget.tracks) {
+      _updateSortedTracks();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final sortedTracks = TrackSorter.sortTracks(widget.tracks, _sorting);
 
     return SliverMainAxisGroup(
       slivers: [
-        if (sortedTracks.isNotEmpty)
+        if (_sortedTracks.isNotEmpty)
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.only(
@@ -94,6 +109,7 @@ class _TrackListSectionState extends State<TrackListSection> {
                         onSelected: (sorting) {
                           setState(() {
                             _sorting = sorting;
+                            _updateSortedTracks();
                           });
                         },
                         icon: Icon(
@@ -116,7 +132,7 @@ class _TrackListSectionState extends State<TrackListSection> {
             ),
           ),
         TrackListView(
-          tracks: sortedTracks,
+          tracks: _sortedTracks,
           isSelectionEnabled: widget.isSelectionEnabled,
           selectedTrackPaths: widget.selectedTrackPaths,
           onTrackTap: widget.onTrackTap,
@@ -138,5 +154,9 @@ class _TrackListSectionState extends State<TrackListSection> {
         ],
       ),
     );
+  }
+
+  void _updateSortedTracks() {
+    _sortedTracks = TrackSorter.sortTracks(widget.tracks, _sorting);
   }
 }

@@ -1,15 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:music_player/features/browser/domain/collection_view_type.dart';
 import 'package:music_player/features/settings/domain/collection_list_item_type.dart';
 import 'package:music_player/features/browser/presentation/item/collection_item_data.dart';
 import 'package:music_player/features/browser/domain/collection_sorting.dart';
 import 'package:music_player/features/browser/presentation/collection/collection_grid_view.dart';
 import 'package:music_player/features/browser/presentation/collection/collection_list_view.dart';
 import 'package:music_player/core/theme/dimensions.dart';
-
-enum CollectionViewType {
-  grid,
-  list,
-}
 
 class CollectionSection<T> extends StatefulWidget {
   final List<T> collections;
@@ -45,11 +41,17 @@ class _CollectionSectionState<T> extends State<CollectionSection<T>> {
   late CollectionSorting _sorting;
   late int _itemsPerRow;
 
+  late List<T> _sortedCollections;
+  late List<CollectionItemData> _items;
+
   @override
   void initState() {
     super.initState();
+
     _sorting = widget.initialSorting;
     _itemsPerRow = widget.initialItemsPerRow;
+
+    _updateCollections();
   }
 
   @override
@@ -58,19 +60,19 @@ class _CollectionSectionState<T> extends State<CollectionSection<T>> {
 
     if (oldWidget.initialSorting != widget.initialSorting) {
       _sorting = widget.initialSorting;
+      _updateCollections();
+    } else if (oldWidget.collections != widget.collections || oldWidget.getName != widget.getName || oldWidget.getElementCount != widget.getElementCount || oldWidget.buildItem != widget.buildItem) {
+      _updateCollections();
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final sortedCollections = CollectionSorter.sortCollections(widget.collections, _sorting, getName: widget.getName, getElementCount: widget.getElementCount);
-
-    final items = sortedCollections.map(widget.buildItem).toList();
 
     return SliverMainAxisGroup(
       slivers: [
-        if (sortedCollections.isNotEmpty)
+        if (_sortedCollections.isNotEmpty)
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.only(
@@ -106,7 +108,10 @@ class _CollectionSectionState<T> extends State<CollectionSection<T>> {
                       PopupMenuButton<CollectionSorting>(
                         initialValue: _sorting,
                         onSelected: (sorting) {
-                          setState(() => _sorting = sorting);
+                          setState(() {
+                            _sorting = sorting;
+                            _updateCollections();
+                          });
                         },
                         icon: Icon(
                           switch (_sorting) {
@@ -128,8 +133,8 @@ class _CollectionSectionState<T> extends State<CollectionSection<T>> {
             ),
           ),
         switch (widget.viewType) {
-          CollectionViewType.grid => CollectionGridView(collections: items, itemsPerRow: _itemsPerRow, spacing: 0.0),
-          CollectionViewType.list => CollectionListView(collections: items, itemType: widget.listItemType),
+          CollectionViewType.grid => CollectionGridView(collections: _items, itemsPerRow: _itemsPerRow, spacing: 0.0),
+          CollectionViewType.list => CollectionListView(collections: _items, itemType: widget.listItemType),
         },
       ]
     );
@@ -159,5 +164,10 @@ class _CollectionSectionState<T> extends State<CollectionSection<T>> {
         ],
       ),
     );
+  }
+
+  void _updateCollections() {
+    _sortedCollections = CollectionSorter.sortCollections(widget.collections, _sorting, getName: widget.getName, getElementCount: widget.getElementCount);
+    _items = _sortedCollections.map(widget.buildItem).toList();
   }
 }
