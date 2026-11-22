@@ -24,6 +24,7 @@ dependencies:
   flutter_local_notifications: ^23.0.2
   audio_service: ^0.18.19
   audio_session: ^0.2.4
+  image: ^4.13.1
 
 dev_dependencies:
   flutter_test:

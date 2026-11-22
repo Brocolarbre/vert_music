@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:music_player/features/library/metadata/domain/metadata_repository.dart';
+import 'package:music_player/features/player/presentation/artwork_memory_cache.dart';
 import 'package:provider/provider.dart';
 
 class Artwork extends StatefulWidget {
@@ -19,8 +20,10 @@ class Artwork extends StatefulWidget {
 }
 
 class _ArtworkState extends State<Artwork> {
+  static const int _maximumArtworkSize = 600;
+  static final ArtworkMemoryCache _memoryCache = ArtworkMemoryCache(capacity: 100);
+
   String? _imagePath;
-  bool _isLoading = true;
 
   int _requestId = 0;
 
@@ -41,27 +44,42 @@ class _ArtworkState extends State<Artwork> {
 
   Future<void> _loadArtwork() async {
     final requestId = ++_requestId;
+    final track = widget.track;
 
-    setState(() {
-      _isLoading = true;
-      _imagePath = null;
-    });
+    if (_memoryCache.contains(track)) {
+      final cachedPath = _memoryCache.get(track);
+
+      if (cachedPath == null) return;
+
+      if (File(cachedPath).existsSync()) {
+        if (!mounted || requestId != _requestId) return;
+
+        setState(() {
+          _imagePath = cachedPath;
+        });
+
+        return;
+      }
+
+      _memoryCache.set(track, null);
+    }
 
     try {
-      final path = await context.read<MetadataRepository>().getArtworkPath(widget.track);
-
+      final path = await context.read<MetadataRepository>().getArtworkPath(track);
       if (!mounted || requestId != _requestId) return;
+
+      _memoryCache.set(track, path);
 
       setState(() {
         _imagePath = path;
-        _isLoading = false;
       });
     } catch (_) {
       if (!mounted || requestId != _requestId) return;
 
+      _memoryCache.set(track, null);
+
       setState(() {
         _imagePath = null;
-        _isLoading = false;
       });
     }
   }
@@ -74,7 +92,7 @@ class _ArtworkState extends State<Artwork> {
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading || _imagePath == null) {
+    if (_imagePath == null) {
       return SizedBox(
         width: widget.size,
         height: widget.size,
@@ -87,6 +105,7 @@ class _ArtworkState extends State<Artwork> {
       key: ValueKey('$_imagePath'),
       width: widget.size,
       height: widget.size,
+      cacheWidth: _maximumArtworkSize,
       fit: BoxFit.cover,
       errorBuilder: (context, error, stackTrace) => _buildPlaceholder(context),
     );
