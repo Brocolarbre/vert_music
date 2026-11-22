@@ -23,21 +23,21 @@ class PlaybackControls extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: [
         IconButton(
-          padding: EdgeInsets.all(0.0),
+          padding: EdgeInsets.zero,
           iconSize: iconSize,
           icon: const Icon(Icons.skip_previous_rounded),
           onPressed: onPreviousTrack,
           color: ApplicationColors.white,
         ),
         IconButton(
-          padding: EdgeInsets.all(0.0),
+          padding: EdgeInsets.zero,
           iconSize: iconSize,
           icon: Icon(isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded),
           onPressed: onPlayPause,
           color: ApplicationColors.white,
         ),
         IconButton(
-          padding: EdgeInsets.all(0.0),
+          padding: EdgeInsets.zero,
           iconSize: iconSize,
           icon: const Icon(Icons.skip_next_rounded),
           onPressed: onNextTrack,

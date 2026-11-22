@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:music_player/features/library/loader/domain/track.dart';
 import 'package:music_player/features/player/presentation/playback_controls.dart';
 import 'package:music_player/features/player/presentation/player_controller.dart';
 import 'package:music_player/core/theme/colors.dart';
@@ -10,66 +11,70 @@ class MiniPlayerContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<PlayerController>(
-      builder: (context, player, child) {
-        if (!player.trackList.hasCurrentTrack) {
-          return const SizedBox.shrink();
-        }
-    
-        final track = player.trackList.getCurrentTrack();
-    
-        return Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: ApplicationDimensions.spacingMedium),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: ApplicationDimensions.iconMedium,
-                  height: ApplicationDimensions.iconMedium,
-                ),
-                const SizedBox(width: ApplicationDimensions.spacingSmall),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        track.metadata.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: ApplicationColors.white,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Text(
-                        track.metadata.artist,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: ApplicationColors.white.withValues(alpha: ApplicationColors.opacityStrong),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                PlaybackControls(
-                  onPreviousTrack: player.previousTrack,
-                  onPlayPause: player.isPlaying ? player.pause : player.play,
-                  onNextTrack: player.nextTrack,
-                  isPlaying: player.isPlaying,
-                  iconSize: ApplicationDimensions.iconMedium,
-                ),
-                IconButton(
-                  onPressed: player.stop,
-                  icon: Icon(Icons.close),
-                  color: ApplicationColors.white.withValues(alpha: ApplicationColors.opacityMedium),
-                ),
-              ],
+    final currentTrack = context.select<PlayerController, Track?>(
+      (player) => player.currentTrack,
+    );
+
+    if (currentTrack == null) {
+      return const SizedBox.shrink();
+    }
+
+    final isPlaying = context.select<PlayerController, bool>(
+      (player) => player.isPlaying,
+    );
+
+    final playerController = context.read<PlayerController>();
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: ApplicationDimensions.spacingMedium),
+        child: Row(
+          children: [
+            SizedBox(
+              width: ApplicationDimensions.iconMedium,
+              height: ApplicationDimensions.iconMedium,
             ),
-          ),
-        );
-      },
+            const SizedBox(width: ApplicationDimensions.spacingSmall),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    currentTrack.metadata.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: ApplicationColors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    currentTrack.metadata.artist,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: ApplicationColors.white.withValues(alpha: ApplicationColors.opacityStrong),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            PlaybackControls(
+              onPreviousTrack: playerController.previousTrack,
+              onPlayPause: isPlaying ? playerController.pause : playerController.play,
+              onNextTrack: playerController.nextTrack,
+              isPlaying: playerController.isPlaying,
+              iconSize: ApplicationDimensions.iconMedium,
+            ),
+            IconButton(
+              onPressed: playerController.stop,
+              icon: Icon(Icons.close),
+              color: ApplicationColors.white.withValues(alpha: ApplicationColors.opacityMedium),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

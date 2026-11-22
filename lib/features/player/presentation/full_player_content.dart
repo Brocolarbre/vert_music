@@ -23,18 +23,24 @@ class FullPlayerContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final state = context.watch<PlayerController>();
+    final currentTrack = context.select<PlayerController, Track?>(
+      (player) => player.currentTrack,
+    );
 
-    if (!state.trackList.hasCurrentTrack) {
+    if (currentTrack == null) {
       return const SizedBox.shrink();
     }
-
-    Track currentTrack = state.trackList.getCurrentTrack();
 
     final isFavorite = context.select<FavoritesController, bool>(
       (controller) => controller.isFavorite(currentTrack.path),
     );
+
+    final isPlaying = context.select<PlayerController, bool>(
+      (player) => player.isPlaying,
+    );
+
+    final textTheme = Theme.of(context).textTheme;
+    final playerController = context.read<PlayerController>();
 
     return AnimatedBackground(
       child: SafeArea(
@@ -47,7 +53,7 @@ class FullPlayerContent extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   IconButton(
-                    padding: EdgeInsets.all(0.0),
+                    padding: EdgeInsets.zero,
                     iconSize: ApplicationDimensions.iconLarge,
                     icon: const Icon(
                       Icons.keyboard_arrow_down,
@@ -58,7 +64,7 @@ class FullPlayerContent extends StatelessWidget {
                   Row(
                     children: [
                       IconButton(
-                        onPressed: () => state.toggleFavorite(),
+                        onPressed: playerController.toggleFavorite,
                         icon: Icon(
                           isFavorite ? Icons.favorite : Icons.favorite_outline,
                           color: ApplicationColors.black,
@@ -159,10 +165,10 @@ class FullPlayerContent extends StatelessWidget {
                     const PlayProgress(),
                     SizedBox(height: ApplicationDimensions.spacingMedium),
                     PlaybackControls(
-                      onPreviousTrack: () => state.previousTrack(),
-                      onPlayPause: () => state.isPlaying ? state.pause() : state.play(),
-                      onNextTrack: () => state.nextTrack(),
-                      isPlaying: state.isPlaying,
+                      onPreviousTrack: playerController.previousTrack,
+                      onPlayPause: isPlaying ? playerController.pause : playerController.play,
+                      onNextTrack: playerController.nextTrack,
+                      isPlaying: isPlaying,
                       iconSize: ApplicationDimensions.iconLarge,
                     ),
                   ],

@@ -28,11 +28,14 @@ class AudioHandler extends BaseAudioHandler {
 
   AudioHandler(this.playerController, this.metadataRepository) {
     playerController.addListener(_onControllerUpdated);
+    playerController.position.addListener(_onPositionUpdated);
+
     _onControllerUpdated();
   }
 
   void dispose() {
     playerController.removeListener(_onControllerUpdated);
+    playerController.position.removeListener(_onPositionUpdated);
   }
 
   @override
@@ -104,6 +107,10 @@ class AudioHandler extends BaseAudioHandler {
     _updatePlaybackState(force: trackChanged || durationChanged || playingChanged);   
   }
 
+  void _onPositionUpdated() {
+    _updatePlaybackState();
+  }
+
   Future<void> _updateMediaItem(Track track) async {
     final trackPath = track.path;
     final requestId = ++_artworkRequestId;
@@ -133,7 +140,7 @@ class AudioHandler extends BaseAudioHandler {
     ));
   }
 
-  Future<void> _updatePlaybackState({bool force = false}) async {
+  void _updatePlaybackState({bool force = false}) {
     final now = DateTime.now();
     if (!force && now.difference(_lastPositionUpdate).inMilliseconds < 1000) return;
 
@@ -151,7 +158,7 @@ class AudioHandler extends BaseAudioHandler {
       androidCompactActionIndices: const [0, 1, 2],
       processingState: playerController.currentTrack == null ? AudioProcessingState.idle : AudioProcessingState.ready,
       playing: playerController.isPlaying,
-      updatePosition: Duration(milliseconds: playerController.playProgress),
+      updatePosition: playerController.position.value,
       bufferedPosition: Duration.zero,
       speed: 1.0,
       updateTime: DateTime.now(),

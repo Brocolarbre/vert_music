@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:music_player/features/library/loader/domain/track.dart';
 import 'package:music_player/features/player/presentation/animated_artwork.dart';
 import 'package:music_player/features/player/presentation/mini_player_content.dart';
 import 'package:music_player/features/player/presentation/player_overlay_controller.dart';
@@ -48,90 +49,100 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
   
   @override
   Widget build(BuildContext context) {
-    return Consumer<PlayerController>(
-      builder: (context, player, child) {
-        if (!player.trackList.hasCurrentTrack) {
-          return const SizedBox.shrink();
-        }
-        
-        return PopScope(
-          canPop: !_overlayController.isExpanded,
-          onPopInvokedWithResult: (didPop, result) {
-            if (!didPop && _overlayController.isExpanded) {
-              collapse();
-            }
-          },
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              return AnimatedBuilder(
-                animation: _animationController,
-                builder: (context, child) {
-                  final progress = Curves.easeInOutQuad.transform(_animationController.value);
-                  final height = lerpDouble(miniPlayerHeight, constraints.maxHeight, progress)!;
-                  final borderRadius = BorderRadius.lerp(BorderRadius.circular(ApplicationDimensions.radiusExtraLarge), BorderRadius.zero, progress)!;
-                  final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
-                  final bottomOffset = lerpDouble(bottomInset, 0.0, progress)!;
+    final hasCurrentTrack = context.select<PlayerController, bool>(
+      (player) => player.trackList.hasCurrentTrack,
+    );
 
-                  final miniRect = Rect.fromLTWH(ApplicationDimensions.spacingMedium, constraints.maxHeight - miniPlayerHeight + (miniPlayerHeight - ApplicationDimensions.iconMedium) / 2, ApplicationDimensions.iconMedium, ApplicationDimensions.iconMedium);
-                  final fullRect = Rect.fromLTWH((constraints.maxWidth - FullPlayerContent.artworkSize) / 2.0, fullPlayerArtworkPosition, FullPlayerContent.artworkSize, FullPlayerContent.artworkSize);
-          
-                  return Stack(
-                    children: [
-                      Positioned(
-                        left: 0.0,
-                        right: 0.0,
-                        bottom: bottomOffset,
+    final currentTrack = context.select<PlayerController, Track?>(
+      (player) => player.currentTrack,
+    );
+
+    if (!hasCurrentTrack || currentTrack == null) {
+      return const SizedBox.shrink();
+    }
+        
+    return PopScope(
+      canPop: !_overlayController.isExpanded,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop && _overlayController.isExpanded) {
+          collapse();
+        }
+      },
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          return AnimatedBuilder(
+            animation: _animationController,
+            builder: (context, child) {
+              final playerController = context.read<PlayerController>();
+
+              final progress = Curves.easeInOutQuad.transform(_animationController.value);
+              final height = lerpDouble(miniPlayerHeight, constraints.maxHeight, progress)!;
+              final borderRadius = BorderRadius.lerp(BorderRadius.circular(ApplicationDimensions.radiusExtraLarge), BorderRadius.zero, progress)!;
+              final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
+              final bottomOffset = lerpDouble(bottomInset, 0.0, progress)!;
+
+              final miniRect = Rect.fromLTWH(ApplicationDimensions.spacingMedium, constraints.maxHeight - miniPlayerHeight + (miniPlayerHeight - ApplicationDimensions.iconMedium) / 2, ApplicationDimensions.iconMedium, ApplicationDimensions.iconMedium);
+              final fullRect = Rect.fromLTWH((constraints.maxWidth - FullPlayerContent.artworkSize) / 2.0, fullPlayerArtworkPosition, FullPlayerContent.artworkSize, FullPlayerContent.artworkSize);
+      
+              return Stack(
+                children: [
+                  Positioned(
+                    left: 0.0,
+                    right: 0.0,
+                    bottom: bottomOffset,
+                    height: height,
+                    child: GestureDetector(
+                      onTap: expand,
+                      onVerticalDragUpdate: _onDragUpdate,
+                      onVerticalDragEnd: _onDragEnd,
+                      child: SizedBox(
+                        width: double.infinity,
                         height: height,
-                        child: GestureDetector(
-                          onTap: expand,
-                          onVerticalDragUpdate: _onDragUpdate,
-                          onVerticalDragEnd: _onDragEnd,
-                          child: SizedBox(
-                            width: double.infinity,
-                            height: height,
-                            child: ClipRRect(
-                              borderRadius: borderRadius,
-                              child: OverflowBox(
-                                alignment: Alignment.bottomCenter,
-                                minHeight: constraints.maxHeight,
-                                maxHeight: constraints.maxHeight,
-                                child: SizedBox(
-                                  width: double.infinity,
-                                  height: constraints.maxHeight,
-                                  child: Material(
-                                    color: ApplicationColors.primary,
-                                    child: Stack(
-                                      children: [
-                                        _buildMiniPlayer(_animationController.value, bottomOffset),
-                                        _buildFullPlayer(_animationController.value),
-                                        AnimatedArtwork(
-                                          progress: progress,
-                                          miniRect: miniRect,
-                                          fullRect: fullRect,
-                                          track: player.trackList.getCurrentTrack().path,
-                                          previousTrack: player.trackList.getPreviousTrack().path,
-                                          nextTrack: player.trackList.getNextTrack().path,
-                                          onNext: player.nextTrack,
-                                          onPrevious: player.previousTrack,
-                                          swipeEnabled: _animationController.isCompleted,
-                                        ),
-                                      ],
+                        child: ClipRRect(
+                          borderRadius: borderRadius,
+                          child: OverflowBox(
+                            alignment: Alignment.bottomCenter,
+                            minHeight: constraints.maxHeight,
+                            maxHeight: constraints.maxHeight,
+                            child: SizedBox(
+                              width: double.infinity,
+                              height: constraints.maxHeight,
+                              child: Material(
+                                color: ApplicationColors.primary,
+                                child: Stack(
+                                  children: [
+                                    _buildMiniPlayer(_animationController.value, bottomOffset),
+                                    _buildFullPlayer(_animationController.value),
+                                    AnimatedArtwork(
+                                      progress: progress,
+                                      miniRect: miniRect,
+                                      fullRect: fullRect,
+                                      track: currentTrack.path,
+                                      previousTrack: context.select<PlayerController, String>(
+                                        (player) => player.trackList.getPreviousTrack().path,
+                                      ),
+                                      nextTrack: context.select<PlayerController, String>(
+                                        (player) => player.trackList.getNextTrack().path,
+                                      ),
+                                      onNext: playerController.nextTrack,
+                                      onPrevious: playerController.previousTrack,
+                                      swipeEnabled: _animationController.isCompleted,
                                     ),
-                                  ),
+                                  ],
                                 ),
                               ),
                             ),
                           ),
                         ),
                       ),
-                    ],
-                  );
-                },
+                    ),
+                  ),
+                ],
               );
             },
-          ),
-        );
-      }
+          );
+        },
+      ),
     );
   }
 
@@ -164,13 +175,20 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
   Widget _buildFullPlayer(double value) {
     final opacity = Curves.easeOut.transform(const Interval(0.45, 0.85).transform(value));
 
+    if (value <= 0.0) {
+      return const SizedBox.shrink();
+    }
+
     return Positioned.fill(
-      child: IgnorePointer(
-        ignoring: value < 0.45,
-        child: Opacity(
-          opacity: opacity,
-          child: FullPlayerContent(
-            onCollapse: collapse,
+      child: TickerMode(
+        enabled: value > 0.0,
+        child: IgnorePointer(
+          ignoring: value < 0.45,
+          child: Opacity(
+            opacity: opacity,
+            child: FullPlayerContent(
+              onCollapse: collapse,
+            ),
           ),
         ),
       ),

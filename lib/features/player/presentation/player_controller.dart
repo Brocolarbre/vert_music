@@ -12,7 +12,7 @@ class PlayerController extends ChangeNotifier {
 
   TrackList _trackList = TrackList([], -1);
 
-  int _playProgress = 0;
+  final ValueNotifier<Duration> position = ValueNotifier(Duration.zero);
 
   bool _isPlaying = false;
   bool _isSeeking = false;
@@ -28,8 +28,7 @@ class PlayerController extends ChangeNotifier {
     _progressSubscription = _playerService.progressStream.listen((duration) {
       if (_isSeeking) return;
 
-      _playProgress = duration.inMilliseconds;
-      notifyListeners();
+      position.value = duration;
     });
 
     _durationSubscription = _playerService.durationStream.listen((duration) {
@@ -41,13 +40,13 @@ class PlayerController extends ChangeNotifier {
       if (_trackList.tracks.isEmpty) return;
       
       _trackList.selectNextTrack();
-      _playProgress = 0;
+      position.value = Duration.zero;
       play();
     });
   }
 
   TrackList get trackList => _trackList;
-  int get playProgress => _playProgress;
+  int get playProgress => position.value.inMilliseconds;
   bool get isPlaying => _isPlaying;
   Track? get currentTrack => _trackList.hasCurrentTrack ? _trackList.getCurrentTrack() : null;
   Duration get duration => _duration;
@@ -57,7 +56,11 @@ class PlayerController extends ChangeNotifier {
     _progressSubscription.cancel();
     _durationSubscription.cancel();
     _completeSubscription.cancel();
+
+    position.dispose();
+
     _playerService.dispose();
+
     super.dispose();
   }
 
@@ -77,7 +80,7 @@ class PlayerController extends ChangeNotifier {
 
   Future<void> stop() async {
     _isPlaying = false;
-    _playProgress = 0;
+    position.value = Duration.zero;
     _trackList.deselectTrack();
     _duration = Duration.zero;
 
@@ -86,19 +89,17 @@ class PlayerController extends ChangeNotifier {
     await _playerService.stop();
   }
 
-  Future<void> seek(Duration position) async {
+  Future<void> seek(Duration newPosition) async {
     final requestId = ++_seekRequestId;
 
-    _playProgress = position.inMilliseconds;
+    position.value = newPosition;
     _isSeeking = true;
-    notifyListeners();
 
     try {
-      await _playerService.seek(position);
+      await _playerService.seek(newPosition);
     } finally {
       if (requestId == _seekRequestId) {
         _isSeeking = false;
-        notifyListeners();
       }
     }
   }
@@ -113,7 +114,7 @@ class PlayerController extends ChangeNotifier {
 
     _trackList.selectNextTrack();
 
-    _playProgress = 0;
+    position.value = Duration.zero;
 
     notifyListeners();
 
@@ -125,14 +126,14 @@ class PlayerController extends ChangeNotifier {
   Future<void> previousTrack() async {
     if (_trackList.tracks.isEmpty) return;
 
-    if (_playProgress >= Duration(seconds: 5).inMilliseconds) {
+    if (position.value >= const Duration(seconds: 5)) {
       await seek(Duration.zero);
       return;
     }
 
     _trackList.selectPreviousTrack();
 
-    _playProgress = 0;
+    position.value = Duration.zero;
 
     notifyListeners();
 
@@ -142,8 +143,7 @@ class PlayerController extends ChangeNotifier {
   }
 
   void updatePlayProgress(int progress) {
-    _playProgress = progress;
-    notifyListeners();
+    position.value = Duration(milliseconds: progress);
   }
 
   void startSeeking() {
