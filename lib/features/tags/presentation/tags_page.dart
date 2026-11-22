@@ -19,7 +19,7 @@ class TagsPage extends StatefulWidget {
   State<TagsPage> createState() => _TagsPage();
 }
 
-class _TagsPage extends State<TagsPage> {
+class _TagsPage extends State<TagsPage> with AutomaticKeepAliveClientMixin {
   TagBarState _tagBarState = TagBarState.main;
   final Set<String> _selectedTags = {};
 
@@ -34,6 +34,8 @@ class _TagsPage extends State<TagsPage> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
+
     final state = context.watch<TagsPageController>();
 
     return SafeArea(
@@ -189,4 +191,7 @@ class _TagsPage extends State<TagsPage> {
       ),
     );
   }
+
+  @override
+  bool get wantKeepAlive => true;
 }

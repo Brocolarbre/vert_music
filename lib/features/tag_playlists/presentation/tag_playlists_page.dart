@@ -49,7 +49,7 @@ class _TagPlaylistsPageView extends StatefulWidget {
   State<_TagPlaylistsPageView> createState() => _TagPlaylistsPageViewState();
 }
 
-class _TagPlaylistsPageViewState extends State<_TagPlaylistsPageView> {
+class _TagPlaylistsPageViewState extends State<_TagPlaylistsPageView> with AutomaticKeepAliveClientMixin {
   static const double _minFilterHeight = 100.0;
   static const double _minTrackListHeight = 150.0;
 
@@ -78,6 +78,8 @@ class _TagPlaylistsPageViewState extends State<_TagPlaylistsPageView> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
+    
     final tagPlaylistsController = context.watch<TagPlaylistsController>();
 
     return SafeArea(
@@ -326,6 +328,9 @@ class _TagPlaylistsPageViewState extends State<_TagPlaylistsPageView> {
       ),
     );
   }
+
+  @override
+  bool get wantKeepAlive => true;
 
   void _toggleTag(String tagName) {
     setState(() {

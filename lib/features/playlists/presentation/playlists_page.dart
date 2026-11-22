@@ -42,7 +42,7 @@ class _PlaylistsPageView extends StatefulWidget {
   State<_PlaylistsPageView> createState() => _PlaylistsPageViewState();
 }
 
-class _PlaylistsPageViewState extends State<_PlaylistsPageView> {
+class _PlaylistsPageViewState extends State<_PlaylistsPageView> with AutomaticKeepAliveClientMixin {
   final Set<String> _selectedPlaylists = {};
   final Set<String> _selectedTracks = {};
 
@@ -60,6 +60,8 @@ class _PlaylistsPageViewState extends State<_PlaylistsPageView> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
+    
     final itemsPerRow = context.select<SettingsController, int>(
       (controller) => controller.settings.playlistsPageItemsPerRow,
     );
@@ -187,6 +189,9 @@ class _PlaylistsPageViewState extends State<_PlaylistsPageView> {
           ),
     );
   }
+
+  @override
+  bool get wantKeepAlive => true;
 
   Future<void> _openPlaylist(Playlist playlist) async {
     if (_selectedPlaylists.isNotEmpty) {

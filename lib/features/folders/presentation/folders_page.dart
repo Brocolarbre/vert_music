@@ -7,11 +7,18 @@ import 'package:music_player/features/player/presentation/player_context_extensi
 import 'package:music_player/core/utils/files.dart';
 import 'package:provider/provider.dart';
 
-class FoldersPage extends StatelessWidget {
+class FoldersPage extends StatefulWidget {
   const FoldersPage({super.key});
 
   @override
+  State<FoldersPage> createState() => _FoldersPageState();
+}
+
+class _FoldersPageState extends State<FoldersPage> with AutomaticKeepAliveClientMixin {
+  @override
   Widget build(BuildContext context) {
+    super.build(context);
+    
     final collectionListItemType = context.select<SettingsController, CollectionListItemType>(
       (controller) => controller.settings.collectionListItemType,
     );
@@ -25,4 +32,7 @@ class FoldersPage extends StatelessWidget {
       ),
     );
   }
+
+  @override
+  bool get wantKeepAlive => true;
 }
