@@ -33,6 +33,7 @@ class _SwipeableArtworkState extends State<SwipeableArtwork> with SingleTickerPr
   static const double _swipeThreshold = 0.5;
 
   late final AnimationController _controller;
+  late final Animation<double> _offsetAnimation;
 
   double _dragOffset = 0.0;
   double _startOffset = 0.0;
@@ -47,13 +48,12 @@ class _SwipeableArtworkState extends State<SwipeableArtwork> with SingleTickerPr
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 350),
-    )..addListener(() {
-      final t = Curves.easeOutCubic.transform(_controller.value);
-
-      setState(() {
-        _dragOffset = _startOffset + (_targetOffset - _startOffset) * t;
-      });
-    });
+    );
+    
+    _offsetAnimation = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeOutCubic
+    );
   }
 
   @override
@@ -61,17 +61,17 @@ class _SwipeableArtworkState extends State<SwipeableArtwork> with SingleTickerPr
     super.didUpdateWidget(oldWidget);
 
     if (oldWidget.track != widget.track) {
-      _dragOffset = 0;
-      _startOffset = 0;
-      _targetOffset = 0;
+      _dragOffset = 0.0;
+      _startOffset = 0.0;
+      _targetOffset = 0.0;
       _controller.reset();
       _isAnimating = false;
     }
 
     if (oldWidget.enabled && !widget.enabled) {
-      _dragOffset = 0;
-      _startOffset = 0;
-      _targetOffset = 0;
+      _dragOffset = 0.0;
+      _startOffset = 0.0;
+      _targetOffset = 0.0;
       _controller.stop();
       _isAnimating = false;
     }
@@ -95,44 +95,48 @@ class _SwipeableArtworkState extends State<SwipeableArtwork> with SingleTickerPr
       child: SizedBox(
         width: widget.size + cardSpacing * 2.0,
         height: widget.size,
-        child: Stack(
-          clipBehavior: Clip.none,
-          alignment: Alignment.center,
-          children: [
-            Stack(
+        child: AnimatedBuilder(
+          animation: _offsetAnimation,
+          builder: (context, child) {
+            final animatedOffset = _isAnimating ? _startOffset + (_targetOffset - _startOffset) * _offsetAnimation.value : _dragOffset;
+
+            return Stack(
               clipBehavior: Clip.none,
               alignment: Alignment.center,
               children: [
-                _buildArtwork(track: widget.previousTrack, offset: -cardSpacing + _dragOffset, opacity: widget.adjacentCardsOpacity),
-                _buildArtwork(track: widget.nextTrack, offset: cardSpacing + _dragOffset, opacity: widget.adjacentCardsOpacity),
-                _buildArtwork(track: widget.track, offset: _dragOffset),
+                Stack(
+                  clipBehavior: Clip.none,
+                  alignment: Alignment.center,
+                  children: [
+                    _buildArtwork(track: widget.previousTrack, offset: -cardSpacing + animatedOffset, opacity: widget.adjacentCardsOpacity),
+                    _buildArtwork(track: widget.nextTrack, offset: cardSpacing + animatedOffset, opacity: widget.adjacentCardsOpacity),
+                    _buildArtwork(track: widget.track, offset: animatedOffset),
+                  ],
+                ),
               ],
-            ),
-          ],
+            );
+          }
         ),
       ),
     );
   }
 
   Widget _buildArtwork({required String track, required double offset, double opacity = 1.0}) {
-    return Align(
+    return Transform.translate(
       key: ValueKey(track),
-      alignment: Alignment.center,
+      offset: Offset(offset, 0.0),
       child: Opacity(
         opacity: opacity,
-        child: Transform.translate(
-          offset: Offset(offset, 0.0),
-          child: SizedBox(
-            width: widget.size,
-            height: widget.size,
-            child: Card(
-              margin: EdgeInsets.zero,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(widget.borderRadius)),
-              clipBehavior: Clip.antiAlias,
-              child: Artwork(
-                track: track,
-                size: widget.size,
-              ),
+        child: SizedBox(
+          width: widget.size,
+          height: widget.size,
+          child: Card(
+            margin: EdgeInsets.zero,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(widget.borderRadius)),
+            clipBehavior: Clip.antiAlias,
+            child: Artwork(
+              track: track,
+              size: widget.size,
             ),
           ),
         ),
@@ -201,7 +205,9 @@ class _SwipeableArtworkState extends State<SwipeableArtwork> with SingleTickerPr
     _controller.forward().whenComplete(() {
       if (!mounted) return;
 
+      _dragOffset = _targetOffset;
       _isAnimating = false;
+
       onCompleted?.call();
     });
   }
