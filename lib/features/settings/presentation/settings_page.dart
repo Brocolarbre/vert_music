@@ -58,6 +58,24 @@ class _SettingsPageState extends State<SettingsPage> {
             title: 'Load batch size',
             tooltip: 'The number of tracks loaded in each batch. Batch loading occurs when scrolling or opening a folder.',
           ),
+          _buildSettingsListTile(
+            widget: DropdownButton<int>(
+              value: settings.maximimArtworkSize,
+              items: [32, 64, 128, 256, 512, 1024].map(
+                (size) => DropdownMenuItem<int>(
+                  value: size,
+                  child: Text('${size}px'),
+                  )
+                ).toList(),
+              onChanged: (value) {
+                if (value != null) {
+                  context.read<SettingsController>().setMaximumArtworkSize(value);
+                }
+              },
+            ),
+            title: 'Maximum artwork size',
+            tooltip: 'The maximum number of pixels on the longer axis of the artwork.',
+          ),
         ],
       ),
     );

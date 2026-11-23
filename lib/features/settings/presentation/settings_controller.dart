@@ -23,6 +23,11 @@ class SettingsController extends ChangeNotifier {
     await _save();
   }
 
+  Future<void> setMaximumArtworkSize(int value) async {
+    _settings = _settings.copyWith(maximimArtworkSize: value);
+    await _save();
+  }
+
   Future<void> setPlaylistsPageItemsPerRow(int value) async {
     _settings = _settings.copyWith(playlistsPageItemsPerRow: value);
     await _save();
