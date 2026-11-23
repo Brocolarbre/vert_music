@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/core/platform/music_directory_provider/music_directory_provider.dart';
-import 'package:music_player/core/utils/files.dart';
 import 'package:music_player/features/library/library/domain/library_directory.dart';
 import 'package:music_player/features/library/library/domain/library_repository.dart';
 import 'package:music_player/features/library/loader/domain/loader_service.dart';
