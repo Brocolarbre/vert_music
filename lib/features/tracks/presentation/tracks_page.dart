@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:music_player/core/platform/music_directory_provider/music_directory_provider.dart';
 import 'package:music_player/features/browser/domain/track_browser_mode.dart';
 import 'package:music_player/features/browser/presentation/track_browser.dart';
-import 'package:music_player/features/player/presentation/player_context_extension.dart';
+import 'package:music_player/features/player/presentation/overlay/player_context_extension.dart';
 import 'package:provider/provider.dart';
 
 class TracksPage extends StatefulWidget {

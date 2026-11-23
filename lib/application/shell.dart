@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/application/home_page.dart';
-import 'package:music_player/features/player/presentation/player_overlay.dart';
+import 'package:music_player/features/player/presentation/overlay/player_overlay.dart';
 
 class Shell extends StatelessWidget {
   const Shell({super.key});

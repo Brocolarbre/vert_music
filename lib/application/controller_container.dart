@@ -1,8 +1,8 @@
 import 'package:music_player/application/dependency_container.dart';
 import 'package:music_player/features/settings/presentation/settings_controller.dart';
 import 'package:music_player/features/favorites/presentation/favorites_controller.dart';
-import 'package:music_player/features/player/presentation/player_overlay_controller.dart';
-import 'package:music_player/features/player/presentation/player_controller.dart';
+import 'package:music_player/features/player/presentation/controllers/player_overlay_controller.dart';
+import 'package:music_player/features/player/presentation/controllers/player_controller.dart';
 
 class ControllerContainer {
   final SettingsController settingsController;

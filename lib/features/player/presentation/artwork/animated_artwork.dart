@@ -1,7 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:music_player/features/player/presentation/swipeable_artwork.dart';
+import 'package:music_player/features/player/presentation/artwork/swipeable_artwork.dart';
 import 'package:music_player/core/theme/dimensions.dart';
 
 class AnimatedArtwork extends StatelessWidget {

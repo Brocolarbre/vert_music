@@ -91,7 +91,7 @@ class PlayerController extends ChangeNotifier {
 
   TrackList get trackList => _trackList;
   int get currentIndex => _currentIndex;
-  int get playProgress => position.value.inMilliseconds;
+  int get playbackProgress => position.value.inMilliseconds;
   bool get isPlaying => _isPlaying;
   bool get isSeeking => _isSeeking;
 
@@ -231,7 +231,7 @@ class PlayerController extends ChangeNotifier {
     await _playerService.seekToPrevious();
   }
 
-  void updatePlayProgress(int progress) {
+  void updatePlaybackProgress(int progress) {
     position.value = Duration(milliseconds: progress);
   }
 

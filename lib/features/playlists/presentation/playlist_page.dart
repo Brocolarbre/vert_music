@@ -6,7 +6,7 @@ import 'package:music_player/features/browser/presentation/item/track_menu_actio
 import 'package:music_player/features/browser/presentation/pagination/infinite_scroll_handler.dart';
 import 'package:music_player/features/browser/presentation/pagination/track_batch_loader.dart';
 import 'package:music_player/features/browser/presentation/track_list_section.dart';
-import 'package:music_player/features/player/presentation/player_context_extension.dart';
+import 'package:music_player/features/player/presentation/overlay/player_context_extension.dart';
 import 'package:music_player/core/theme/dimensions.dart';
 import 'package:provider/provider.dart';
 

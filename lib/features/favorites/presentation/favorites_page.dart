@@ -4,7 +4,7 @@ import 'package:music_player/features/browser/presentation/pagination/paged_trac
 import 'package:music_player/features/favorites/presentation/favorites_page_controller.dart';
 import 'package:music_player/features/browser/presentation/item/track_menu_action.dart';
 import 'package:music_player/features/browser/presentation/track_list_section.dart';
-import 'package:music_player/features/player/presentation/player_context_extension.dart';
+import 'package:music_player/features/player/presentation/overlay/player_context_extension.dart';
 import 'package:provider/provider.dart';
 
 class FavoritesPage extends StatefulWidget {

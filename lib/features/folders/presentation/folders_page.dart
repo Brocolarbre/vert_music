@@ -4,7 +4,7 @@ import 'package:music_player/features/browser/domain/track_browser_mode.dart';
 import 'package:music_player/features/settings/presentation/settings_controller.dart';
 import 'package:music_player/features/settings/domain/collection_list_item_type.dart';
 import 'package:music_player/features/browser/presentation/track_browser.dart';
-import 'package:music_player/features/player/presentation/player_context_extension.dart';
+import 'package:music_player/features/player/presentation/overlay/player_context_extension.dart';
 import 'package:provider/provider.dart';
 
 class FoldersPage extends StatefulWidget {

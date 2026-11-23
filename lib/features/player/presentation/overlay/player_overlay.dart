@@ -2,11 +2,11 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:music_player/features/library/loader/domain/track.dart';
-import 'package:music_player/features/player/presentation/animated_artwork.dart';
+import 'package:music_player/features/player/presentation/artwork/animated_artwork.dart';
 import 'package:music_player/features/player/presentation/mini_player_content.dart';
-import 'package:music_player/features/player/presentation/player_overlay_controller.dart';
+import 'package:music_player/features/player/presentation/controllers/player_overlay_controller.dart';
 import 'package:music_player/features/player/presentation/full_player_content.dart';
-import 'package:music_player/features/player/presentation/player_controller.dart';
+import 'package:music_player/features/player/presentation/controllers/player_controller.dart';
 import 'package:music_player/core/theme/colors.dart';
 import 'package:music_player/core/theme/dimensions.dart';
 import 'package:provider/provider.dart';

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/features/player/presentation/player_controller.dart';
+import 'package:music_player/features/player/presentation/controllers/player_controller.dart';
 import 'package:music_player/core/theme/colors.dart';
 import 'package:music_player/core/utils/time.dart';
 import 'package:provider/provider.dart';
 
-class PlayProgress extends StatelessWidget {
-  const PlayProgress({super.key});
+class PlaybackProgress extends StatelessWidget {
+  const PlaybackProgress({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +44,7 @@ class PlayProgress extends StatelessWidget {
                   playerController.startSeeking();
                 },
                 onChanged: (value) {
-                  playerController.updatePlayProgress((value * durationMilliseconds).toInt());
+                  playerController.updatePlaybackProgress((value * durationMilliseconds).toInt());
                 },
                 onChangeEnd: (value) {
                   playerController.seek(Duration(milliseconds: (value * durationMilliseconds).toInt()));

@@ -12,7 +12,7 @@ import 'package:music_player/features/tag_playlists/domain/use_cases/create_tag_
 import 'package:music_player/features/tag_playlists/domain/use_cases/edit_tag_playlist_use_case.dart';
 import 'package:music_player/features/tag_playlists/presentation/tag_playlists_controller.dart';
 import 'package:music_player/features/browser/presentation/collection/track_list_view.dart';
-import 'package:music_player/features/player/presentation/player_context_extension.dart';
+import 'package:music_player/features/player/presentation/overlay/player_context_extension.dart';
 import 'package:music_player/features/tags/domain/tag_repository.dart';
 import 'package:music_player/shared/widgets/label_editor.dart';
 import 'package:music_player/shared/widgets/tag_selection_view.dart';

@@ -4,8 +4,8 @@ import 'package:music_player/features/favorites/presentation/favorites_controlle
 import 'package:music_player/features/library/loader/domain/track.dart';
 import 'package:music_player/features/player/presentation/animated_background.dart';
 import 'package:music_player/features/player/presentation/playback_controls.dart';
-import 'package:music_player/features/player/presentation/player_controller.dart';
-import 'package:music_player/features/player/presentation/play_progress.dart';
+import 'package:music_player/features/player/presentation/controllers/player_controller.dart';
+import 'package:music_player/features/player/presentation/playback_progress.dart';
 import 'package:music_player/features/tags/presentation/edit_track_tags_page.dart';
 import 'package:music_player/core/theme/colors.dart';
 import 'package:music_player/core/theme/dimensions.dart';
@@ -162,7 +162,7 @@ class FullPlayerContent extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: ApplicationDimensions.spacingMedium),
                 child: Column(
                   children: [
-                    const PlayProgress(),
+                    const PlaybackProgress(),
                     SizedBox(height: ApplicationDimensions.spacingMedium),
                     PlaybackControls(
                       onPreviousTrack: playerController.playPreviousTrack,

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/features/player/domain/track_list.dart';
-import 'package:music_player/features/player/presentation/player_overlay_controller.dart';
-import 'package:music_player/features/player/presentation/player_controller.dart';
+import 'package:music_player/features/player/presentation/controllers/player_overlay_controller.dart';
+import 'package:music_player/features/player/presentation/controllers/player_controller.dart';
 import 'package:provider/provider.dart';
 
 extension PlayerContextExtension on BuildContext {
