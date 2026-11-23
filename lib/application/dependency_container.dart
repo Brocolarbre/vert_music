@@ -21,7 +21,7 @@ import 'package:music_player/features/tags/domain/tag_repository.dart';
 import 'package:music_player/features/player/data/player_service_impl.dart';
 import 'package:music_player/features/player/domain/player_service.dart';
 import 'package:music_player/core/utils/application_directories.dart';
-import 'package:music_player/core/constants/files.dart';
+import 'package:music_player/core/constants/application_files.dart';
 import 'package:path/path.dart' as p;
 
 class DependencyContainer {
