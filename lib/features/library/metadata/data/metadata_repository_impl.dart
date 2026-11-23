@@ -142,6 +142,8 @@ class MetadataRepositoryImpl implements MetadataRepository {
     } catch (error, stackTrace) {
       debugPrint('Failed to load artwork for "$path": $error');
       debugPrintStack(stackTrace: stackTrace);
+
+      return null;
     }
   }
 
