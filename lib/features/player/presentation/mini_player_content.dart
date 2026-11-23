@@ -61,9 +61,9 @@ class MiniPlayerContent extends StatelessWidget {
               ),
             ),
             PlaybackControls(
-              onPreviousTrack: playerController.previousTrack,
+              onPreviousTrack: playerController.playPreviousTrack,
               onPlayPause: isPlaying ? playerController.pause : playerController.play,
-              onNextTrack: playerController.nextTrack,
+              onNextTrack: playerController.playNextTrack,
               isPlaying: playerController.isPlaying,
               iconSize: ApplicationDimensions.iconMedium,
             ),

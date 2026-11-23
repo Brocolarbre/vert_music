@@ -78,7 +78,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
             TrackListSection(
               trackPaths: loader.tracksToLoad.toSet(),
               tracks: loader.tracks,
-              onTrackTap: (track, tracks) => context.openTrackPlayer(tracks),
+              onTrackTap: (track, tracks) async => await context.openTrackPlayer(tracks, initialTrackPath: track.path),
               menuBuilder: (track) => [
                 EditTrackTagsMenuAction.build(context: context, track: track),
                 TrackMenuAction(

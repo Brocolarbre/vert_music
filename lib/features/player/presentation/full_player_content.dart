@@ -165,9 +165,9 @@ class FullPlayerContent extends StatelessWidget {
                     const PlayProgress(),
                     SizedBox(height: ApplicationDimensions.spacingMedium),
                     PlaybackControls(
-                      onPreviousTrack: playerController.previousTrack,
+                      onPreviousTrack: playerController.playPreviousTrack,
                       onPlayPause: isPlaying ? playerController.pause : playerController.play,
-                      onNextTrack: playerController.nextTrack,
+                      onNextTrack: playerController.playNextTrack,
                       isPlaying: isPlaying,
                       iconSize: ApplicationDimensions.iconLarge,
                     ),

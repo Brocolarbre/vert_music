@@ -49,23 +49,19 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
   
   @override
   Widget build(BuildContext context) {
-    final hasCurrentTrack = context.select<PlayerController, bool>(
-      (player) => player.trackList.hasCurrentTrack,
-    );
-
     final currentTrack = context.select<PlayerController, Track?>(
       (player) => player.currentTrack,
     );
-
+    
     final previousTrack = context.select<PlayerController, Track?>(
-      (player) => player.trackList.hasCurrentTrack ? player.trackList.getPreviousTrack() : null,
+      (player) => player.previousTrack,
     );
 
     final nextTrack = context.select<PlayerController, Track?>(
-      (player) => player.trackList.hasCurrentTrack ? player.trackList.getNextTrack() : null,
+      (player) => player.nextTrack,
     );
 
-    if (!hasCurrentTrack || currentTrack == null || previousTrack == null || nextTrack == null) {
+    if (currentTrack == null || previousTrack == null || nextTrack == null) {
       return const SizedBox.shrink();
     }
         
@@ -128,8 +124,8 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
                                       track: currentTrack.path,
                                       previousTrack: previousTrack.path,
                                       nextTrack: nextTrack.path,
-                                      onNext: playerController.nextTrack,
-                                      onPrevious: playerController.previousTrack,
+                                      onNext: playerController.playNextTrack,
+                                      onPrevious: playerController.playPreviousTrack,
                                       swipeEnabled: _animationController.isCompleted,
                                     ),
                                   ],

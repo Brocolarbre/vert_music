@@ -312,9 +312,7 @@ class _TagPlaylistsPageViewState extends State<_TagPlaylistsPageView> with Autom
                         builder: (context) {
                           return TrackListView(
                             tracks: tagPlaylistsController.tracks,
-                            onTrackTap: (track, tracks) {
-                              context.openTrackPlayer(tracks);
-                            },
+                            onTrackTap: (track, tracks) async => await context.openTrackPlayer(tracks, initialTrackPath: track.path),
                           );
                         },
                         emptyMessage: 'No tracks match the selected tags.',

@@ -34,15 +34,8 @@ class TrackListView extends StatelessWidget {
           return TrackItem(
             track: track,
             isSelected: isSelectionEnabled && selectedTrackPaths.contains(track.path),
-            onSelectionToggle: isSelectionEnabled
-              ? () => onSelectionChanged?.call(track.path)
-              : null,
-            onTap: () {
-              onTrackTap?.call(
-                track,
-                TrackList(tracks, index),
-              );
-            },
+            onSelectionToggle: isSelectionEnabled ? () => onSelectionChanged?.call(track.path) : null,
+            onTap: () => onTrackTap?.call(track, TrackList(tracks)),
             menuActions: menuBuilder?.call(track) ?? const [],
           );
         },

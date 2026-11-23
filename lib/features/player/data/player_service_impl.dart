@@ -1,64 +1,104 @@
+import 'dart:async';
+
+import 'package:just_audio/just_audio.dart';
 import 'package:music_player/features/library/loader/domain/track.dart';
 import 'package:music_player/features/player/domain/player_service.dart';
-import 'package:audioplayers/audioplayers.dart';
 
 class PlayerServiceImpl implements PlayerService {
   final player = AudioPlayer();
 
-  int _playRequestId = 0;
-  String? _loadedTrackPath;
+  @override
+  Stream<Duration> get positionStream => player.positionStream;
 
   @override
-  Stream<Duration> get progressStream => player.onPositionChanged;
+  Stream<Duration?> get durationStream => player.durationStream;
 
   @override
-  Stream<Duration> get durationStream => player.onDurationChanged;
+  Stream<Duration> get bufferedPositionStream => player.bufferedPositionStream;
 
   @override
-  Stream<void> get completeStream => player.onPlayerComplete;
+  Stream<int?> get currentIndexStream => player.currentIndexStream;
 
   @override
-  Future<void> play(Track track) async {
-    final requestId = ++_playRequestId;
+  Stream<bool> get playingStream => player.playingStream;
 
-    if (_loadedTrackPath != track.path) {
-      await player.stop();
+  @override
+  Stream<PlayerProcessingState> get processingStateStream => player.processingStateStream.map(_mapProcessingState);
 
-      if (requestId != _playRequestId) {
-        return;
-      }
+  @override
+  Stream<PlayerException> get errorStream => player.errorStream;
 
-      await player.setSource(DeviceFileSource(track.path));
-      _loadedTrackPath = track.path;
-    }
-
-    if (requestId != _playRequestId) {
+  @override
+  Future<void> setQueue(List<Track> tracks, {int initialIndex = 0}) async {
+    if (tracks.isEmpty) {
+      await stop();
       return;
     }
 
-    await player.resume();
+    if (initialIndex < 0 || initialIndex >= tracks.length) {
+      throw RangeError.index(initialIndex, tracks);
+    }
+
+    final sources = tracks.map((track) {
+      return AudioSource.file(track.path, tag: track.path);
+    }).toList();
+
+    await player.setAudioSources(
+      sources,
+      preload: true,
+      initialIndex: initialIndex,
+      initialPosition: Duration.zero,
+    );
+
+    await player.setLoopMode(LoopMode.all);
   }
 
   @override
-  Future<void> pause() async {
-    ++_playRequestId;
-    await player.pause();
+  Future<void> play() async {
+    unawaited(player.play());
   }
 
   @override
-  Future<void> stop() async {
-    ++_playRequestId;
-    await player.stop();
+  Future<void> pause() => player.pause();
+
+  @override
+  Future<void> stop() => player.stop();
+
+  @override
+  Future<void> seek(Duration position) => player.seek(position);
+
+  @override
+  Future<void> seekToNext() async {
+    await player.seekToNext();
   }
 
   @override
-  Future<void> seek(Duration position) async {
-    await player.seek(position);
+  Future<void> seekToPrevious() async {
+    await player.seekToPrevious();
   }
 
   @override
-  Future<void> dispose() async {
-    ++_playRequestId;
-    await player.dispose();
+  Future<void> setLoopMode(PlayerLoopMode mode) {
+    return player.setLoopMode(switch (mode) {
+      PlayerLoopMode.off => LoopMode.off,
+      PlayerLoopMode.one => LoopMode.one,
+      PlayerLoopMode.all => LoopMode.all,
+    });
+  }
+
+  @override
+  Future<void> setShuffleModeEnabled(bool enabled) => player.setShuffleModeEnabled(enabled);
+
+  @override
+  Future<void> dispose() => player.dispose();
+
+  PlayerProcessingState _mapProcessingState(ProcessingState state) {
+    return switch (state) {
+      ProcessingState.idle => PlayerProcessingState.idle,
+      ProcessingState.loading => PlayerProcessingState.loading,
+      ProcessingState.buffering => PlayerProcessingState.buffering,
+      ProcessingState.ready => PlayerProcessingState.ready,
+      ProcessingState.completed => PlayerProcessingState.completed,
+    };
   }
 }

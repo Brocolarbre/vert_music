@@ -20,8 +20,12 @@ class PlayProgress extends StatelessWidget {
           return const SizedBox.shrink();
         }
 
-        final duration = currentTrack.metadata.duration;
-        final sliderValue = duration > 0 ? (position.inMilliseconds / duration).clamp(0.0, 1.0) : 0.0;
+        final duration = context.select<PlayerController, Duration>(
+          (player) => player.duration,
+        );
+
+        final durationMilliseconds = duration.inMilliseconds;        
+        final sliderValue = durationMilliseconds > 0 ? (position.inMilliseconds / durationMilliseconds).clamp(0.0, 1.0) : 0.0;
 
         final textStyle = Theme.of(context).textTheme.bodyMedium?.copyWith(color: ApplicationColors.white.withValues(alpha: ApplicationColors.opacityStrong));
 
@@ -40,10 +44,10 @@ class PlayProgress extends StatelessWidget {
                   playerController.startSeeking();
                 },
                 onChanged: (value) {
-                  playerController.updatePlayProgress((value * duration).toInt());
+                  playerController.updatePlayProgress((value * durationMilliseconds).toInt());
                 },
                 onChangeEnd: (value) {
-                  playerController.seek(Duration(milliseconds: (value * duration).toInt()));
+                  playerController.seek(Duration(milliseconds: (value * durationMilliseconds).toInt()));
                 },
               ), 
             ),
@@ -55,7 +59,7 @@ class PlayProgress extends StatelessWidget {
                   style: textStyle,
                 ),
                 Text(
-                  TimeUtils.timeToString(duration),
+                  TimeUtils.timeToString(durationMilliseconds),
                   style: textStyle,
                 ),
               ],

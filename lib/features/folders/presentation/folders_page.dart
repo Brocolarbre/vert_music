@@ -27,7 +27,7 @@ class _FoldersPageState extends State<FoldersPage> with AutomaticKeepAliveClient
       child: TrackBrowser(
         path: ApplicationFiles.musicDirectory,
         mode: TrackBrowserMode.folders,
-        onTrackTap: (track, tracks) => context.openTrackPlayer(tracks),
+        onTrackTap: (track, tracks) async => await context.openTrackPlayer(tracks, initialTrackPath: track.path),
         collectionListItemType: collectionListItemType,
       ),
     );

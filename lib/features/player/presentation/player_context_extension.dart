@@ -5,13 +5,15 @@ import 'package:music_player/features/player/presentation/player_controller.dart
 import 'package:provider/provider.dart';
 
 extension PlayerContextExtension on BuildContext {
-  void openTrackPlayer(TrackList tracks) {
+  Future<void> openTrackPlayer(TrackList tracks, {required String initialTrackPath, bool expand = false}) async {
     final player = read<PlayerController>();
     final overlay = read<PlayerOverlayController>();
 
-    player.setTrackList(tracks);
-    player.play();
+    await player.setTrackList(tracks, initialTrackPath: initialTrackPath);
+    await player.play();
 
-    overlay.expand();
+    if (expand) {
+      overlay.expand();
+    }
   }
 }

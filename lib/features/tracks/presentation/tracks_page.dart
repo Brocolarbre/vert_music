@@ -20,7 +20,7 @@ class _TracksPageState extends State<TracksPage> with AutomaticKeepAliveClientMi
       child: TrackBrowser(
         path: ApplicationFiles.musicDirectory,
         mode: TrackBrowserMode.tracks,
-        onTrackTap: (track, tracks) => context.openTrackPlayer(tracks),
+        onTrackTap: (track, tracks) async => await context.openTrackPlayer(tracks, initialTrackPath: track.path),
       ),
     );
   }

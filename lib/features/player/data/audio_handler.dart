@@ -1,6 +1,7 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:music_player/features/library/loader/domain/track.dart';
 import 'package:music_player/features/library/metadata/domain/metadata_repository.dart';
+import 'package:music_player/features/player/domain/player_service.dart';
 import 'package:music_player/features/player/presentation/player_controller.dart';
 
 class AudioHandler extends BaseAudioHandler {
@@ -62,13 +63,13 @@ class AudioHandler extends BaseAudioHandler {
 
   @override
   Future<void> skipToPrevious() async {
-    await playerController.previousTrack();
+    await playerController.playPreviousTrack();
     return _updatePlaybackState(force: true);
   }
 
   @override
   Future<void> skipToNext() async {
-    await playerController.nextTrack();
+    await playerController.playNextTrack();
     return _updatePlaybackState(force: true);
   }
 
@@ -156,10 +157,16 @@ class AudioHandler extends BaseAudioHandler {
         MediaAction.seek,
       },
       androidCompactActionIndices: const [0, 1, 2],
-      processingState: playerController.currentTrack == null ? AudioProcessingState.idle : AudioProcessingState.ready,
+      processingState: switch (playerController.processingState) {
+        PlayerProcessingState.idle => AudioProcessingState.idle,
+        PlayerProcessingState.loading => AudioProcessingState.loading,
+        PlayerProcessingState.buffering => AudioProcessingState.buffering,
+        PlayerProcessingState.ready => AudioProcessingState.ready,
+        PlayerProcessingState.completed => AudioProcessingState.completed,
+      },
       playing: playerController.isPlaying,
       updatePosition: playerController.position.value,
-      bufferedPosition: Duration.zero,
+      bufferedPosition: playerController.bufferedPosition,
       speed: 1.0,
       updateTime: DateTime.now(),
     ));

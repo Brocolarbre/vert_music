@@ -34,7 +34,7 @@ class _FavoritesPageState extends State<FavoritesPage> with AutomaticKeepAliveCl
                 return TrackListSection(
                   trackPaths: pagedTrackListController.trackPaths.toSet(),
                   tracks: pagedTrackListController.tracks,
-                  onTrackTap: (track, tracks) => context.openTrackPlayer(tracks),
+                  onTrackTap: (track, tracks) async => await context.openTrackPlayer(tracks, initialTrackPath: track.path),
                   menuBuilder: (track) => [
                     EditTrackTagsMenuAction.build(context: context, track: track),
                     TrackMenuAction(
