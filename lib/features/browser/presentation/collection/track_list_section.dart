@@ -6,7 +6,7 @@ import 'package:music_player/features/browser/presentation/item/track_menu_actio
 import 'package:music_player/features/browser/domain/track_sorting.dart';
 import 'package:music_player/features/browser/presentation/collection/track_list_view.dart';
 import 'package:music_player/features/browser/presentation/search_page.dart';
-import 'package:music_player/features/browser/presentation/search_page_controller.dart';
+import 'package:music_player/features/browser/presentation/controllers/search_page_controller.dart';
 import 'package:music_player/features/player/domain/track_list.dart';
 import 'package:music_player/core/theme/dimensions.dart';
 import 'package:provider/provider.dart';

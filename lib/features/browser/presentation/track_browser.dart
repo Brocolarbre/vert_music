@@ -11,10 +11,10 @@ import 'package:music_player/features/library/library/domain/library_directory.d
 import 'package:music_player/features/library/library/domain/library_repository.dart';
 import 'package:music_player/features/browser/domain/collection_sorting.dart';
 import 'package:music_player/features/browser/domain/track_sorting.dart';
-import 'package:music_player/features/browser/presentation/collection_section.dart';
-import 'package:music_player/features/browser/presentation/track_browser_controller.dart';
+import 'package:music_player/features/browser/presentation/collection/collection_section.dart';
+import 'package:music_player/features/browser/presentation/controllers/track_browser_controller.dart';
 import 'package:music_player/features/browser/presentation/item/collection_item_data.dart';
-import 'package:music_player/features/browser/presentation/track_list_section.dart';
+import 'package:music_player/features/browser/presentation/collection/track_list_section.dart';
 import 'package:music_player/features/player/domain/track_list.dart';
 import 'package:music_player/features/browser/presentation/permission_denied_view.dart';
 import 'package:music_player/core/theme/colors.dart';

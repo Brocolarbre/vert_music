@@ -10,7 +10,7 @@ import 'package:music_player/features/playlists/presentation/playlists_controlle
 import 'package:music_player/features/settings/presentation/settings_controller.dart';
 import 'package:music_player/features/library/loader/domain/loader_service.dart';
 import 'package:music_player/features/playlists/presentation/playlist_page.dart';
-import 'package:music_player/features/browser/presentation/collection_section.dart';
+import 'package:music_player/features/browser/presentation/collection/collection_section.dart';
 import 'package:music_player/features/browser/presentation/pagination/track_batch_loader.dart';
 import 'package:music_player/features/browser/presentation/item/collection_item_data.dart';
 import 'package:music_player/features/browser/presentation/track_selector.dart';

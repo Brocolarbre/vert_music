@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/features/browser/presentation/collection/track_list_view.dart';
 import 'package:music_player/features/browser/presentation/pagination/paged_track_list_view.dart';
-import 'package:music_player/features/browser/presentation/search_page_controller.dart';
+import 'package:music_player/features/browser/presentation/controllers/search_page_controller.dart';
 import 'package:music_player/core/theme/dimensions.dart';
 import 'package:provider/provider.dart';
 
