@@ -1,7 +1,7 @@
 import 'package:music_player/application/controller_container.dart';
 import 'package:music_player/application/dependency_container.dart';
 import 'package:music_player/features/player/data/audio_handler.dart';
-import 'package:music_player/core/utils/directories.dart';
+import 'package:music_player/core/utils/application_directories.dart';
 
 class ApplicationContainer {
   final DependencyContainer dependencies;

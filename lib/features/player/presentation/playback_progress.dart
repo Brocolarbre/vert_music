@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/features/player/presentation/controllers/player_controller.dart';
 import 'package:music_player/core/theme/colors.dart';
-import 'package:music_player/core/utils/time.dart';
+import 'package:music_player/core/utils/time_converter.dart';
 import 'package:provider/provider.dart';
 
 class PlaybackProgress extends StatelessWidget {
@@ -55,11 +55,11 @@ class PlaybackProgress extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  TimeUtils.timeToString(position.inMilliseconds),
+                  TimeConverter.timeToString(position.inMilliseconds),
                   style: textStyle,
                 ),
                 Text(
-                  TimeUtils.timeToString(durationMilliseconds),
+                  TimeConverter.timeToString(durationMilliseconds),
                   style: textStyle,
                 ),
               ],

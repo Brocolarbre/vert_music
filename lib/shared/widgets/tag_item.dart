@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/features/tags/domain/tag.dart';
 import 'package:music_player/core/theme/dimensions.dart';
-import 'package:music_player/core/utils/color.dart';
+import 'package:music_player/core/utils/color_converter.dart';
 
 class TagItem extends StatelessWidget {
   final Tag tag;
@@ -17,7 +17,7 @@ class TagItem extends StatelessWidget {
   
   @override
   Widget build(BuildContext context) {
-    final Color color = ColorUtils.hexadecimalToColor(tag.color);
+    final Color color = ColorConverter.hexadecimalToColor(tag.color);
     final colorScheme = Theme.of(context).colorScheme;
 
     return GestureDetector(

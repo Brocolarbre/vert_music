@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-abstract final class ColorUtils {
+abstract final class ColorConverter {
   static String colorToHexadecimal(Color color) {
     return '#${color.toARGB32().toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}';
   }

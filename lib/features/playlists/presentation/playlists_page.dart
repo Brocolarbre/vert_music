@@ -16,7 +16,7 @@ import 'package:music_player/features/browser/presentation/item/collection_item_
 import 'package:music_player/features/browser/presentation/track_selector.dart';
 import 'package:music_player/shared/widgets/label_editor.dart';
 import 'package:music_player/core/theme/dimensions.dart';
-import 'package:music_player/core/utils/color.dart';
+import 'package:music_player/core/utils/color_converter.dart';
 import 'package:provider/provider.dart';
 
 class PlaylistsPage extends StatelessWidget {
@@ -171,7 +171,7 @@ class _PlaylistsPageViewState extends State<_PlaylistsPageView> with AutomaticKe
                   });
                 },
                 name: _isEditingPlaylist ? _selectedPlaylists.first : null,
-                color: _isEditingPlaylist ? ColorUtils.hexadecimalToColor(playlistsController.getPlaylistByName(_selectedPlaylists.first).color) : null,
+                color: _isEditingPlaylist ? ColorConverter.hexadecimalToColor(playlistsController.getPlaylistByName(_selectedPlaylists.first).color) : null,
                 hint: 'Playlist name',
               ),
               Expanded(
@@ -221,7 +221,7 @@ class _PlaylistsPageViewState extends State<_PlaylistsPageView> with AutomaticKe
 
   Future<bool> _savePlaylist(String name, Color color) async {
     final playlistsController = context.read<PlaylistsController>();
-    final playlist = Playlist(name: name, color: ColorUtils.colorToHexadecimal(color), tracks: Set<String>.unmodifiable(_selectedTracks));
+    final playlist = Playlist(name: name, color: ColorConverter.colorToHexadecimal(color), tracks: Set<String>.unmodifiable(_selectedTracks));
 
     final success = _isCreatingPlaylist ? await playlistsController.createPlaylist(playlist) : await playlistsController.editPlaylist(_selectedPlaylists.first, playlist);
     if (!mounted) return false;

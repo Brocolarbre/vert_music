@@ -9,7 +9,7 @@ import 'package:music_player/features/tags/presentation/tag_main_bar.dart';
 import 'package:music_player/features/tags/presentation/tag_selection_bar.dart';
 import 'package:music_player/shared/widgets/tag_selection_view.dart';
 import 'package:music_player/core/theme/dimensions.dart';
-import 'package:music_player/core/utils/color.dart';
+import 'package:music_player/core/utils/color_converter.dart';
 import 'package:provider/provider.dart';
 
 class TagsPage extends StatefulWidget {
@@ -56,7 +56,7 @@ class _TagsPage extends State<TagsPage> with AutomaticKeepAliveClientMixin {
                 case TagBarState.creation:
                   return LabelEditor(
                     onConfirm: (name, color) async {
-                      final String colorCode = ColorUtils.colorToHexadecimal(color);
+                      final String colorCode = ColorConverter.colorToHexadecimal(color);
                       await state.createTag(Tag(name: name, color: colorCode));
                       if (!mounted) return false;
 
@@ -76,7 +76,7 @@ class _TagsPage extends State<TagsPage> with AutomaticKeepAliveClientMixin {
                 case TagBarState.edition:
                   return LabelEditor(
                     onConfirm: (name, color) async {
-                      final String colorCode = ColorUtils.colorToHexadecimal(color);
+                      final String colorCode = ColorConverter.colorToHexadecimal(color);
                       await state.editTag(_selectedTags.first, Tag(name: name, color: colorCode));
                       
                       setState(() {
@@ -93,7 +93,7 @@ class _TagsPage extends State<TagsPage> with AutomaticKeepAliveClientMixin {
                       });
                     },
                     name: _selectedTags.first,
-                    color: ColorUtils.hexadecimalToColor(state.tags.firstWhere((tag) => tag.name == _selectedTags.first).color),
+                    color: ColorConverter.hexadecimalToColor(state.tags.firstWhere((tag) => tag.name == _selectedTags.first).color),
                     hint: 'Tag name',
                   );
                 case TagBarState.selection:

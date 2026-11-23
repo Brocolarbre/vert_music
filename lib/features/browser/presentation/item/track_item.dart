@@ -3,7 +3,7 @@ import 'package:music_player/features/library/loader/domain/track.dart';
 import 'package:music_player/features/browser/presentation/item/track_menu_action.dart';
 import 'package:music_player/core/theme/colors.dart';
 import 'package:music_player/core/theme/dimensions.dart';
-import 'package:music_player/core/utils/time.dart';
+import 'package:music_player/core/utils/time_converter.dart';
 
 class TrackItem extends StatelessWidget {
   final Track track;
@@ -64,7 +64,7 @@ class TrackItem extends StatelessWidget {
                     ),
                     SizedBox(width: ApplicationDimensions.spacingMedium),
                     Text(
-                      TimeUtils.timeToString(track.metadata.duration),
+                      TimeConverter.timeToString(track.metadata.duration),
                       style: TextStyle(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),

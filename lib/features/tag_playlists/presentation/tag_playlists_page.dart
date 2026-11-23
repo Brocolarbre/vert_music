@@ -17,7 +17,7 @@ import 'package:music_player/features/tags/domain/tag_repository.dart';
 import 'package:music_player/shared/widgets/label_editor.dart';
 import 'package:music_player/shared/widgets/tag_selection_view.dart';
 import 'package:music_player/core/theme/dimensions.dart';
-import 'package:music_player/core/utils/color.dart';
+import 'package:music_player/core/utils/color_converter.dart';
 import 'package:provider/provider.dart';
 
 class TagPlaylistsPage extends StatelessWidget {
@@ -124,7 +124,7 @@ class _TagPlaylistsPageViewState extends State<_TagPlaylistsPageView> with Autom
                                           width: ApplicationDimensions.iconExtraSmall,
                                           height: ApplicationDimensions.iconExtraSmall,
                                           decoration: BoxDecoration(
-                                            color: ColorUtils.hexadecimalToColor(tagPlaylist.color),
+                                            color: ColorConverter.hexadecimalToColor(tagPlaylist.color),
                                             borderRadius: BorderRadius.circular(ApplicationDimensions.radiusExtraSmall),
                                           ),
                                         ),
@@ -204,7 +204,7 @@ class _TagPlaylistsPageViewState extends State<_TagPlaylistsPageView> with Autom
                             });
                           },
                           name: _isEditingTagPlaylist ? _activePlaylist! : null,
-                          color: _isEditingTagPlaylist ? ColorUtils.hexadecimalToColor(tagPlaylistsController.getTagPlaylistByName(_activePlaylist!).color) : null,
+                          color: _isEditingTagPlaylist ? ColorConverter.hexadecimalToColor(tagPlaylistsController.getTagPlaylistByName(_activePlaylist!).color) : null,
                           hint: 'Tag playlist name',
                         ),
                       ),
@@ -360,7 +360,7 @@ class _TagPlaylistsPageViewState extends State<_TagPlaylistsPageView> with Autom
     if (!_isCreatingTagPlaylist && _activePlaylist == null) return false;
 
     final tagPlaylistsController = context.read<TagPlaylistsController>();
-    final tagPlaylist = TagPlaylist(name: name, color: ColorUtils.colorToHexadecimal(color), filter: TagFilter(tags: Set<String>.unmodifiable(_selectedTags), mode: _selectedMatchMode));
+    final tagPlaylist = TagPlaylist(name: name, color: ColorConverter.colorToHexadecimal(color), filter: TagFilter(tags: Set<String>.unmodifiable(_selectedTags), mode: _selectedMatchMode));
 
     final success = _isCreatingTagPlaylist ? await tagPlaylistsController.createTagPlaylist(tagPlaylist) : await tagPlaylistsController.editTagPlaylist(_activePlaylist!, tagPlaylist);
     if (!mounted) return false;
