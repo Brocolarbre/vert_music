@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:music_player/core/platform/music_directory_provider/music_directory_provider.dart';
 import 'package:music_player/features/tags/domain/tag.dart';
 import 'package:music_player/features/tags/presentation/tag_bar_state.dart';
 import 'package:music_player/features/tags/presentation/tags_page_controller.dart';
@@ -9,7 +10,6 @@ import 'package:music_player/features/tags/presentation/tag_selection_bar.dart';
 import 'package:music_player/shared/widgets/tag_selection_view.dart';
 import 'package:music_player/core/theme/dimensions.dart';
 import 'package:music_player/core/utils/color.dart';
-import 'package:music_player/core/utils/files.dart';
 import 'package:provider/provider.dart';
 
 class TagsPage extends StatefulWidget {
@@ -123,7 +123,7 @@ class _TagsPage extends State<TagsPage> with AutomaticKeepAliveClientMixin {
                             ),
                             body: SafeArea(
                               child: TrackSelector(
-                                path: ApplicationFiles.musicDirectory,
+                                path: context.read<MusicDirectoryProvider>().getMusicDirectory(),
                                 initiallySelectedTracks: initiallySelectedTracks,
                                 onConfirm: (tracks) {
                                   selectedTracks = tracks;

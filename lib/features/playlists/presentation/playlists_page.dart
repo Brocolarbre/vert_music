@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:music_player/core/platform/music_directory_provider/music_directory_provider.dart';
 import 'package:music_player/features/browser/domain/collection_view_type.dart';
 import 'package:music_player/features/browser/domain/track_browser_mode.dart';
 import 'package:music_player/features/playlists/domain/playlist.dart';
@@ -16,7 +17,6 @@ import 'package:music_player/features/browser/presentation/track_selector.dart';
 import 'package:music_player/shared/widgets/label_editor.dart';
 import 'package:music_player/core/theme/dimensions.dart';
 import 'package:music_player/core/utils/color.dart';
-import 'package:music_player/core/utils/files.dart';
 import 'package:provider/provider.dart';
 
 class PlaylistsPage extends StatelessWidget {
@@ -176,7 +176,7 @@ class _PlaylistsPageViewState extends State<_PlaylistsPageView> with AutomaticKe
               ),
               Expanded(
                 child: TrackSelector(
-                  path: ApplicationFiles.musicDirectory,
+                  path: context.read<MusicDirectoryProvider>().getMusicDirectory(),
                   initiallySelectedTracks: _selectedTracks,
                   onToggle: (track) {
                     if (!_selectedTracks.remove(track)) {

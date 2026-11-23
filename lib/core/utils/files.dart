@@ -9,6 +9,4 @@ abstract final class ApplicationFiles {
   static const libraryRepositoryCache = 'library.json';
   static const metadataCache = 'metadata.json';
   static const artworkCacheSubdirectory = 'artwork';
-
-  static const musicDirectory = '/storage/emulated/0/Music';
 }

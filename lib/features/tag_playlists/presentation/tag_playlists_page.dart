@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:music_player/core/platform/music_directory_provider/music_directory_provider.dart';
 import 'package:music_player/features/browser/presentation/pagination/paged_track_list_view.dart';
 import 'package:music_player/features/library/library/domain/library_repository.dart';
 import 'package:music_player/features/library/loader/domain/loader_service.dart';
@@ -34,6 +35,7 @@ class TagPlaylistsPage extends StatelessWidget {
         tagRepository: context.read<TagRepository>(),
         tagPlaylistRepository: tagPlaylistRepository,
         settingsController: context.read<SettingsController>(),
+        musicDirectoryProvider: context.read<MusicDirectoryProvider>(),
         createTagPlaylistUseCase: CreateTagPlaylistUseCase(tagPlaylistRepository),
         editTagPlaylistUseCase: EditTagPlaylistUseCase(tagPlaylistRepository),
       ),

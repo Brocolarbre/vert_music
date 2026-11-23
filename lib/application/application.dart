@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:music_player/application/controller_container.dart';
 import 'package:music_player/application/dependency_container.dart';
 import 'package:music_player/application/shell.dart';
+import 'package:music_player/core/platform/music_directory_provider/music_directory_provider.dart';
 import 'package:music_player/features/library/permission/domain/permission_service.dart';
 import 'package:music_player/features/playlists/domain/playlist_repository.dart';
 import 'package:music_player/features/settings/presentation/settings_controller.dart';
@@ -34,16 +35,17 @@ class Application extends StatelessWidget {
         Provider<LibraryRepository>.value(value: dependencies.libraryRepository),
         Provider<MetadataRepository>.value(value: dependencies.metadataRepository),
         Provider<PlaylistRepository>.value(value: dependencies.playlistRepository),
-        Provider<TagRepository>.value(value: dependencies.tagRepository),
         Provider<FavoriteRepository>.value(value: dependencies.favoriteRepository),
+        Provider<TagRepository>.value(value: dependencies.tagRepository),
         Provider<TagPlaylistRepository>.value(value: dependencies.tagPlaylistRepository),
-        Provider<LoaderService>.value(value: dependencies.loaderService),
         Provider<SettingsRepository>.value(value: dependencies.settingsRepository),
+        Provider<LoaderService>.value(value: dependencies.loaderService),
         Provider<PermissionService>.value(value: dependencies.permissionService),
         ChangeNotifierProvider.value(value: controllers.playerController),
         ChangeNotifierProvider.value(value: controllers.settingsController),
         ChangeNotifierProvider.value(value: controllers.favoritesController),
         ChangeNotifierProvider.value(value: controllers.playerOverlayController),
+        Provider<MusicDirectoryProvider>.value(value: dependencies.musicDirectoryProvider),
       ],
       child: Selector<SettingsController, ApplicationThemeMode>(
         selector: (context, controller) => controller.settings.themeMode,

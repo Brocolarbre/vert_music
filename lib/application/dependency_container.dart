@@ -1,3 +1,5 @@
+import 'package:music_player/core/platform/music_directory_provider/music_directory_provider.dart';
+import 'package:music_player/core/platform/music_directory_provider/music_directory_provider_factory.dart';
 import 'package:music_player/features/library/permission/data/permission_service_impl.dart';
 import 'package:music_player/features/library/permission/domain/permission_service.dart';
 import 'package:music_player/features/playlists/data/playlist_repository_impl.dart';
@@ -33,6 +35,7 @@ class DependencyContainer {
   final LoaderService loaderService;
   final PlayerService playerService;
   final PermissionService permissionService;
+  final MusicDirectoryProvider musicDirectoryProvider;
 
   DependencyContainer._({
     required this.libraryRepository,
@@ -45,6 +48,7 @@ class DependencyContainer {
     required this.loaderService,
     required this.playerService,
     required this.permissionService,
+    required this.musicDirectoryProvider,
   });
 
   factory DependencyContainer.create(ApplicationDirectories directories) {
@@ -58,6 +62,7 @@ class DependencyContainer {
     final loaderService = LoaderServiceImpl(metadataRepository: metadataRepository, tagRepository: tagRepository);
     final playerService = PlayerServiceImpl();
     final permissionService = PermissionServiceImpl();
+    final musicDirectoryProvider = MusicDirectoryProviderFactory.create();
 
     return DependencyContainer._(
       libraryRepository: libraryRepository,
@@ -70,6 +75,7 @@ class DependencyContainer {
       playerService: playerService,
       settingsRepository: settingsRepository,
       permissionService: permissionService,
+      musicDirectoryProvider: musicDirectoryProvider,
     );
   }
 }
