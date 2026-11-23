@@ -24,7 +24,7 @@ class ArtworkCacheDataSource {
     return path;
   }
 
-  Future<String> save(String cacheDirectory, String trackPath, Uint8List bytes) async {
+  Future<String?> save(String cacheDirectory, String trackPath, Uint8List bytes) async {
     final path = p.join(cacheDirectory, hashTrackPath(trackPath));
     final file = File(path);
     
@@ -33,7 +33,7 @@ class ArtworkCacheDataSource {
     final decoded = img.decodeImage(bytes);
 
     if (decoded == null) {
-      throw const FormatException('Unable to decode artwork');
+      return null;
     }
 
     final resized = img.copyResize(

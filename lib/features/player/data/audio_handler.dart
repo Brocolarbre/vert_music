@@ -1,4 +1,5 @@
 import 'package:audio_service/audio_service.dart';
+import 'package:flutter/material.dart';
 import 'package:music_player/features/library/loader/domain/track.dart';
 import 'package:music_player/features/library/metadata/domain/metadata_repository.dart';
 import 'package:music_player/features/player/domain/player_service.dart';
@@ -118,16 +119,39 @@ class AudioHandler extends BaseAudioHandler {
 
     String? artworkPath;
 
-    artworkPath = await metadataRepository.getArtworkPath(trackPath);
+    try {
+      artworkPath = await metadataRepository.getArtworkPath(trackPath);
+    } catch (error, stackTrace) {
+      debugPrint('Failed to load media artwork: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
 
     if (requestId != _artworkRequestId) return;
     if (playerController.currentTrack?.path != trackPath) return;
+
+    String? placeholderPath;
+
+    if (artworkPath == null) {
+      try {
+        placeholderPath = await metadataRepository.getPlaceholderArtworkPath();
+      } catch (error, stackTrace) {
+        debugPrint('Failed to load placeholder artwork: $error');
+        debugPrintStack(stackTrace: stackTrace);
+      }
+
+      if (requestId != _artworkRequestId) return;
+      if (playerController.currentTrack?.path != trackPath) return;
+    }
     
     mediaItem.add(MediaItem(
       id: trackPath,
       title: track.metadata.title,
       duration: playerController.duration,
-      artUri: Uri.file(artworkPath ?? await metadataRepository.getPlaceholderArtworkPath()),
+      artUri: artworkPath != null
+        ? Uri.file(artworkPath)
+        : placeholderPath != null
+          ? Uri.file(placeholderPath)
+          : null,
     ));
   }
 

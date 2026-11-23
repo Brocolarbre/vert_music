@@ -106,13 +106,14 @@ class MetadataRepositoryImpl implements MetadataRepository {
 
     if (cachedPath != null) {
       final cachedFile = File(cachedPath);
+
       if (await cachedFile.exists()) {
         return cachedPath;
-      } else {
-        metadata = metadata.copyWith(imagePath: null);
-        _cache.set(path, metadata);
-        _scheduleCacheSave();
       }
+
+      metadata = metadata.copyWith(imagePath: null);
+      _cache.set(path, metadata);
+      _scheduleCacheSave();
     }
 
     final artworkCachePath = await _artworkPersistentDataSource.getCachedArtworkPath(artworkCacheDirectory, path);
@@ -122,17 +123,26 @@ class MetadataRepositoryImpl implements MetadataRepository {
       return artworkCachePath;
     }
 
-    final bytes = await _dataSource.loadArtwork(path);
+    try {
+      final bytes = await _dataSource.loadArtwork(path);
 
-    if (bytes == null || bytes.isEmpty) {
-      return null;
+      if (bytes == null || bytes.isEmpty) {
+        return null;
+      }
+
+      final imagePath = await _artworkPersistentDataSource.save(artworkCacheDirectory, path, bytes);
+
+      if (imagePath == null) {
+        return null;
+      }
+
+      _updateMetadataArtworkPath(path, metadata, imagePath);
+
+      return imagePath;
+    } catch (error, stackTrace) {
+      debugPrint('Failed to load artwork for "$path": $error');
+      debugPrintStack(stackTrace: stackTrace);
     }
-
-    final imagePath = await _artworkPersistentDataSource.save(artworkCacheDirectory, path, bytes);
-
-    metadata = _updateMetadataArtworkPath(path, metadata, imagePath);
-
-    return imagePath;
   }
 
   Metadata _updateMetadataArtworkPath(String path, Metadata metadata, String imagePath) {
