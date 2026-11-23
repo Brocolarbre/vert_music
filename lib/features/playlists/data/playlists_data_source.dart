@@ -1,12 +1,13 @@
 import 'dart:convert';
 
+import 'package:music_player/core/utils/file_reader.dart';
+import 'package:music_player/core/utils/file_writer.dart';
 import 'package:music_player/features/playlists/data/playlist_mapper.dart';
 import 'package:music_player/features/playlists/domain/playlist.dart';
-import 'package:music_player/core/utils/file.dart';
 
 class PlaylistsDataSource {
   Future<Set<Playlist>> load(String path) async {
-    String file = await FileUtils.readFileAsString(path);
+    String file = await FileReader.readAsString(path);
     if (file.isEmpty) return {};
 
     final List<dynamic> json = jsonDecode(file);
@@ -15,6 +16,6 @@ class PlaylistsDataSource {
 
   Future<void> save(String path, Set<Playlist> playlists) async {
     final json = playlists.map((playlist) => PlaylistMapper.toJson(playlist)).toList();
-    await FileUtils.writeFileAsString(path, jsonEncode(json));
+    await FileWriter.writeAsString(path, jsonEncode(json));
   }
 }

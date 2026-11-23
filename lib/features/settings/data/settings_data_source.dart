@@ -1,12 +1,13 @@
 import 'dart:convert';
 
+import 'package:music_player/core/utils/file_reader.dart';
+import 'package:music_player/core/utils/file_writer.dart';
 import 'package:music_player/features/settings/data/settings_mapper.dart';
 import 'package:music_player/features/settings/domain/settings.dart';
-import 'package:music_player/core/utils/file.dart';
 
 class SettingsDataSource {
   Future<Settings> load(String path) async {
-    String file = await FileUtils.readFileAsString(path);
+    String file = await FileReader.readAsString(path);
     if (file.isEmpty) return Settings.defaultValues();
 
     final Map<String, dynamic> json = jsonDecode(file);
@@ -15,6 +16,6 @@ class SettingsDataSource {
 
   Future<void> save(String path, Settings settings) async {
     final json = SettingsMapper.toJson(settings);
-    await FileUtils.writeFileAsString(path, jsonEncode(json));
+    await FileWriter.writeAsString(path, jsonEncode(json));
   }
 }

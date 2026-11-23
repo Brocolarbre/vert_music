@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:image/image.dart' as img;
+import 'package:music_player/core/utils/file_writer.dart';
 import 'package:path/path.dart' as p;
 
 class ArtworkCacheDataSource {
@@ -25,16 +26,8 @@ class ArtworkCacheDataSource {
   }
 
   Future<String?> save(String cacheDirectory, String trackPath, Uint8List bytes) async {
-    final path = p.join(cacheDirectory, hashTrackPath(trackPath));
-    final file = File(path);
-    
-    await file.parent.create(recursive: true);
-
     final decoded = img.decodeImage(bytes);
-
-    if (decoded == null) {
-      return null;
-    }
+    if (decoded == null) return null;
 
     final resized = img.copyResize(
       decoded,
@@ -45,10 +38,8 @@ class ArtworkCacheDataSource {
 
     final encoded = img.encodeJpg(resized, quality: 85);
 
-    final temporaryFile = File('$path.tmp');
-
-    await temporaryFile.writeAsBytes(encoded, flush: true);
-    await temporaryFile.rename(path);
+    final path = p.join(cacheDirectory, hashTrackPath(trackPath));
+    await FileWriter.writeAsBytes(path, encoded);
 
     return path;
   }

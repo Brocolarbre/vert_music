@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:music_player/core/utils/file_writer.dart';
 import 'package:music_player/features/library/metadata/data/metadata_mapper.dart';
 import 'package:music_player/features/library/metadata/domain/metadata.dart';
 
@@ -23,15 +24,11 @@ class MetadataCacheDataSource {
   }
 
   Future<void> save(String path, Map<String, Metadata> metadata) async {
-    final file = File(path);
-    await file.parent.create(recursive: true);
     final json = <String, dynamic>{
       for (final entry in metadata.entries)
         entry.key: MetadataMapper.toJson(entry.value),
     };
 
-    final temporaryFile = File('${file.path}.tmp');
-    await temporaryFile.writeAsString(jsonEncode(json), flush: true);
-    await temporaryFile.rename(file.path);
+    await FileWriter.writeAsString(path, jsonEncode(json));
   }
 }
