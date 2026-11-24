@@ -58,7 +58,7 @@ class _EditTrackTagsPageState extends State<EditTrackTagsPage> {
             ),
             Expanded(
               child: _isLoading ? const Center(child: CircularProgressIndicator()) :
-                _error != null ? Center(child: Text(t.tagsLoadError(error: _error.toString()))) :
+                _error != null ? Center(child: Text(t.tagsLoadError)) :
                   TagSelectionView(
                     tags: _tags,
                     selectedTags: _selectedTags,
@@ -69,7 +69,7 @@ class _EditTrackTagsPageState extends State<EditTrackTagsPage> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: ApplicationDimensions.spacingMedium),
                 child: Text(
-                  t.tagsSaveError(error: _error.toString()),
+                  t.tagsSaveError,
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.error,
                   ),

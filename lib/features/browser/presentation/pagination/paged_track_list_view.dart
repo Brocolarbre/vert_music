@@ -30,7 +30,7 @@ class PagedTrackListView extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(t.tracksLoadError(error: controller.error.toString())),
+                Text(t.tracksLoadError),
                 const SizedBox(height: ApplicationDimensions.spacingSmall),
                 FilledButton(
                   onPressed: controller.refresh,
@@ -55,7 +55,7 @@ class PagedTrackListView extends StatelessWidget {
                   padding: const EdgeInsets.all(ApplicationDimensions.spacingMedium),
                   child: Column(
                     children: [
-                      Text(t.tracksLoadError(error: controller.error.toString())),
+                      Text(t.tracksLoadError),
                       const SizedBox(height: ApplicationDimensions.spacingSmall),
                       FilledButton(
                         onPressed: controller.loadNextBatch,

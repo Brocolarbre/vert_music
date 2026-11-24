@@ -121,7 +121,7 @@ class _PlaylistsPageViewState extends State<_PlaylistsPageView> with AutomaticKe
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(t.playlistsLoadError(error: playlistsController.error.toString())),
+                        Text(t.playlistsLoadError),
                         const SizedBox(height: ApplicationDimensions.spacingSmall),
                         FilledButton(
                           onPressed: playlistsController.loadPlaylists,

@@ -299,7 +299,7 @@ class _DynamicPlaylistsPageViewState extends State<_DynamicPlaylistsPageView> wi
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(t.tracksLoadError(error: dynamicPlaylistsController.error.toString())),
+                              Text(t.tracksLoadError),
                               const SizedBox(height: ApplicationDimensions.spacingSmall),
                               FilledButton(
                                 onPressed: dynamicPlaylistsController.load,

@@ -57,8 +57,8 @@ class TranslationsFr with BaseTranslations<AppLocale, Translations> implements T
 	@override String get tags => 'Étiquettes';
 	@override String get favorites => 'Favoris';
 	@override String get settings => 'Paramètres';
-	@override String get searchHint => 'Rechercher une piste.';
-	@override String get searchEmptyResult => 'Aucune piste correspondante.';
+	@override String get searchHint => 'Rechercher une piste';
+	@override String get searchEmptyResult => 'Aucune piste correspondante';
 	@override String get audioAccessRequired => 'Accès audio requis';
 	@override String get audioAccessDeniedDescription => 'Autoriser l\'accès aux fichiers audio depuis les paramètres de l\'appareil pour parcourir les pistes.';
 	@override String get audioAccessPermanentlyDeniedDescription => 'Vert Music a besoin d\'accéder aux fichiers audio pour afficher les pistes.';
@@ -66,37 +66,37 @@ class TranslationsFr with BaseTranslations<AppLocale, Translations> implements T
 	@override String get userEnabledAccess => 'J\'ai autorisé l\'accès';
 	@override String get sortingAlphabeticalAscending => 'Nom (A-Z)';
 	@override String get sortingAlphabeticalDescending => 'Nom (Z-A)';
-	@override String get sortingDurationAscending => 'Duée (Croissante)';
-	@override String get sortingDurationDescending => 'Durée (Décroissante)';
-	@override String tracksLoadError({required Object error}) => 'Impossible de charger les pistes: ${error}';
-	@override String removeTrackError({required Object error}) => 'Impossible de retirer la piste: ${error}';
-	@override String favoritesLoadError({required Object error}) => 'Impossible de charger les favoris: ${error}';
-	@override String get favoritesEmpty => 'Aucune piste favorite.';
+	@override String get sortingDurationAscending => 'Duée (croissante)';
+	@override String get sortingDurationDescending => 'Durée (décroissante)';
+	@override String get tracksLoadError => 'Impossible de charger les pistes';
+	@override String get removeTrackError => 'Impossible de retirer la piste';
+	@override String get favoritesLoadError => 'Impossible de charger les favoris';
+	@override String get favoritesEmpty => 'Aucune piste favorite';
 	@override String get removeFromFavorites => 'Retirer des favoris';
-	@override String playlistsLoadError({required Object error}) => 'Impossible de charger les listes de lecture: ${error}';
-	@override String get playlistsEmpty => 'Aucune liste de lecture.';
-	@override String get playlistEmpty => 'Cette liste de lecture est vide.';
+	@override String get playlistsLoadError => 'Impossible de charger les listes de lecture';
+	@override String get playlistsEmpty => 'Aucune liste de lecture';
+	@override String get playlistEmpty => 'Cette liste de lecture est vide';
 	@override String get playlistNameHint => 'Nom de la liste de lecture';
-	@override String playlistCreated({required Object name}) => 'Liste de lecture \'${name}\' créée.';
-	@override String playlistUpdated({required Object name}) => 'Liste de lecture \'${name}\' modifiée.';
-	@override String playlistRemoved({required Object name}) => 'Liste de lecture \'${name}\' supprimée.';
-	@override String playlistsRemoved({required Object playlistCount}) => 'Supprimé ${playlistCount} listes de lecture.';
+	@override String playlistCreated({required Object name}) => 'Liste de lecture \'${name}\' créée';
+	@override String playlistUpdated({required Object name}) => 'Liste de lecture \'${name}\' modifiée';
+	@override String playlistRemoved({required Object name}) => 'Liste de lecture \'${name}\' supprimée';
+	@override String playlistsRemoved({required Object playlistCount}) => 'Supprimé ${playlistCount} listes de lecture';
 	@override String get removeFromPlaylist => 'Retirer de la liste de lecture';
 	@override String get dynamicPlaylistName => 'Nom de la liste de lecture dynamique';
-	@override String dynamicPlaylistCreated({required Object name}) => 'Liste de lecture dynamique \'${name}\' créée.';
-	@override String dynamicPlaylistUpdated({required Object name}) => 'Liste de lecture dynamique \'${name}\' modifiée.';
-	@override String dynamicPlaylistRemoved({required Object name}) => 'Liste de lecture dynamique \'${name}\' supprimée.';
+	@override String dynamicPlaylistCreated({required Object name}) => 'Liste de lecture dynamique \'${name}\' créée';
+	@override String dynamicPlaylistUpdated({required Object name}) => 'Liste de lecture dynamique \'${name}\' modifiée';
+	@override String dynamicPlaylistRemoved({required Object name}) => 'Liste de lecture dynamique \'${name}\' supprimée';
 	@override String get editTags => 'Modifier les étiquettes';
 	@override String get editTrackTags => 'Modifier les étiquettes de la piste';
-	@override String tagsLoadError({required Object error}) => 'Impossible de charger les étiquettes: ${error}';
-	@override String tagsSaveError({required Object error}) => 'Impossible d\'enregistrer les étiquettes: ${error}';
-	@override String get tagsEmpty => 'Aucune étiquette.';
+	@override String get tagsLoadError => 'Impossible de charger les étiquettes';
+	@override String get tagsSaveError => 'Impossible d\'enregistrer les étiquettes';
+	@override String get tagsEmpty => 'Aucune étiquette';
 	@override String get tagName => 'Nom de l\'étiquette';
 	@override String get selectTracks => 'Sélectionner les pistes';
 	@override String get selectColor => 'Sélectionner la couleur';
 	@override String get allTags => 'Tous';
 	@override String get anyTag => 'Au moins un';
-	@override String get tagFilterEmptyResult => 'Aucune piste ne correspond au filtre actuel.';
+	@override String get tagFilterEmptyResult => 'Aucune piste ne correspond au filtre actuel';
 	@override String get theme => 'Thème';
 	@override String get language => 'Langue';
 	@override String get loadBatchSize => 'Taille des groupes de chargement';
@@ -129,8 +129,8 @@ extension on TranslationsFr {
 			'tags' => 'Étiquettes',
 			'favorites' => 'Favoris',
 			'settings' => 'Paramètres',
-			'searchHint' => 'Rechercher une piste.',
-			'searchEmptyResult' => 'Aucune piste correspondante.',
+			'searchHint' => 'Rechercher une piste',
+			'searchEmptyResult' => 'Aucune piste correspondante',
 			'audioAccessRequired' => 'Accès audio requis',
 			'audioAccessDeniedDescription' => 'Autoriser l\'accès aux fichiers audio depuis les paramètres de l\'appareil pour parcourir les pistes.',
 			'audioAccessPermanentlyDeniedDescription' => 'Vert Music a besoin d\'accéder aux fichiers audio pour afficher les pistes.',
@@ -138,37 +138,37 @@ extension on TranslationsFr {
 			'userEnabledAccess' => 'J\'ai autorisé l\'accès',
 			'sortingAlphabeticalAscending' => 'Nom (A-Z)',
 			'sortingAlphabeticalDescending' => 'Nom (Z-A)',
-			'sortingDurationAscending' => 'Duée (Croissante)',
-			'sortingDurationDescending' => 'Durée (Décroissante)',
-			'tracksLoadError' => ({required Object error}) => 'Impossible de charger les pistes: ${error}',
-			'removeTrackError' => ({required Object error}) => 'Impossible de retirer la piste: ${error}',
-			'favoritesLoadError' => ({required Object error}) => 'Impossible de charger les favoris: ${error}',
-			'favoritesEmpty' => 'Aucune piste favorite.',
+			'sortingDurationAscending' => 'Duée (croissante)',
+			'sortingDurationDescending' => 'Durée (décroissante)',
+			'tracksLoadError' => 'Impossible de charger les pistes',
+			'removeTrackError' => 'Impossible de retirer la piste',
+			'favoritesLoadError' => 'Impossible de charger les favoris',
+			'favoritesEmpty' => 'Aucune piste favorite',
 			'removeFromFavorites' => 'Retirer des favoris',
-			'playlistsLoadError' => ({required Object error}) => 'Impossible de charger les listes de lecture: ${error}',
-			'playlistsEmpty' => 'Aucune liste de lecture.',
-			'playlistEmpty' => 'Cette liste de lecture est vide.',
+			'playlistsLoadError' => 'Impossible de charger les listes de lecture',
+			'playlistsEmpty' => 'Aucune liste de lecture',
+			'playlistEmpty' => 'Cette liste de lecture est vide',
 			'playlistNameHint' => 'Nom de la liste de lecture',
-			'playlistCreated' => ({required Object name}) => 'Liste de lecture \'${name}\' créée.',
-			'playlistUpdated' => ({required Object name}) => 'Liste de lecture \'${name}\' modifiée.',
-			'playlistRemoved' => ({required Object name}) => 'Liste de lecture \'${name}\' supprimée.',
-			'playlistsRemoved' => ({required Object playlistCount}) => 'Supprimé ${playlistCount} listes de lecture.',
+			'playlistCreated' => ({required Object name}) => 'Liste de lecture \'${name}\' créée',
+			'playlistUpdated' => ({required Object name}) => 'Liste de lecture \'${name}\' modifiée',
+			'playlistRemoved' => ({required Object name}) => 'Liste de lecture \'${name}\' supprimée',
+			'playlistsRemoved' => ({required Object playlistCount}) => 'Supprimé ${playlistCount} listes de lecture',
 			'removeFromPlaylist' => 'Retirer de la liste de lecture',
 			'dynamicPlaylistName' => 'Nom de la liste de lecture dynamique',
-			'dynamicPlaylistCreated' => ({required Object name}) => 'Liste de lecture dynamique \'${name}\' créée.',
-			'dynamicPlaylistUpdated' => ({required Object name}) => 'Liste de lecture dynamique \'${name}\' modifiée.',
-			'dynamicPlaylistRemoved' => ({required Object name}) => 'Liste de lecture dynamique \'${name}\' supprimée.',
+			'dynamicPlaylistCreated' => ({required Object name}) => 'Liste de lecture dynamique \'${name}\' créée',
+			'dynamicPlaylistUpdated' => ({required Object name}) => 'Liste de lecture dynamique \'${name}\' modifiée',
+			'dynamicPlaylistRemoved' => ({required Object name}) => 'Liste de lecture dynamique \'${name}\' supprimée',
 			'editTags' => 'Modifier les étiquettes',
 			'editTrackTags' => 'Modifier les étiquettes de la piste',
-			'tagsLoadError' => ({required Object error}) => 'Impossible de charger les étiquettes: ${error}',
-			'tagsSaveError' => ({required Object error}) => 'Impossible d\'enregistrer les étiquettes: ${error}',
-			'tagsEmpty' => 'Aucune étiquette.',
+			'tagsLoadError' => 'Impossible de charger les étiquettes',
+			'tagsSaveError' => 'Impossible d\'enregistrer les étiquettes',
+			'tagsEmpty' => 'Aucune étiquette',
 			'tagName' => 'Nom de l\'étiquette',
 			'selectTracks' => 'Sélectionner les pistes',
 			'selectColor' => 'Sélectionner la couleur',
 			'allTags' => 'Tous',
 			'anyTag' => 'Au moins un',
-			'tagFilterEmptyResult' => 'Aucune piste ne correspond au filtre actuel.',
+			'tagFilterEmptyResult' => 'Aucune piste ne correspond au filtre actuel',
 			'theme' => 'Thème',
 			'language' => 'Langue',
 			'loadBatchSize' => 'Taille des groupes de chargement',

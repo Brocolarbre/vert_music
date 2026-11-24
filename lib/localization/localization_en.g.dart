@@ -91,11 +91,11 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// en: 'Settings'
 	String get settings => 'Settings';
 
-	/// en: 'Search for a track.'
-	String get searchHint => 'Search for a track.';
+	/// en: 'Search for a track'
+	String get searchHint => 'Search for a track';
 
-	/// en: 'No matching tracks found.'
-	String get searchEmptyResult => 'No matching tracks found.';
+	/// en: 'No matching tracks found'
+	String get searchEmptyResult => 'No matching tracks found';
 
 	/// en: 'Audio access required'
 	String get audioAccessRequired => 'Audio access required';
@@ -124,44 +124,44 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// en: 'Duration (Decreasing)'
 	String get sortingDurationDescending => 'Duration (Decreasing)';
 
-	/// en: 'Couldn't load tracks: $error'
-	String tracksLoadError({required Object error}) => 'Couldn\'t load tracks: ${error}';
+	/// en: 'Couldn't load tracks'
+	String get tracksLoadError => 'Couldn\'t load tracks';
 
-	/// en: 'Couldn't remove track: $error'
-	String removeTrackError({required Object error}) => 'Couldn\'t remove track: ${error}';
+	/// en: 'Couldn't remove track'
+	String get removeTrackError => 'Couldn\'t remove track';
 
-	/// en: 'Couldn't load favorites: $error'
-	String favoritesLoadError({required Object error}) => 'Couldn\'t load favorites: ${error}';
+	/// en: 'Couldn't load favorites'
+	String get favoritesLoadError => 'Couldn\'t load favorites';
 
-	/// en: 'No favorite tracks found.'
-	String get favoritesEmpty => 'No favorite tracks found.';
+	/// en: 'No favorite tracks found'
+	String get favoritesEmpty => 'No favorite tracks found';
 
 	/// en: 'Remove from favorites'
 	String get removeFromFavorites => 'Remove from favorites';
 
-	/// en: 'Couldn't load playlists: $error'
-	String playlistsLoadError({required Object error}) => 'Couldn\'t load playlists: ${error}';
+	/// en: 'Couldn't load playlists'
+	String get playlistsLoadError => 'Couldn\'t load playlists';
 
-	/// en: 'No playlists found.'
-	String get playlistsEmpty => 'No playlists found.';
+	/// en: 'No playlists found'
+	String get playlistsEmpty => 'No playlists found';
 
-	/// en: 'This playlist is empty.'
-	String get playlistEmpty => 'This playlist is empty.';
+	/// en: 'This playlist is empty'
+	String get playlistEmpty => 'This playlist is empty';
 
 	/// en: 'Playlist name'
 	String get playlistNameHint => 'Playlist name';
 
-	/// en: 'Playlist '$name' created.'
-	String playlistCreated({required Object name}) => 'Playlist \'${name}\' created.';
+	/// en: 'Playlist '$name' created'
+	String playlistCreated({required Object name}) => 'Playlist \'${name}\' created';
 
-	/// en: 'Playlist '$name' updated.'
-	String playlistUpdated({required Object name}) => 'Playlist \'${name}\' updated.';
+	/// en: 'Playlist '$name' updated'
+	String playlistUpdated({required Object name}) => 'Playlist \'${name}\' updated';
 
-	/// en: 'Playlist '$name' removed.'
-	String playlistRemoved({required Object name}) => 'Playlist \'${name}\' removed.';
+	/// en: 'Playlist '$name' removed'
+	String playlistRemoved({required Object name}) => 'Playlist \'${name}\' removed';
 
-	/// en: 'Removed $playlistCount playlists.'
-	String playlistsRemoved({required Object playlistCount}) => 'Removed ${playlistCount} playlists.';
+	/// en: 'Removed $playlistCount playlists'
+	String playlistsRemoved({required Object playlistCount}) => 'Removed ${playlistCount} playlists';
 
 	/// en: 'Remove from playlist'
 	String get removeFromPlaylist => 'Remove from playlist';
@@ -169,14 +169,14 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// en: 'Dynamic playlist name'
 	String get dynamicPlaylistName => 'Dynamic playlist name';
 
-	/// en: 'Dynamic playlist '$name' created.'
-	String dynamicPlaylistCreated({required Object name}) => 'Dynamic playlist \'${name}\' created.';
+	/// en: 'Dynamic playlist '$name' created'
+	String dynamicPlaylistCreated({required Object name}) => 'Dynamic playlist \'${name}\' created';
 
-	/// en: 'Dynamic playlist '$name' updated.'
-	String dynamicPlaylistUpdated({required Object name}) => 'Dynamic playlist \'${name}\' updated.';
+	/// en: 'Dynamic playlist '$name' updated'
+	String dynamicPlaylistUpdated({required Object name}) => 'Dynamic playlist \'${name}\' updated';
 
-	/// en: 'Dynamic playlist '$name' removed.'
-	String dynamicPlaylistRemoved({required Object name}) => 'Dynamic playlist \'${name}\' removed.';
+	/// en: 'Dynamic playlist '$name' removed'
+	String dynamicPlaylistRemoved({required Object name}) => 'Dynamic playlist \'${name}\' removed';
 
 	/// en: 'Edit tags'
 	String get editTags => 'Edit tags';
@@ -184,14 +184,14 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// en: 'Edit track tags'
 	String get editTrackTags => 'Edit track tags';
 
-	/// en: 'Couldn't load tags: $error'
-	String tagsLoadError({required Object error}) => 'Couldn\'t load tags: ${error}';
+	/// en: 'Couldn't load tags'
+	String get tagsLoadError => 'Couldn\'t load tags';
 
-	/// en: 'Couldn't save tags: $error'
-	String tagsSaveError({required Object error}) => 'Couldn\'t save tags: ${error}';
+	/// en: 'Couldn't save tags'
+	String get tagsSaveError => 'Couldn\'t save tags';
 
-	/// en: 'No tags found.'
-	String get tagsEmpty => 'No tags found.';
+	/// en: 'No tags found'
+	String get tagsEmpty => 'No tags found';
 
 	/// en: 'Tag name'
 	String get tagName => 'Tag name';
@@ -208,8 +208,8 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// en: 'Any tag'
 	String get anyTag => 'Any tag';
 
-	/// en: 'No tracks match the current filter.'
-	String get tagFilterEmptyResult => 'No tracks match the current filter.';
+	/// en: 'No tracks match the current filter'
+	String get tagFilterEmptyResult => 'No tracks match the current filter';
 
 	/// en: 'Theme'
 	String get theme => 'Theme';
@@ -256,8 +256,8 @@ extension on Translations {
 			'tags' => 'Tags',
 			'favorites' => 'Favorites',
 			'settings' => 'Settings',
-			'searchHint' => 'Search for a track.',
-			'searchEmptyResult' => 'No matching tracks found.',
+			'searchHint' => 'Search for a track',
+			'searchEmptyResult' => 'No matching tracks found',
 			'audioAccessRequired' => 'Audio access required',
 			'audioAccessDeniedDescription' => 'Allow audio access in the device settings to browse tracks.',
 			'audioAccessPermanentlyDeniedDescription' => 'Vert Music needs access to audio files to display tracks.',
@@ -267,35 +267,35 @@ extension on Translations {
 			'sortingAlphabeticalDescending' => 'Name (Z-A)',
 			'sortingDurationAscending' => 'Duration (Increasing)',
 			'sortingDurationDescending' => 'Duration (Decreasing)',
-			'tracksLoadError' => ({required Object error}) => 'Couldn\'t load tracks: ${error}',
-			'removeTrackError' => ({required Object error}) => 'Couldn\'t remove track: ${error}',
-			'favoritesLoadError' => ({required Object error}) => 'Couldn\'t load favorites: ${error}',
-			'favoritesEmpty' => 'No favorite tracks found.',
+			'tracksLoadError' => 'Couldn\'t load tracks',
+			'removeTrackError' => 'Couldn\'t remove track',
+			'favoritesLoadError' => 'Couldn\'t load favorites',
+			'favoritesEmpty' => 'No favorite tracks found',
 			'removeFromFavorites' => 'Remove from favorites',
-			'playlistsLoadError' => ({required Object error}) => 'Couldn\'t load playlists: ${error}',
-			'playlistsEmpty' => 'No playlists found.',
-			'playlistEmpty' => 'This playlist is empty.',
+			'playlistsLoadError' => 'Couldn\'t load playlists',
+			'playlistsEmpty' => 'No playlists found',
+			'playlistEmpty' => 'This playlist is empty',
 			'playlistNameHint' => 'Playlist name',
-			'playlistCreated' => ({required Object name}) => 'Playlist \'${name}\' created.',
-			'playlistUpdated' => ({required Object name}) => 'Playlist \'${name}\' updated.',
-			'playlistRemoved' => ({required Object name}) => 'Playlist \'${name}\' removed.',
-			'playlistsRemoved' => ({required Object playlistCount}) => 'Removed ${playlistCount} playlists.',
+			'playlistCreated' => ({required Object name}) => 'Playlist \'${name}\' created',
+			'playlistUpdated' => ({required Object name}) => 'Playlist \'${name}\' updated',
+			'playlistRemoved' => ({required Object name}) => 'Playlist \'${name}\' removed',
+			'playlistsRemoved' => ({required Object playlistCount}) => 'Removed ${playlistCount} playlists',
 			'removeFromPlaylist' => 'Remove from playlist',
 			'dynamicPlaylistName' => 'Dynamic playlist name',
-			'dynamicPlaylistCreated' => ({required Object name}) => 'Dynamic playlist \'${name}\' created.',
-			'dynamicPlaylistUpdated' => ({required Object name}) => 'Dynamic playlist \'${name}\' updated.',
-			'dynamicPlaylistRemoved' => ({required Object name}) => 'Dynamic playlist \'${name}\' removed.',
+			'dynamicPlaylistCreated' => ({required Object name}) => 'Dynamic playlist \'${name}\' created',
+			'dynamicPlaylistUpdated' => ({required Object name}) => 'Dynamic playlist \'${name}\' updated',
+			'dynamicPlaylistRemoved' => ({required Object name}) => 'Dynamic playlist \'${name}\' removed',
 			'editTags' => 'Edit tags',
 			'editTrackTags' => 'Edit track tags',
-			'tagsLoadError' => ({required Object error}) => 'Couldn\'t load tags: ${error}',
-			'tagsSaveError' => ({required Object error}) => 'Couldn\'t save tags: ${error}',
-			'tagsEmpty' => 'No tags found.',
+			'tagsLoadError' => 'Couldn\'t load tags',
+			'tagsSaveError' => 'Couldn\'t save tags',
+			'tagsEmpty' => 'No tags found',
 			'tagName' => 'Tag name',
 			'selectTracks' => 'Select tracks',
 			'selectColor' => 'Select color',
 			'allTags' => 'All tags',
 			'anyTag' => 'Any tag',
-			'tagFilterEmptyResult' => 'No tracks match the current filter.',
+			'tagFilterEmptyResult' => 'No tracks match the current filter',
 			'theme' => 'Theme',
 			'language' => 'Language',
 			'loadBatchSize' => 'Load batch size',

@@ -31,7 +31,7 @@ class HomePage extends StatelessWidget {
             children: [
               Text(
                 'Vert Music',
-                style: Theme.of(context).textTheme.titleMedium,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
               IconButton(
                 onPressed: () {

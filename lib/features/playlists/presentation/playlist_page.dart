@@ -98,7 +98,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
                   padding: const EdgeInsets.all(ApplicationDimensions.spacingMedium),
                   child: Column(
                     children: [
-                      Text(t.tracksLoadError(error: loader.error.toString())),
+                      Text(t.tracksLoadError),
                       const SizedBox(height: ApplicationDimensions.spacingSmall),
                       FilledButton(
                         onPressed: loader.isLoading
@@ -160,7 +160,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
     } catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.removeTrackError(error: error.toString()))));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.removeTrackError)));
     }
   }
 }

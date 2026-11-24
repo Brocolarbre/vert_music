@@ -126,7 +126,7 @@ class _BrowserViewState extends State<_BrowserView> {
 
     if (browserController.error != null) {
       return Center(
-        child: Text(t.tracksLoadError(error: browserController.error.toString())),
+        child: Text(t.tracksLoadError),
       );
     }
 
