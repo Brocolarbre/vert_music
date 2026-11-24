@@ -105,7 +105,6 @@ class _SettingsPageState extends State<SettingsPage> {
     return ListTile(
       title: Row(
         mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Expanded(
             child: Text(
@@ -114,7 +113,6 @@ class _SettingsPageState extends State<SettingsPage> {
               maxLines: 2,
             ),
           ),
-          const SizedBox(width: ApplicationDimensions.spacingSmall),
           if (tooltip != null)
             Tooltip(
               message: tooltip,
@@ -129,7 +127,10 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
         ],
       ),
-      trailing: widget,
+      trailing: SizedBox(
+        width: 100.0,
+        child: widget
+      ),
     );
   }
 }
