@@ -75,5 +75,8 @@
     "loadBatchSizeTooltip": "Nombre de pistes chargées dans chaque groupe. Un chargement par groupe se produit en défilant ou en ouvrant une liste de pistes.",
     "artworkSize": "${size}px",
     "maximumArtworkSize": "Taille maximale de l'illustration",
-    "maximumArtworkSizeTooltip": "Nombre maximal de pixels sur le côté le plus long de l'illustration."
+    "maximumArtworkSizeTooltip": "Nombre maximal de pixels sur le côté le plus long de l'illustration.",
+    "system": "Système",
+    "light": "Clair",
+    "dark": "Sombre"
 }

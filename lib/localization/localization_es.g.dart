@@ -105,6 +105,9 @@ class TranslationsEs extends Translations with BaseTranslations<AppLocale, Trans
 	@override String artworkSize({required Object size}) => '${size}px';
 	@override String get maximumArtworkSize => 'Tamaño máximo de la portada';
 	@override String get maximumArtworkSizeTooltip => 'Número máximo de píxeles en el lado más largo de la portada.';
+	@override String get system => 'Sistema';
+	@override String get light => 'Claro';
+	@override String get dark => 'Oscuro';
 }
 
 /// The flat map containing all translations for locale <es>.
@@ -177,6 +180,9 @@ extension on TranslationsEs {
 			'artworkSize' => ({required Object size}) => '${size}px',
 			'maximumArtworkSize' => 'Tamaño máximo de la portada',
 			'maximumArtworkSizeTooltip' => 'Número máximo de píxeles en el lado más largo de la portada.',
+			'system' => 'Sistema',
+			'light' => 'Claro',
+			'dark' => 'Oscuro',
 			_ => null,
 		};
 	}

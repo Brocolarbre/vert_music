@@ -231,6 +231,15 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 
 	/// en: 'Maximum number of pixels on the longer axis of the artwork.'
 	String get maximumArtworkSizeTooltip => 'Maximum number of pixels on the longer axis of the artwork.';
+
+	/// en: 'System'
+	String get system => 'System';
+
+	/// en: 'Light'
+	String get light => 'Light';
+
+	/// en: 'Dark'
+	String get dark => 'Dark';
 }
 
 /// The flat map containing all translations for locale <en>.
@@ -303,6 +312,9 @@ extension on Translations {
 			'artworkSize' => ({required Object size}) => '${size}px',
 			'maximumArtworkSize' => 'Maximum artwork size',
 			'maximumArtworkSizeTooltip' => 'Maximum number of pixels on the longer axis of the artwork.',
+			'system' => 'System',
+			'light' => 'Light',
+			'dark' => 'Dark',
 			_ => null,
 		};
 	}

@@ -75,5 +75,8 @@
     "loadBatchSizeTooltip": "Number of tracks loaded in each batch. A batch load occurs when scrolling or opening a track list.",
     "artworkSize": "${size}px",
     "maximumArtworkSize": "Maximum artwork size",
-    "maximumArtworkSizeTooltip": "Maximum number of pixels on the longer axis of the artwork."
+    "maximumArtworkSizeTooltip": "Maximum number of pixels on the longer axis of the artwork.",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
 }

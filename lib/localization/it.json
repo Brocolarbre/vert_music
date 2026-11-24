@@ -75,5 +75,8 @@
     "loadBatchSizeTooltip": "Numero di brani caricati in ogni gruppo. Il caricamento di un nuovo gruppo avviene durante lo scorrimento o quando si apre un elenco di brani.",
     "artworkSize": "${size}px",
     "maximumArtworkSize": "Dimensione massima della copertina",
-    "maximumArtworkSizeTooltip": "Numero massimo di pixel sul lato più lungo della copertina."
+    "maximumArtworkSizeTooltip": "Numero massimo di pixel sul lato più lungo della copertina.",
+    "system": "Sistema",
+    "light": "Chiaro",
+    "dark": "Scuro"
 }

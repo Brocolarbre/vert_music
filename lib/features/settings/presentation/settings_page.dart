@@ -32,7 +32,7 @@ class _SettingsPageState extends State<SettingsPage> {
               items: ApplicationThemeMode.values.map(
                 (themeMode) => DropdownMenuItem<ApplicationThemeMode>(
                   value: themeMode,
-                  child: Text(themeMode.name[0].toUpperCase() + themeMode.name.substring(1)),
+                  child: Text(themeModeToNativeThemeMode(themeMode)),
                   )
                 ).toList(),
               onChanged: (value) {
@@ -135,13 +135,25 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   String languageToNativeLanguage(Language language) {
+    final t = Translations.of(context);
+
     return switch (language) {
-      Language.system => 'System',
+      Language.system => t.system,
       Language.english => 'English',
       Language.french => 'Français',
       Language.italian => 'Italiano',
       Language.german => 'Deutsch',
       Language.spanish => 'Español',
+    };
+  }
+
+  String themeModeToNativeThemeMode(ApplicationThemeMode themeMode) {
+    final t = Translations.of(context);
+
+    return switch (themeMode) {
+      ApplicationThemeMode.system => t.system,
+      ApplicationThemeMode.dark => t.dark,
+      ApplicationThemeMode.light => t.light,
     };
   }
 }

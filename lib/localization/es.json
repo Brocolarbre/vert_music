@@ -75,5 +75,8 @@
     "loadBatchSizeTooltip": "Número de canciones que se cargan en cada lote. Se carga un nuevo lote al desplazarse o al abrir una lista de canciones.",
     "artworkSize": "${size}px",
     "maximumArtworkSize": "Tamaño máximo de la portada",
-    "maximumArtworkSizeTooltip": "Número máximo de píxeles en el lado más largo de la portada."
+    "maximumArtworkSizeTooltip": "Número máximo de píxeles en el lado más largo de la portada.",
+    "system": "Sistema",
+    "light": "Claro",
+    "dark": "Oscuro"
 }
