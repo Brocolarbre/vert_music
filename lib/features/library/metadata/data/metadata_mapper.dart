@@ -10,7 +10,7 @@ class MetadataMapper {
 
   static Metadata fromJson(Map<String, dynamic> json) => Metadata(
     title: json['title'] as String,
-    artist: json['artist'] as String,
+    artist: json['artist'] as String?,
     duration: json['duration'] as int,
     imagePath: json['image_path'] as String?,
   );
