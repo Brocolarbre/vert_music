@@ -1,0 +1,79 @@
+{
+    "confirm": "Conferma",
+    "cancel": "Annulla",
+    "retry": "Riprova",
+    "search": "Cerca",
+    "select": "Seleziona",
+    "clear": "Reimposta",
+    "unknownArtist": "Artista sconosciuto",
+    "trackCount": {
+        "zero": "Nessun brano",
+        "one": "$n brano",
+        "other": "$n brani"
+    },
+
+    "folders": "Cartelle",
+    "tracks": "Brani",
+    "playlists": "Playlist",
+    "dynamicPlaylists": "Playlist dinamiche",
+    "tags": "Tag",
+    "favorites": "Preferiti",
+    "settings": "Impostazioni",
+
+    "searchHint": "Cerca un brano",
+    "searchEmptyResult": "Nessun brano corrispondente trovato",
+
+    "audioAccessRequired": "Accesso ai file audio richiesto",
+    "audioAccessDeniedDescription": "Consenti l'accesso ai file audio dalle impostazioni del dispositivo per sfogliare i brani.",
+    "audioAccessPermanentlyDeniedDescription": "Vert Music ha bisogno di accedere ai file audio per visualizzare i brani.",
+    "openSettings": "Apri impostazioni",
+    "userEnabledAccess": "Ho autorizzato l'accesso",
+
+    "sortingAlphabeticalAscending": "Nome (A-Z)",
+    "sortingAlphabeticalDescending": "Nome (Z-A)",
+    "sortingDurationAscending": "Durata (crescente)",
+    "sortingDurationDescending": "Durata (decrescente)",
+
+    "tracksLoadError": "Impossibile caricare i brani",
+    "removeTrackError": "Impossibile rimuovere il brano",
+
+    "favoritesLoadError": "Impossibile caricare i preferiti",
+    "favoritesEmpty": "Nessun brano preferito trovato",
+    "removeFromFavorites": "Rimuovi dai preferiti",
+
+    "playlistsLoadError": "Impossibile caricare le playlist",
+    "playlistsEmpty": "Nessuna playlist trovata",
+    "playlistEmpty": "Questa playlist è vuota",
+    "playlistNameHint": "Nome della playlist",
+    "playlistCreated": "Playlist '$name' creata",
+    "playlistUpdated": "Playlist '$name' aggiornata",
+    "playlistRemoved": "Playlist '$name' rimossa",
+    "playlistsRemoved": "Rimosse $playlistCount playlist",
+    "removeFromPlaylist": "Rimuovi dalla playlist",
+
+    "dynamicPlaylistName": "Nome della playlist dinamica",
+    "dynamicPlaylistCreated": "Playlist dinamica '$name' creata",
+    "dynamicPlaylistUpdated": "Playlist dinamica '$name' aggiornata",
+    "dynamicPlaylistRemoved": "Playlist dinamica '$name' rimossa",
+
+    "editTags": "Modifica tag",
+    "editTrackTags": "Modifica i tag del brano",
+    "tagsLoadError": "Impossibile caricare i tag",
+    "tagsSaveError": "Impossibile salvare i tag",
+    "tagsEmpty": "Nessun tag trovato",
+    "tagName": "Nome del tag",
+    "selectTracks": "Seleziona brani",
+    "selectColor": "Seleziona colore",
+
+    "allTags": "Tutti i tag",
+    "anyTag": "Qualsiasi tag",
+    "tagFilterEmptyResult": "Nessun brano corrisponde al filtro attuale",
+
+    "theme": "Tema",
+    "language": "Lingua",
+    "loadBatchSize": "Dimensione del gruppo di caricamento",
+    "loadBatchSizeTooltip": "Numero di brani caricati in ogni gruppo. Il caricamento di un nuovo gruppo avviene durante lo scorrimento o quando si apre un elenco di brani.",
+    "artworkSize": "${size}px",
+    "maximumArtworkSize": "Dimensione massima della copertina",
+    "maximumArtworkSizeTooltip": "Numero massimo di pixel sul lato più lungo della copertina."
+}

@@ -1,0 +1,79 @@
+{
+    "confirm": "Confirmar",
+    "cancel": "Cancelar",
+    "retry": "Reintentar",
+    "search": "Buscar",
+    "select": "Seleccionar",
+    "clear": "Restablecer",
+    "unknownArtist": "Artista desconocido",
+    "trackCount": {
+        "zero": "Ninguna canción",
+        "one": "$n canción",
+        "other": "$n canciones"
+    },
+
+    "folders": "Carpetas",
+    "tracks": "Canciones",
+    "playlists": "Listas de reproducción",
+    "dynamicPlaylists": "Listas de reproducción dinámicas",
+    "tags": "Etiquetas",
+    "favorites": "Favoritos",
+    "settings": "Ajustes",
+
+    "searchHint": "Buscar una canción",
+    "searchEmptyResult": "No se encontraron canciones coincidentes",
+
+    "audioAccessRequired": "Se requiere acceso al audio",
+    "audioAccessDeniedDescription": "Permite el acceso a los archivos de audio en los ajustes del dispositivo para explorar las canciones.",
+    "audioAccessPermanentlyDeniedDescription": "Vert Music necesita acceder a los archivos de audio para mostrar las canciones.",
+    "openSettings": "Abrir ajustes",
+    "userEnabledAccess": "He permitido el acceso",
+
+    "sortingAlphabeticalAscending": "Nombre (A-Z)",
+    "sortingAlphabeticalDescending": "Nombre (Z-A)",
+    "sortingDurationAscending": "Duración (ascendente)",
+    "sortingDurationDescending": "Duración (descendente)",
+
+    "tracksLoadError": "No se pudieron cargar las canciones",
+    "removeTrackError": "No se pudo eliminar la canción",
+
+    "favoritesLoadError": "No se pudieron cargar los favoritos",
+    "favoritesEmpty": "No se encontraron canciones favoritas",
+    "removeFromFavorites": "Eliminar de favoritos",
+
+    "playlistsLoadError": "No se pudieron cargar las listas de reproducción",
+    "playlistsEmpty": "No se encontraron listas de reproducción",
+    "playlistEmpty": "Esta lista de reproducción está vacía",
+    "playlistNameHint": "Nombre de la lista de reproducción",
+    "playlistCreated": "Lista de reproducción '$name' creada",
+    "playlistUpdated": "Lista de reproducción '$name' actualizada",
+    "playlistRemoved": "Lista de reproducción '$name' eliminada",
+    "playlistsRemoved": "Se eliminaron $playlistCount listas de reproducción",
+    "removeFromPlaylist": "Eliminar de la lista de reproducción",
+
+    "dynamicPlaylistName": "Nombre de la lista de reproducción dinámica",
+    "dynamicPlaylistCreated": "Lista de reproducción dinámica '$name' creada",
+    "dynamicPlaylistUpdated": "Lista de reproducción dinámica '$name' actualizada",
+    "dynamicPlaylistRemoved": "Lista de reproducción dinámica '$name' eliminada",
+
+    "editTags": "Editar etiquetas",
+    "editTrackTags": "Editar etiquetas de la canción",
+    "tagsLoadError": "No se pudieron cargar las etiquetas",
+    "tagsSaveError": "No se pudieron guardar las etiquetas",
+    "tagsEmpty": "No se encontraron etiquetas",
+    "tagName": "Nombre de la etiqueta",
+    "selectTracks": "Seleccionar canciones",
+    "selectColor": "Seleccionar color",
+
+    "allTags": "Todas las etiquetas",
+    "anyTag": "Cualquier etiqueta",
+    "tagFilterEmptyResult": "Ninguna canción coincide con el filtro actual",
+
+    "theme": "Tema",
+    "language": "Idioma",
+    "loadBatchSize": "Tamaño del lote de carga",
+    "loadBatchSizeTooltip": "Número de canciones que se cargan en cada lote. Se carga un nuevo lote al desplazarse o al abrir una lista de canciones.",
+    "artworkSize": "${size}px",
+    "maximumArtworkSize": "Tamaño máximo de la portada",
+    "maximumArtworkSizeTooltip": "Número máximo de píxeles en el lado más largo de la portada."
+}

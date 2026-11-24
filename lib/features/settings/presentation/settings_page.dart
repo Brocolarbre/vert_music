@@ -49,7 +49,7 @@ class _SettingsPageState extends State<SettingsPage> {
               items: Language.values.map(
                 (language) => DropdownMenuItem<Language>(
                   value: language,
-                  child: Text(language.name[0].toUpperCase() + language.name.substring(1)),
+                  child: Text(languageToNativeLanguage(language)),
                 ),
               ).toList(),
               onChanged: (value) {
@@ -132,5 +132,16 @@ class _SettingsPageState extends State<SettingsPage> {
         child: widget
       ),
     );
+  }
+
+  String languageToNativeLanguage(Language language) {
+    return switch (language) {
+      Language.system => 'System',
+      Language.english => 'English',
+      Language.french => 'Français',
+      Language.italian => 'Italiano',
+      Language.german => 'Deutsch',
+      Language.spanish => 'Español',
+    };
   }
 }

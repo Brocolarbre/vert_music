@@ -13,6 +13,15 @@ abstract final class Localization {
       case Language.french:
         await LocaleSettings.setLocale(AppLocale.fr);
         break;
+      case Language.italian:
+        await LocaleSettings.setLocale(AppLocale.it);
+        break;
+      case Language.german:
+        await LocaleSettings.setLocale(AppLocale.de);
+        break;
+      case Language.spanish:
+        await LocaleSettings.setLocale(AppLocale.es);
+        break;
     }
   }
 }
