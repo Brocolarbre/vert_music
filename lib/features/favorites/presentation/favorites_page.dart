@@ -19,6 +19,8 @@ class _FavoritesPageState extends State<FavoritesPage> with AutomaticKeepAliveCl
   @override
   Widget build(BuildContext context) {
     super.build(context);
+
+    final t = Translations.of(context);
     
     return Scaffold(
       appBar: AppBar(

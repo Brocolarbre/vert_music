@@ -24,6 +24,7 @@ class MiniPlayerContent extends StatelessWidget {
       (player) => player.isPlaying,
     );
 
+    final t = Translations.of(context);
     final playerController = context.read<PlayerController>();
 
     return Center(

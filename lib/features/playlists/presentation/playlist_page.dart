@@ -67,6 +67,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
   @override
   Widget build(BuildContext context) {
     final loader = context.watch<TrackBatchLoader>();
+    final t = Translations.of(context);
     
     return Scaffold(
       appBar: AppBar(

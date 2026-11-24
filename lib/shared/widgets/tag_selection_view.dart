@@ -18,6 +18,8 @@ class TagSelectionView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = Translations.of(context);
+    
     if (tags.isEmpty) {
       return Center(
         child: Text(t.tagsEmpty),

@@ -40,6 +40,7 @@ class FullPlayerContent extends StatelessWidget {
       (player) => player.isPlaying,
     );
 
+    final t = Translations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final playerController = context.read<PlayerController>();
 

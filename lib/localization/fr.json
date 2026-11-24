@@ -70,6 +70,7 @@
     "tagFilterEmptyResult": "Aucune piste ne correspond au filtre actuel.",
     
     "theme": "Thème",
+    "language": "Langue",
     "loadBatchSize": "Taille des groupes de chargement",
     "loadBatchSizeTooltip": "Nombre de pistes chargées dans chaque groupe. Un chargement par groupe se produit en défilant ou en ouvrant une liste de pistes.",
     "artworkSize": "${size}px",

@@ -214,6 +214,9 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// en: 'Theme'
 	String get theme => 'Theme';
 
+	/// en: 'Language'
+	String get language => 'Language';
+
 	/// en: 'Load batch size'
 	String get loadBatchSize => 'Load batch size';
 
@@ -294,6 +297,7 @@ extension on Translations {
 			'anyTag' => 'Any tag',
 			'tagFilterEmptyResult' => 'No tracks match the current filter.',
 			'theme' => 'Theme',
+			'language' => 'Language',
 			'loadBatchSize' => 'Load batch size',
 			'loadBatchSizeTooltip' => 'Number of tracks loaded in each batch. A batch load occurs when scrolling or opening a track list.',
 			'artworkSize' => ({required Object size}) => '${size}px',

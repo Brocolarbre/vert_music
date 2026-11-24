@@ -70,6 +70,7 @@
     "tagFilterEmptyResult": "No tracks match the current filter.",
     
     "theme": "Theme",
+    "language": "Language",
     "loadBatchSize": "Load batch size",
     "loadBatchSizeTooltip": "Number of tracks loaded in each batch. A batch load occurs when scrolling or opening a track list.",
     "artworkSize": "${size}px",

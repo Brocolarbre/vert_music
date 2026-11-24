@@ -37,7 +37,8 @@ class _TagsPage extends State<TagsPage> with AutomaticKeepAliveClientMixin {
   Widget build(BuildContext context) {
     super.build(context);
 
-    final state = context.watch<TagsPageController>();
+    final t = Translations.of(context);
+    final tagsPageController = context.watch<TagsPageController>();
 
     return SafeArea(
       child: Column(
@@ -58,7 +59,7 @@ class _TagsPage extends State<TagsPage> with AutomaticKeepAliveClientMixin {
                   return LabelEditor(
                     onConfirm: (name, color) async {
                       final String colorCode = ColorConverter.colorToHexadecimal(color);
-                      await state.createTag(Tag(name: name, color: colorCode));
+                      await tagsPageController.createTag(Tag(name: name, color: colorCode));
                       if (!mounted) return false;
 
                       setState(() {
@@ -78,7 +79,7 @@ class _TagsPage extends State<TagsPage> with AutomaticKeepAliveClientMixin {
                   return LabelEditor(
                     onConfirm: (name, color) async {
                       final String colorCode = ColorConverter.colorToHexadecimal(color);
-                      await state.editTag(_selectedTags.first, Tag(name: name, color: colorCode));
+                      await tagsPageController.editTag(_selectedTags.first, Tag(name: name, color: colorCode));
                       
                       setState(() {
                         _tagBarState = TagBarState.main;
@@ -94,20 +95,20 @@ class _TagsPage extends State<TagsPage> with AutomaticKeepAliveClientMixin {
                       });
                     },
                     name: _selectedTags.first,
-                    color: ColorConverter.hexadecimalToColor(state.tags.firstWhere((tag) => tag.name == _selectedTags.first).color),
+                    color: ColorConverter.hexadecimalToColor(tagsPageController.tags.firstWhere((tag) => tag.name == _selectedTags.first).color),
                     hint: t.tagName,
                   );
                 case TagBarState.selection:
                   return TagSelectionBar(
                     selectedTagsCount: _selectedTags.length,
                     onAssign: () async {
-                      final selectedTagObjects = _selectedTags.map((name) => state.tags.firstWhere((tag) => tag.name == name));
+                      final selectedTagObjects = _selectedTags.map((name) => tagsPageController.tags.firstWhere((tag) => tag.name == name));
                       final initiallySelectedTracks = <String>{};
 
                       if (selectedTagObjects.length == 1) {
                         final tagName = selectedTagObjects.single.name;
 
-                        for (final entry in state.tracksTags.entries) {
+                        for (final entry in tagsPageController.tracksTags.entries) {
                           if (entry.value.any((tag) => tag.name == tagName)) {
                             initiallySelectedTracks.add(entry.key);
                           }
@@ -144,9 +145,9 @@ class _TagsPage extends State<TagsPage> with AutomaticKeepAliveClientMixin {
                       }
 
                       if (selectedTagObjects.length == 1) {
-                        await state.setTagTracks(selectedTagObjects.single.name, selectedTracks!);
+                        await tagsPageController.setTagTracks(selectedTagObjects.single.name, selectedTracks!);
                       } else {
-                        await state.addTagsToTracks(selectedTagObjects.map((tag) => tag.name).toSet(), selectedTracks!);
+                        await tagsPageController.addTagsToTracks(selectedTagObjects.map((tag) => tag.name).toSet(), selectedTracks!);
                       }
 
                       if (!mounted) return;
@@ -157,7 +158,7 @@ class _TagsPage extends State<TagsPage> with AutomaticKeepAliveClientMixin {
                       });
                     },
                     onDelete: () {
-                      state.removeTags(_selectedTags);
+                      tagsPageController.removeTags(_selectedTags);
 
                       setState(() {
                         _selectedTags.clear();
@@ -175,7 +176,7 @@ class _TagsPage extends State<TagsPage> with AutomaticKeepAliveClientMixin {
           ),
           Expanded(
             child: TagSelectionView(
-              tags: state.tags,
+              tags: tagsPageController.tags,
               selectedTags: _selectedTags,
               onToggle: (tagName) {
                 setState(() {

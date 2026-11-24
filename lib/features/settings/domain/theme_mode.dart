@@ -1,5 +1,5 @@
 enum ApplicationThemeMode {
+  system,
   dark,
   light,
-  system,
 }

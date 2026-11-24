@@ -44,6 +44,8 @@ class _TagEditionState extends State<LabelEditor> {
 
   @override
   Widget build(BuildContext context) {
+    final t = Translations.of(context);
+    
     return Row(
       children: [
         IconButton(

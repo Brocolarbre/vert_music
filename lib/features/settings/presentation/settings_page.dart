@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:music_player/features/settings/domain/language.dart';
 import 'package:music_player/features/settings/presentation/settings_controller.dart';
 import 'package:music_player/features/settings/domain/theme_mode.dart';
 import 'package:music_player/core/theme/colors.dart';
@@ -17,6 +18,7 @@ class _SettingsPageState extends State<SettingsPage> {
   @override
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsController>().settings;
+    final t = Translations.of(context);
     
     return Scaffold(
       appBar: AppBar(
@@ -42,9 +44,26 @@ class _SettingsPageState extends State<SettingsPage> {
             title: t.theme,
           ),
           _buildSettingsListTile(
+            widget: DropdownButton<Language>(
+              value: settings.language,
+              items: Language.values.map(
+                (language) => DropdownMenuItem<Language>(
+                  value: language,
+                  child: Text(language.name[0].toUpperCase() + language.name.substring(1)),
+                ),
+              ).toList(),
+              onChanged: (value) {
+                if (value != null) {
+                  context.read<SettingsController>().setLanguage(value);
+                }
+              },
+            ),
+            title: t.language,
+          ),
+          _buildSettingsListTile(
             widget: DropdownButton<int>(
               value: settings.loadBatchSize,
-              items: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 25, 30, 40, 50].map(
+              items: [1, 2, 4, 8, 16, 32, 64].map(
                 (size) => DropdownMenuItem<int>(
                   value: size,
                   child: Text(t.trackCount(n: size)),
@@ -86,8 +105,15 @@ class _SettingsPageState extends State<SettingsPage> {
     return ListTile(
       title: Row(
         mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(title),
+          Expanded(
+            child: Text(
+              title,
+              overflow: TextOverflow.ellipsis,
+              maxLines: 2,
+            ),
+          ),
           const SizedBox(width: ApplicationDimensions.spacingSmall),
           if (tooltip != null)
             Tooltip(

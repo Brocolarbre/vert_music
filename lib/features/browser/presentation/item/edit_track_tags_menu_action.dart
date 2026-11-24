@@ -9,6 +9,8 @@ class EditTrackTagsMenuAction {
     required BuildContext context,
     required Track track,
   }) {
+    final t = Translations.of(context);
+    
     return TrackMenuAction(
       label: t.editTags,
       icon: Icons.edit,

@@ -98,59 +98,59 @@ class _BrowserViewState extends State<_BrowserView> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       
-      final controller = context.read<BrowserController>();
-      if (controller.error != null) return;
+      final browserController = context.read<BrowserController>();
+      if (browserController.error != null) return;
 
-      controller.pagedTrackListController.pagination.loadUntilScrollable();
+      browserController.pagedTrackListController.pagination.loadUntilScrollable();
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final controller = context.watch<BrowserController>();
+    final browserController = context.watch<BrowserController>();
 
-    if (controller.permissionError case final error?) {
+    if (browserController.permissionError case final error?) {
       return PermissionDeniedView(
         title: t.audioAccessRequired,
         description: t.audioAccessDeniedDescription,
         permanentlyDeniedDescription: t.audioAccessPermanentlyDeniedDescription,
         error: error,
         onRetry: () async {
-          await controller.retry();
-          if (!mounted || controller.error != null) return;
+          await browserController.retry();
+          if (!mounted || browserController.error != null) return;
 
-          await controller.pagedTrackListController.pagination.loadUntilScrollable();
+          await browserController.pagedTrackListController.pagination.loadUntilScrollable();
         },
       );
     }
 
-    if (controller.error != null) {
+    if (browserController.error != null) {
       return Center(
-        child: Text(t.tracksLoadError(error: controller.error.toString())),
+        child: Text(t.tracksLoadError(error: browserController.error.toString())),
       );
     }
 
     return PopScope(
-      canPop: !controller.canGoBack,
+      canPop: !browserController.canGoBack,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) {
           return;
         }
 
-        controller.goBack();
+        browserController.goBack();
       },
       child: CustomScrollView(
-        controller: controller.pagedTrackListController.pagination.scrollController,
+        controller: browserController.pagedTrackListController.pagination.scrollController,
         slivers: [
           if (widget.mode == BrowserMode.folders)
-            _buildPath(controller),
+            _buildPath(browserController),
           
           if (widget.mode == BrowserMode.folders)
-            _buildFolders(controller),
+            _buildFolders(browserController),
       
-          _buildTracks(controller),
+          _buildTracks(browserController),
       
-          if (controller.isLoading)
+          if (browserController.isLoading)
             const SliverToBoxAdapter(
               child: Padding(
                 padding: EdgeInsets.all(ApplicationDimensions.spacingMedium),

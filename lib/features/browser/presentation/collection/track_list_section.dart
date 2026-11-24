@@ -68,6 +68,7 @@ class _TrackListSectionState extends State<TrackListSection> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final t = Translations.of(context);
 
     return SliverMainAxisGroup(
       slivers: [

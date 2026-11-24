@@ -50,7 +50,7 @@ class FavoritesController extends ChangeNotifier {
     }
 
     if (_error != null) {
-      throw StateError('Favorites could not be initialized: $_error');
+      throw StateError(_error.toString());
     }
 
     if (_favorites.contains(track) == favorite) return;

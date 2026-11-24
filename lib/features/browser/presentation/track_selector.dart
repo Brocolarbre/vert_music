@@ -40,6 +40,8 @@ class _TrackSelectorState extends State<TrackSelector> {
 
   @override
   Widget build(BuildContext context) {
+    final t = Translations.of(context);
+    
     return Column(
       children: [
         Expanded(

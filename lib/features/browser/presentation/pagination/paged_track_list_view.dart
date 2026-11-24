@@ -20,6 +20,8 @@ class PagedTrackListView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = Translations.of(context);
+    
     return AnimatedBuilder(
       animation: controller,
       builder: (context, _) {

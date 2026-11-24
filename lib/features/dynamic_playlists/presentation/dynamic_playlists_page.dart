@@ -70,12 +70,12 @@ class _DynamicPlaylistsPageViewState extends State<_DynamicPlaylistsPageView> wi
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final controller = context.read<DynamicPlaylistsController>();
+      final dynamicPlaylistsController = context.read<DynamicPlaylistsController>();
 
-      await controller.load();
+      await dynamicPlaylistsController.load();
       if (!mounted) return;
       
-      await controller.applyFilter(TagFilter(tags: Set<String>.unmodifiable(_selectedTags), mode: _selectedMatchMode));
+      await dynamicPlaylistsController.applyFilter(TagFilter(tags: Set<String>.unmodifiable(_selectedTags), mode: _selectedMatchMode));
     });
   }
 
@@ -84,6 +84,7 @@ class _DynamicPlaylistsPageViewState extends State<_DynamicPlaylistsPageView> wi
     super.build(context);
     
     final dynamicPlaylistsController = context.watch<DynamicPlaylistsController>();
+    final t = Translations.of(context);
 
     return SafeArea(
       child: LayoutBuilder(
@@ -359,6 +360,7 @@ class _DynamicPlaylistsPageViewState extends State<_DynamicPlaylistsPageView> wi
   Future<bool> _saveDynamicPlaylist(String name, Color color) async {
     if (!_isCreatingDynamicPlaylist && _activePlaylist == null) return false;
 
+    final t = Translations.of(context);
     final dynamicPlaylistsController = context.read<DynamicPlaylistsController>();
     final dynamicPlaylist = DynamicPlaylist(name: name, color: ColorConverter.colorToHexadecimal(color), filter: TagFilter(tags: Set<String>.unmodifiable(_selectedTags), mode: _selectedMatchMode));
 
@@ -387,6 +389,7 @@ class _DynamicPlaylistsPageViewState extends State<_DynamicPlaylistsPageView> wi
   Future<bool> _removeDynamicPlaylist() async {
     if (_activePlaylist == null) return false;
 
+    final t = Translations.of(context);
     final dynamicPlaylistsController = context.read<DynamicPlaylistsController>();
 
     final success = await dynamicPlaylistsController.removeDynamicPlaylist(_activePlaylist!);

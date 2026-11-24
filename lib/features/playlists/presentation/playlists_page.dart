@@ -68,6 +68,7 @@ class _PlaylistsPageViewState extends State<_PlaylistsPageView> with AutomaticKe
       (controller) => controller.settings.playlistsPageItemsPerRow,
     );
 
+    final t = Translations.of(context);
     final playlistsController = context.watch<PlaylistsController>();
 
     return SafeArea(

@@ -98,6 +98,7 @@ class TranslationsFr with BaseTranslations<AppLocale, Translations> implements T
 	@override String get anyTag => 'Au moins un';
 	@override String get tagFilterEmptyResult => 'Aucune piste ne correspond au filtre actuel.';
 	@override String get theme => 'Thème';
+	@override String get language => 'Langue';
 	@override String get loadBatchSize => 'Taille des groupes de chargement';
 	@override String get loadBatchSizeTooltip => 'Nombre de pistes chargées dans chaque groupe. Un chargement par groupe se produit en défilant ou en ouvrant une liste de pistes.';
 	@override String artworkSize({required Object size}) => '${size}px';
@@ -169,6 +170,7 @@ extension on TranslationsFr {
 			'anyTag' => 'Au moins un',
 			'tagFilterEmptyResult' => 'Aucune piste ne correspond au filtre actuel.',
 			'theme' => 'Thème',
+			'language' => 'Langue',
 			'loadBatchSize' => 'Taille des groupes de chargement',
 			'loadBatchSizeTooltip' => 'Nombre de pistes chargées dans chaque groupe. Un chargement par groupe se produit en défilant ou en ouvrant une liste de pistes.',
 			'artworkSize' => ({required Object size}) => '${size}px',

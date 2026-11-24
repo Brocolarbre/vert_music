@@ -119,10 +119,10 @@ class DynamicPlaylistsController extends ChangeNotifier {
   }
 
   Future<void> applyFilter(TagFilter filter) async {
-    final controller = _tagFilteringController;
-    if (controller == null) return;
+    final tagFilteringController = _tagFilteringController;
+    if (tagFilteringController == null) return;
 
-    await controller.applyFilter(filter);
+    await tagFilteringController.applyFilter(filter);
   }
 
   DynamicPlaylist getDynamicPlaylistByName(String name) {

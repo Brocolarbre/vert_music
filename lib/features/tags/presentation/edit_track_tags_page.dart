@@ -37,6 +37,8 @@ class _EditTrackTagsPageState extends State<EditTrackTagsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final t = Translations.of(context);
+    
     return Scaffold(
       appBar: AppBar(
         title: Text(t.editTrackTags),

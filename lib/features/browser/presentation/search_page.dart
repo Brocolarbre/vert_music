@@ -32,7 +32,8 @@ class _SearchPageState extends State<SearchPage> {
 
   @override
   Widget build(BuildContext context) {
-    final controller = context.watch<SearchPageController>();
+    final searchPageController = context.watch<SearchPageController>();
+    final t = Translations.of(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -73,10 +74,10 @@ class _SearchPageState extends State<SearchPage> {
               )
             else ...[
               PagedTrackListView(
-                controller: controller.pagedTrackListController,
+                controller: searchPageController.pagedTrackListController,
                 builder: (context) {
                   return TrackListView(
-                    tracks: controller.tracks,
+                    tracks: searchPageController.tracks,
                   );
                 },
                 emptyMessage: t.searchEmptyResult,
@@ -90,7 +91,7 @@ class _SearchPageState extends State<SearchPage> {
   }
 
   Future<void> _onSearchChanged(String query) async {
-    final controller = context.read<SearchPageController>();
-    await controller.search(query);
+    final searchPageController = context.read<SearchPageController>();
+    await searchPageController.search(query);
   }
 }

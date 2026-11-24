@@ -20,6 +20,8 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = Translations.of(context);
+
     return DefaultTabController(
       length: 6,
       child: Scaffold(
