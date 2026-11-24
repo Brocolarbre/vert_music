@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/core/platform/music_directory_provider/music_directory_provider.dart';
 import 'package:music_player/features/browser/domain/track_browser_mode.dart';
-import 'package:music_player/features/browser/presentation/track_browser.dart';
+import 'package:music_player/features/browser/presentation/browser.dart';
 import 'package:music_player/features/player/presentation/overlay/player_context_extension.dart';
 import 'package:provider/provider.dart';
 
@@ -18,9 +18,9 @@ class _TracksPageState extends State<TracksPage> with AutomaticKeepAliveClientMi
     super.build(context);
     
     return SafeArea(
-      child: TrackBrowser(
+      child: Browser(
         path: context.read<MusicDirectoryProvider>().getMusicDirectory(),
-        mode: TrackBrowserMode.tracks,
+        mode: BrowserMode.tracks,
         onTrackTap: (track, tracks) async => await context.openTrackPlayer(tracks, initialTrackPath: track.path),
       ),
     );

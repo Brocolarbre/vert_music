@@ -1,6 +1,6 @@
 class Metadata {
   final String title;
-  final String artist;
+  final String? artist;
   final int duration;
   final String? imagePath;
 

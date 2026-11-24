@@ -6,8 +6,8 @@ import 'package:music_player/features/playlists/data/playlist_repository_impl.da
 import 'package:music_player/features/playlists/domain/playlist_repository.dart';
 import 'package:music_player/features/settings/data/settings_repository_impl.dart';
 import 'package:music_player/features/settings/domain/settings_repository.dart';
-import 'package:music_player/features/tag_playlists/data/tag_playlist_repository_impl.dart';
-import 'package:music_player/features/tag_playlists/domain/tag_playlist_repository.dart';
+import 'package:music_player/features/dynamic_playlists/data/dynamic_playlist_repository_impl.dart';
+import 'package:music_player/features/dynamic_playlists/domain/dynamic_playlist_repository.dart';
 import 'package:music_player/features/favorites/data/favorite_repository_impl.dart';
 import 'package:music_player/features/favorites/domain/favorite_repository.dart';
 import 'package:music_player/features/library/loader/data/loader_service_impl.dart';
@@ -30,7 +30,7 @@ class DependencyContainer {
   final PlaylistRepository playlistRepository;
   final FavoriteRepository favoriteRepository;
   final TagRepository tagRepository;
-  final TagPlaylistRepository tagPlaylistRepository;
+  final DynamicPlaylistRepository dynamicPlaylistRepository;
   final SettingsRepository settingsRepository;
   final LoaderService loaderService;
   final PlayerService playerService;
@@ -43,7 +43,7 @@ class DependencyContainer {
     required this.playlistRepository,
     required this.favoriteRepository,
     required this.tagRepository,
-    required this.tagPlaylistRepository,
+    required this.dynamicPlaylistRepository,
     required this.settingsRepository,
     required this.loaderService,
     required this.playerService,
@@ -57,7 +57,7 @@ class DependencyContainer {
     final playlistRepository = PlaylistRepositoryImpl(path: p.join(directories.support, ApplicationFiles.playlists));
     final favoriteRepository = FavoriteRepositoryImpl(path: p.join(directories.support, ApplicationFiles.favorites));
     final tagRepository = TagRepositoryImpl(tagsPath: p.join(directories.support, ApplicationFiles.tags), tracksTagsPath: p.join(directories.support, ApplicationFiles.tracksTags));
-    final tagPlaylistRepository = TagPlaylistRepositoryImpl(path: p.join(directories.support, ApplicationFiles.tagPlaylists));
+    final dynamicPlaylistRepository = DynamicPlaylistRepositoryImpl(path: p.join(directories.support, ApplicationFiles.dynamicPlaylists));
     final settingsRepository = SettingsRepositoryImpl(path: p.join(directories.support, ApplicationFiles.settings));
     final loaderService = LoaderServiceImpl(metadataRepository: metadataRepository, tagRepository: tagRepository);
     final playerService = PlayerServiceImpl();
@@ -69,7 +69,7 @@ class DependencyContainer {
       metadataRepository: metadataRepository,
       playlistRepository: playlistRepository,
       tagRepository: tagRepository,
-      tagPlaylistRepository: tagPlaylistRepository,
+      dynamicPlaylistRepository: dynamicPlaylistRepository,
       favoriteRepository: favoriteRepository,
       loaderService: loaderService,
       playerService: playerService,

@@ -1,0 +1,78 @@
+{
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "retry": "Retry",
+    "search": "Search",
+    "select": "Select",
+    "clear": "Clear",
+    "unknownArtist": "Unknown artist",
+    "trackCount": {
+        "zero": "No tracks",
+        "one": "$n track",
+        "other": "$n tracks"
+    },
+            
+    "folders": "Folders",
+    "tracks": "Tracks",
+    "playlists": "Playlists",
+    "dynamicPlaylists": "Dynamic playlists",
+    "tags": "Tags",
+    "favorites": "Favorites",
+    "settings": "Settings",
+
+    "searchHint": "Search for a track.",
+    "searchEmptyResult": "No matching tracks found.",
+
+    "audioAccessRequired": "Audio access required",
+    "audioAccessDeniedDescription": "Allow audio access in the device settings to browse tracks.",
+    "audioAccessPermanentlyDeniedDescription": "Music Player needs access to audio files to display tracks.",
+    "openSettings": "Open settings",
+    "userEnabledAccess": "I have enabled access",
+
+    "sortingAlphabeticalAscending": "Name (A-Z)",
+    "sortingAlphabeticalDescending": "Name (Z-A)",
+    "sortingDurationAscending": "Duration (Increasing)",
+    "sortingDurationDescending": "Duration (Decreasing)",
+
+    "tracksLoadError": "Couldn't load tracks: $error",
+    "removeTrackError": "Couldn't remove track: $error",
+
+    "favoritesLoadError": "Couldn't load favorites: $error",
+    "favoritesEmpty": "No favorite tracks found.",
+    "removeFromFavorites": "Remove from favorites",
+
+    "playlistsLoadError": "Couldn't load playlists: $error",
+    "playlistsEmpty": "No playlists found.",
+    "playlistEmpty": "This playlist is empty.",
+    "playlistNameHint": "Playlist name",
+    "playlistCreated": "Playlist '$name' created.",
+    "playlistUpdated": "Playlist '$name' updated.",
+    "playlistRemoved": "Playlist '$name' removed.",
+    "playlistsRemoved": "Removed $playlistCount playlists.",
+    "removeFromPlaylist": "Remove from playlist",
+    
+    "dynamicPlaylistName": "Dynamic playlist name",
+    "dynamicPlaylistCreated": "Dynamic playlist '$name' created.",
+    "dynamicPlaylistUpdated": "Dynamic playlist '$name' updated.",
+    "dynamicPlaylistRemoved": "Dynamic playlist '$name' removed.",
+
+    "editTags": "Edit tags",
+    "editTrackTags": "Edit track tags",
+    "tagsLoadError": "Couldn't load tags: $error",
+    "tagsSaveError": "Couldn't save tags: $error",
+    "tagsEmpty": "No tags found.",
+    "tagName": "Tag name",
+    "selectTracks": "Select tracks",
+    "selectColor": "Select color",
+
+    "allTags": "All tags",
+    "anyTag": "Any tag",
+    "tagFilterEmptyResult": "No tracks match the current filter.",
+    
+    "theme": "Theme",
+    "loadBatchSize": "Load batch size",
+    "loadBatchSizeTooltip": "Number of tracks loaded in each batch. A batch load occurs when scrolling or opening a track list.",
+    "artworkSize": "${size}px",
+    "maximumArtworkSize": "Maximum artwork size",
+    "maximumArtworkSizeTooltip": "Maximum number of pixels on the longer axis of the artwork."
+}

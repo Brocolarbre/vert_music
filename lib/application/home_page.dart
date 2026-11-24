@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/features/settings/presentation/settings_controller.dart';
 import 'package:music_player/features/favorites/presentation/favorites_controller.dart';
-import 'package:music_player/features/library/loader/domain/loader_service.dart';
-import 'package:music_player/features/tags/domain/tag_repository.dart';
 import 'package:music_player/features/favorites/presentation/favorites_page.dart';
 import 'package:music_player/features/favorites/presentation/favorites_page_controller.dart';
 import 'package:music_player/features/folders/presentation/folders_page.dart';
+import 'package:music_player/features/library/loader/domain/loader_service.dart';
 import 'package:music_player/features/playlists/presentation/playlists_page.dart';
+import 'package:music_player/features/settings/presentation/settings_controller.dart';
 import 'package:music_player/features/settings/presentation/settings_page.dart';
-import 'package:music_player/features/tag_playlists/presentation/tag_playlists_page.dart';
+import 'package:music_player/features/dynamic_playlists/presentation/dynamic_playlists_page.dart';
+import 'package:music_player/features/tags/domain/tag_repository.dart';
 import 'package:music_player/features/tags/presentation/tags_page.dart';
 import 'package:music_player/features/tags/presentation/tags_page_controller.dart';
 import 'package:music_player/features/tracks/presentation/tracks_page.dart';
+import 'package:music_player/i18n/strings.g.dart';
 import 'package:provider/provider.dart';
 
 class HomePage extends StatelessWidget {
@@ -39,14 +40,14 @@ class HomePage extends StatelessWidget {
               ),
             ],
           ),
-          bottom: const TabBar(
+          bottom: TabBar(
             tabs: [
-              Tab(text: 'Folders'),
-              Tab(text: 'Tracks'),
-              Tab(text: 'Playlists'),
-              Tab(text: 'Tag playlists'),
-              Tab(text: 'Tags'),
-              Tab(text: 'Favorites'),
+              Tab(text: t.folders),
+              Tab(text: t.tracks),
+              Tab(text: t.playlists),
+              Tab(text: t.dynamicPlaylists),
+              Tab(text: t.tags),
+              Tab(text: t.favorites),
             ],
             isScrollable: true,
             tabAlignment: TabAlignment.center,
@@ -57,7 +58,7 @@ class HomePage extends StatelessWidget {
             FoldersPage(),
             TracksPage(),
             PlaylistsPage(),
-            TagPlaylistsPage(),
+            DynamicPlaylistsPage(),
             ChangeNotifierProvider(
               create: (context) => TagsPageController(tagRepository: context.read<TagRepository>()),
               child: TagsPage(),

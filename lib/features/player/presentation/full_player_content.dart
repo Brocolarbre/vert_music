@@ -9,6 +9,7 @@ import 'package:music_player/features/player/presentation/playback_progress.dart
 import 'package:music_player/features/tags/presentation/edit_track_tags_page.dart';
 import 'package:music_player/core/theme/colors.dart';
 import 'package:music_player/core/theme/dimensions.dart';
+import 'package:music_player/i18n/strings.g.dart';
 import 'package:provider/provider.dart';
 
 class FullPlayerContent extends StatelessWidget {
@@ -149,7 +150,7 @@ class FullPlayerContent extends StatelessWidget {
                         ),
                         SizedBox(height: ApplicationDimensions.spacingExtraSmall),
                         Text(
-                          currentTrack.metadata.artist,
+                          currentTrack.metadata.artist ?? t.unknownArtist,
                           style: textTheme.bodyLarge,
                         ),
                       ],

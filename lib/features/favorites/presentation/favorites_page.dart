@@ -5,6 +5,7 @@ import 'package:music_player/features/favorites/presentation/favorites_page_cont
 import 'package:music_player/features/browser/presentation/item/track_menu_action.dart';
 import 'package:music_player/features/browser/presentation/collection/track_list_section.dart';
 import 'package:music_player/features/player/presentation/overlay/player_context_extension.dart';
+import 'package:music_player/i18n/strings.g.dart';
 import 'package:provider/provider.dart';
 
 class FavoritesPage extends StatefulWidget {
@@ -21,7 +22,7 @@ class _FavoritesPageState extends State<FavoritesPage> with AutomaticKeepAliveCl
     
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Favorites'),
+        title: Text(t.favorites),
       ),
       body: SafeArea(
         child: Consumer<FavoritesPageController>(
@@ -38,7 +39,7 @@ class _FavoritesPageState extends State<FavoritesPage> with AutomaticKeepAliveCl
                   menuBuilder: (track) => [
                     EditTrackTagsMenuAction.build(context: context, track: track),
                     TrackMenuAction(
-                      label: 'Remove from favorites',
+                      label: t.removeFromFavorites,
                       icon: Icons.favorite,
                       onSelected: () {
                         controller.favoritesController.setFavorite(track.path, false);
@@ -47,9 +48,8 @@ class _FavoritesPageState extends State<FavoritesPage> with AutomaticKeepAliveCl
                   ],
                 );
               },
-              emptyMessage: 'No favorite tracks found.',
-              loadingErrorMessage: 'Could not load favorite tracks',
-              retryButtonText: 'Retry',
+              emptyMessage: t.favoritesEmpty,
+              retryButtonText: t.retry,
             );
           },
         ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:music_player/features/browser/presentation/item/track_menu_action.dart';
 import 'package:music_player/features/library/loader/domain/track.dart';
 import 'package:music_player/features/tags/presentation/edit_track_tags_page.dart';
+import 'package:music_player/i18n/strings.g.dart';
 
 class EditTrackTagsMenuAction {
   static TrackMenuAction build({
@@ -9,7 +10,7 @@ class EditTrackTagsMenuAction {
     required Track track,
   }) {
     return TrackMenuAction(
-      label: 'Edit tags',
+      label: t.editTags,
       icon: Icons.edit,
       onSelected: () {
         Navigator.of(context).push(

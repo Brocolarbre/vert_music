@@ -9,6 +9,7 @@ import 'package:music_player/features/browser/presentation/search_page.dart';
 import 'package:music_player/features/browser/presentation/controllers/search_page_controller.dart';
 import 'package:music_player/features/player/domain/track_list.dart';
 import 'package:music_player/core/theme/dimensions.dart';
+import 'package:music_player/i18n/strings.g.dart';
 import 'package:provider/provider.dart';
 
 class TrackListSection extends StatefulWidget {
@@ -82,7 +83,7 @@ class _TrackListSectionState extends State<TrackListSection> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Tracks',
+                    t.tracks,
                     style: theme.textTheme.headlineSmall,
                   ),
                   Row(
@@ -119,10 +120,10 @@ class _TrackListSectionState extends State<TrackListSection> {
                           },
                         ),
                         itemBuilder: (context) => [
-                          _sortingItem(TrackSorting.alphabeticalAscending, 'Name (A-Z)'),
-                          _sortingItem(TrackSorting.alphabeticalDescending, 'Name (Z-A)'),
-                          _sortingItem(TrackSorting.durationAscending, 'Duration (Shortest first)'),
-                          _sortingItem(TrackSorting.durationDescending, 'Duration (Longest first)'),
+                          _sortingItem(TrackSorting.alphabeticalAscending, t.sortingAlphabeticalAscending),
+                          _sortingItem(TrackSorting.alphabeticalDescending, t.sortingAlphabeticalDescending),
+                          _sortingItem(TrackSorting.durationAscending, t.sortingDurationAscending),
+                          _sortingItem(TrackSorting.durationDescending, t.sortingDurationDescending),
                         ],
                       ),
                     ],

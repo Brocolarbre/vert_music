@@ -17,6 +17,7 @@ import 'package:music_player/features/browser/presentation/track_selector.dart';
 import 'package:music_player/shared/widgets/label_editor.dart';
 import 'package:music_player/core/theme/dimensions.dart';
 import 'package:music_player/core/utils/color_converter.dart';
+import 'package:music_player/i18n/strings.g.dart';
 import 'package:provider/provider.dart';
 
 class PlaylistsPage extends StatelessWidget {
@@ -119,11 +120,11 @@ class _PlaylistsPageViewState extends State<_PlaylistsPageView> with AutomaticKe
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text('Could not load playlists: ${playlistsController.error}'),
+                        Text(t.playlistsLoadError(error: playlistsController.error.toString())),
                         const SizedBox(height: ApplicationDimensions.spacingSmall),
                         FilledButton(
                           onPressed: playlistsController.loadPlaylists,
-                          child: const Text('Retry'),
+                          child: Text(t.retry),
                         ),
                       ],
                     ),
@@ -131,10 +132,10 @@ class _PlaylistsPageViewState extends State<_PlaylistsPageView> with AutomaticKe
                 ),
               )
             else if (playlistsController.playlists.isEmpty)
-              const SliverFillRemaining(
+              SliverFillRemaining(
                 hasScrollBody: false,
                 child: Center(
-                  child: Text('No playlists found.'),
+                  child: Text(t.playlistsEmpty),
                 ),
               )
             else
@@ -146,13 +147,13 @@ class _PlaylistsPageViewState extends State<_PlaylistsPageView> with AutomaticKe
                   getElementCount: (playlist) => playlist.tracks.length,
                   buildItem: (playlist) => CollectionItemData(
                     title: playlist.name,
-                    subtitle: '${playlist.tracks.length} tracks',
+                    subtitle: t.trackCount(n: playlist.tracks.length),
                     icon: Icons.format_list_bulleted,
                     onTap: () => _openPlaylist(playlist),
                     onLongPress: () => _togglePlaylistSelection(playlist.name),
                     selected: _selectedPlaylists.contains(playlist.name),
                   ),
-                  collectionTypeName: 'Playlists',
+                  collectionTypeName: t.playlists,
                   initialItemsPerRow: itemsPerRow,
                   viewType: CollectionViewType.grid,
                 ),
@@ -172,7 +173,7 @@ class _PlaylistsPageViewState extends State<_PlaylistsPageView> with AutomaticKe
                 },
                 name: _isEditingPlaylist ? _selectedPlaylists.first : null,
                 color: _isEditingPlaylist ? ColorConverter.hexadecimalToColor(playlistsController.getPlaylistByName(_selectedPlaylists.first).color) : null,
-                hint: 'Playlist name',
+                hint: t.playlistNameHint,
               ),
               Expanded(
                 child: TrackSelector(
@@ -183,7 +184,7 @@ class _PlaylistsPageViewState extends State<_PlaylistsPageView> with AutomaticKe
                       _selectedTracks.add(track);
                     }
                   },
-                  trackBrowserMode: TrackBrowserMode.tracks,
+                  browserMode: BrowserMode.tracks,
                 ),
               ),
             ],
@@ -231,7 +232,7 @@ class _PlaylistsPageViewState extends State<_PlaylistsPageView> with AutomaticKe
       return false;
     }
 
-    _displaySnackBar(_isCreatingPlaylist ? 'Playlist "$name" created.' : 'Playlist "${_selectedPlaylists.first}" edited.');
+    _displaySnackBar(_isCreatingPlaylist ? t.playlistCreated(name: name) : t.playlistUpdated(name: _selectedPlaylists.first));
 
     setState(() {
       _isCreatingPlaylist = false;
@@ -255,9 +256,9 @@ class _PlaylistsPageViewState extends State<_PlaylistsPageView> with AutomaticKe
     }
 
     if (selected.length == 1) {
-      _displaySnackBar('Playlist "${selected.first}" removed.');
+      _displaySnackBar(t.playlistRemoved(name: selected.first));
     } else {
-      _displaySnackBar('Removed ${selected.length} playlists.');
+      _displaySnackBar(t.playlistsRemoved(playlistCount: selected.length));
     }
 
     setState(() {

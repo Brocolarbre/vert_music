@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/features/browser/domain/track_browser_mode.dart';
 import 'package:music_player/features/browser/domain/track_sorting.dart';
-import 'package:music_player/features/browser/presentation/track_browser.dart';
+import 'package:music_player/features/browser/presentation/browser.dart';
 import 'package:music_player/core/theme/dimensions.dart';
+import 'package:music_player/i18n/strings.g.dart';
 
 class TrackSelector extends StatefulWidget {
   final String path;
@@ -10,7 +11,7 @@ class TrackSelector extends StatefulWidget {
   final ValueChanged<Set<String>>? onConfirm;
   final VoidCallback? onCancel;
   final ValueChanged<String>? onToggle;
-  final TrackBrowserMode trackBrowserMode;
+  final BrowserMode browserMode;
   final TrackSorting trackSorting;
 
   const TrackSelector({
@@ -20,7 +21,7 @@ class TrackSelector extends StatefulWidget {
     this.onConfirm,
     this.onCancel,
     this.onToggle,
-    this.trackBrowserMode = TrackBrowserMode.folders,
+    this.browserMode = BrowserMode.folders,
     this.trackSorting = TrackSorting.alphabeticalAscending,
   });
 
@@ -42,9 +43,9 @@ class _TrackSelectorState extends State<TrackSelector> {
     return Column(
       children: [
         Expanded(
-          child: TrackBrowser(
+          child: Browser(
             path: widget.path,
-            mode: widget.trackBrowserMode,
+            mode: widget.browserMode,
             isSelectionEnabled: true,
             selectedTrackPaths: _selectedTracks,
             onSelectionChanged: _toggleTrack,
@@ -58,7 +59,7 @@ class _TrackSelectorState extends State<TrackSelector> {
                 Expanded(
                   child: OutlinedButton(
                     onPressed: widget.onCancel,
-                    child: const Text('Cancel'),
+                    child: Text(t.cancel),
                   ),
                 ),
                 SizedBox(width: ApplicationDimensions.spacingMedium),
@@ -67,7 +68,7 @@ class _TrackSelectorState extends State<TrackSelector> {
                     onPressed: () {
                       widget.onConfirm?.call(_selectedTracks.toSet());
                     },
-                    child: const Text('Confirm'),
+                    child: Text(t.confirm),
                   ),
                 ),
               ],

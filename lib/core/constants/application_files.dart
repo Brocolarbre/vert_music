@@ -3,7 +3,7 @@ abstract final class ApplicationFiles {
   static const tracksTags = 'tracks_tags.json';
   static const favorites = 'favorites.json';
   static const playlists = 'playlists.json';
-  static const tagPlaylists = 'tag_playlists.json';
+  static const dynamicPlaylists = 'dynamic_playlists.json';
   static const settings = 'settings.json';
 
   static const libraryRepositoryCache = 'library.json';

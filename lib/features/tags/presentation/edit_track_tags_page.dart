@@ -4,6 +4,7 @@ import 'package:music_player/features/tags/domain/tag.dart';
 import 'package:music_player/features/tags/domain/tag_repository.dart';
 import 'package:music_player/shared/widgets/tag_selection_view.dart';
 import 'package:music_player/core/theme/dimensions.dart';
+import 'package:music_player/i18n/strings.g.dart';
 import 'package:provider/provider.dart';
 
 class EditTrackTagsPage extends StatefulWidget {
@@ -38,7 +39,7 @@ class _EditTrackTagsPageState extends State<EditTrackTagsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Edit track tags'),
+        title: Text(t.editTrackTags),
       ),
       body: SafeArea(
         child: Column(
@@ -55,7 +56,7 @@ class _EditTrackTagsPageState extends State<EditTrackTagsPage> {
             ),
             Expanded(
               child: _isLoading ? const Center(child: CircularProgressIndicator()) :
-                _error != null ? Center(child: Text('Error : $_error')) :
+                _error != null ? Center(child: Text(t.tagsLoadError(error: _error.toString()))) :
                   TagSelectionView(
                     tags: _tags,
                     selectedTags: _selectedTags,
@@ -66,7 +67,7 @@ class _EditTrackTagsPageState extends State<EditTrackTagsPage> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: ApplicationDimensions.spacingMedium),
                 child: Text(
-                  'Could not save changes : $_error',
+                  t.tagsSaveError(error: _error.toString()),
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.error,
                   ),
@@ -79,7 +80,7 @@ class _EditTrackTagsPageState extends State<EditTrackTagsPage> {
                   Expanded(
                     child: OutlinedButton(
                       onPressed: _isSaving ? null : () => Navigator.of(context).pop(false),
-                      child: const Text('Cancel'),
+                      child: Text(t.cancel),
                     ),
                   ),
                   const SizedBox(width: ApplicationDimensions.spacingMedium),
@@ -90,7 +91,7 @@ class _EditTrackTagsPageState extends State<EditTrackTagsPage> {
                         ? const CircularProgressIndicator(
                             strokeWidth: ApplicationDimensions.borderThick,
                         )
-                        : const Text('Confirm'),
+                        : Text(t.confirm),
                     ),
                   ),
                 ],

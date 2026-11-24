@@ -2,8 +2,8 @@ import 'dart:io';
 
 import 'package:music_player/application/dependency_container.dart';
 import 'package:music_player/features/playlists/domain/playlist.dart';
-import 'package:music_player/features/tag_playlists/domain/tag_filter.dart';
-import 'package:music_player/features/tag_playlists/domain/tag_playlist.dart';
+import 'package:music_player/features/dynamic_playlists/domain/tag_filter.dart';
+import 'package:music_player/features/dynamic_playlists/domain/dynamic_playlist.dart';
 import 'package:music_player/features/tags/domain/tag.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -11,7 +11,7 @@ abstract final class TestUtils {
   static Future<void> createApplicationData(DependencyContainer dependencies) async {
     final tagRepository = dependencies.tagRepository;
     final playlistRepository = dependencies.playlistRepository;
-    final tagPlaylistRepository = dependencies.tagPlaylistRepository;
+    final dynamicPlaylistRepository = dependencies.dynamicPlaylistRepository;
 
     String track(String folder, String filename) => '/storage/emulated/0/Music/$folder/$filename.mp3';
 
@@ -226,8 +226,8 @@ abstract final class TestUtils {
       await tagRepository.setTagTracks(entry.key, entry.value);
     }
 
-    final tagPlaylists = <TagPlaylist>[
-      TagPlaylist(
+    final dynamicPlaylists = <DynamicPlaylist>[
+      DynamicPlaylist(
         name: 'Epic Adventures',
         color: '#C0392B',
         filter: TagFilter(
@@ -235,14 +235,14 @@ abstract final class TestUtils {
           mode: TagMatchMode.any,
         ),
       ),
-      TagPlaylist(
+      DynamicPlaylist(
         name: 'Anime Battles',
         color: '#FF69B4',
         filter: TagFilter(
           tags: {'Anime', 'Boss Battle'},
         ),
       ),
-      TagPlaylist(
+      DynamicPlaylist(
         name: 'Nintendo Nostalgia',
         color: '#E60012',
         filter: TagFilter(
@@ -250,14 +250,14 @@ abstract final class TestUtils {
           mode: TagMatchMode.any,
         ),
       ),
-      TagPlaylist(
+      DynamicPlaylist(
         name: 'Guitar Rock',
         color: '#FFEF00',
         filter: TagFilter(
           tags: {'Guitar', 'Rock'},
         ),
       ),
-      TagPlaylist(
+      DynamicPlaylist(
         name: 'Peaceful Moments',
         color: '#76D7C4',
         filter: TagFilter(
@@ -265,21 +265,21 @@ abstract final class TestUtils {
           mode: TagMatchMode.any,
         ),
       ),
-      TagPlaylist(
+      DynamicPlaylist(
         name: 'High Energy',
         color: '#F39C12',
         filter: TagFilter(
           tags: {'Energetic'},
         ),
       ),
-      TagPlaylist(
+      DynamicPlaylist(
         name: 'Genshin Collection',
         color: '#8E44AD',
         filter: TagFilter(
           tags: {'Genshin Impact'},
         ),
       ),
-      TagPlaylist(
+      DynamicPlaylist(
         name: 'Anime Soundtracks',
         color: '#D63384',
         filter: TagFilter(
@@ -287,7 +287,7 @@ abstract final class TestUtils {
           mode: TagMatchMode.all,
         ),
       ),
-      TagPlaylist(
+      DynamicPlaylist(
         name: 'Jazz & Good Vibes',
         color: '#E67E22',
         filter: TagFilter(
@@ -296,8 +296,8 @@ abstract final class TestUtils {
       ),
     ];
 
-    for (final tagPlaylist in tagPlaylists) {
-      await tagPlaylistRepository.createTagPlaylist(tagPlaylist);
+    for (final dynamicPlaylist in dynamicPlaylists) {
+      await dynamicPlaylistRepository.createDynamicPlaylist(dynamicPlaylist);
     }
 
     final playlists = <Playlist>[

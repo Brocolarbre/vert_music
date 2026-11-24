@@ -3,6 +3,7 @@ import 'package:music_player/features/settings/presentation/settings_controller.
 import 'package:music_player/features/settings/domain/theme_mode.dart';
 import 'package:music_player/core/theme/colors.dart';
 import 'package:music_player/core/theme/dimensions.dart';
+import 'package:music_player/i18n/strings.g.dart';
 import 'package:provider/provider.dart';
 
 class SettingsPage extends StatefulWidget {
@@ -19,7 +20,7 @@ class _SettingsPageState extends State<SettingsPage> {
     
     return Scaffold(
       appBar: AppBar(
-        title: Text('Settings'),
+        title: Text(t.settings),
       ),
       body: Column(
         children: [
@@ -38,7 +39,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 }
               },
             ),
-            title: 'Theme',
+            title: t.theme,
           ),
           _buildSettingsListTile(
             widget: DropdownButton<int>(
@@ -46,7 +47,7 @@ class _SettingsPageState extends State<SettingsPage> {
               items: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 25, 30, 40, 50].map(
                 (size) => DropdownMenuItem<int>(
                   value: size,
-                  child: Text('$size tracks'),
+                  child: Text(t.trackCount(n: size)),
                   )
                 ).toList(),
               onChanged: (value) {
@@ -55,8 +56,8 @@ class _SettingsPageState extends State<SettingsPage> {
                 }
               },
             ),
-            title: 'Load batch size',
-            tooltip: 'The number of tracks loaded in each batch. Batch loading occurs when scrolling or opening a folder.',
+            title: t.loadBatchSize,
+            tooltip: t.loadBatchSizeTooltip,
           ),
           _buildSettingsListTile(
             widget: DropdownButton<int>(
@@ -64,7 +65,7 @@ class _SettingsPageState extends State<SettingsPage> {
               items: [32, 64, 128, 256, 512, 1024].map(
                 (size) => DropdownMenuItem<int>(
                   value: size,
-                  child: Text('${size}px'),
+                  child: Text(t.artworkSize(size: size)),
                   )
                 ).toList(),
               onChanged: (value) {
@@ -73,8 +74,8 @@ class _SettingsPageState extends State<SettingsPage> {
                 }
               },
             ),
-            title: 'Maximum artwork size',
-            tooltip: 'The maximum number of pixels on the longer axis of the artwork.',
+            title: t.maximumArtworkSize,
+            tooltip: t.maximumArtworkSizeTooltip,
           ),
         ],
       ),

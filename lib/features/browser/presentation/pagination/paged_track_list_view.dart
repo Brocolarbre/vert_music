@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/core/theme/dimensions.dart';
 import 'package:music_player/features/browser/presentation/pagination/paged_track_list_controller.dart';
+import 'package:music_player/i18n/strings.g.dart';
 
 class PagedTrackListView extends StatelessWidget {
   final PagedTrackListController controller;
   final Widget Function(BuildContext context) builder;
 
   final String emptyMessage;
-  final String loadingErrorMessage;
   final String retryButtonText;
 
   const PagedTrackListView({
@@ -15,7 +15,6 @@ class PagedTrackListView extends StatelessWidget {
     required this.controller,
     required this.builder,
     required this.emptyMessage,
-    required this.loadingErrorMessage,
     required this.retryButtonText,
   });
 
@@ -29,7 +28,7 @@ class PagedTrackListView extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('$loadingErrorMessage ${controller.error}'),
+                Text(t.tracksLoadError(error: controller.error.toString())),
                 const SizedBox(height: ApplicationDimensions.spacingSmall),
                 FilledButton(
                   onPressed: controller.refresh,
@@ -54,11 +53,11 @@ class PagedTrackListView extends StatelessWidget {
                   padding: const EdgeInsets.all(ApplicationDimensions.spacingMedium),
                   child: Column(
                     children: [
-                      Text('$loadingErrorMessage ${controller.error}'),
+                      Text(t.tracksLoadError(error: controller.error.toString())),
                       const SizedBox(height: ApplicationDimensions.spacingSmall),
                       FilledButton(
                         onPressed: controller.loadNextBatch,
-                        child: const Text('Retry'),
+                        child: Text(t.retry),
                       ),
                     ],
                   ),

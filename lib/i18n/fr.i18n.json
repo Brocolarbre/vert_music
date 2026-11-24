@@ -1,0 +1,78 @@
+{
+    "confirm": "Confirmer",
+    "cancel": "Annuler",
+    "retry": "Réessayer",
+    "search": "Rechercher",
+    "select": "Sélectionner",
+    "clear": "Réinitialiser",
+    "unknownArtist": "Artiste inconnu",
+    "trackCount": {
+        "zero": "Aucune piste",
+        "one": "$n piste",
+        "other": "$n pistes"
+    },
+            
+    "folders": "Dossiers",
+    "tracks": "Pistes",
+    "playlists": "Listes de lecture",
+    "dynamicPlaylists": "Listes de lecture dynamiques",
+    "tags": "Étiquettes",
+    "favorites": "Favoris",
+    "settings": "Paramètres",
+
+    "searchHint": "Rechercher une piste.",
+    "searchEmptyResult": "Aucune piste correspondante.",
+
+    "audioAccessRequired": "Accès audio requis",
+    "audioAccessDeniedDescription": "Autoriser l'accès aux fichiers audio depuis les paramètres de l'appareil pour parcourir les pistes.",
+    "audioAccessPermanentlyDeniedDescription": "Music Player a besoin d'accéder aux fichiers audio pour afficher les pistes.",
+    "openSettings": "Ouvrir les paramètres",
+    "userEnabledAccess": "J'ai autorisé l'accès",
+
+    "sortingAlphabeticalAscending": "Nom (A-Z)",
+    "sortingAlphabeticalDescending": "Nom (Z-A)",
+    "sortingDurationAscending": "Duée (Croissante)",
+    "sortingDurationDescending": "Durée (Décroissante)",
+
+    "tracksLoadError": "Impossible de charger les pistes: $error",
+    "removeTrackError": "Impossible de retirer la piste: $error",
+
+    "favoritesLoadError": "Impossible de charger les favoris: $error",
+    "favoritesEmpty": "Aucune piste favorite.",
+    "removeFromFavorites": "Retirer des favoris",
+
+    "playlistsLoadError": "Impossible de charger les listes de lecture: $error",
+    "playlistsEmpty": "Aucune liste de lecture.",
+    "playlistEmpty": "Cette liste de lecture est vide.",
+    "playlistNameHint": "Nom de la liste de lecture",
+    "playlistCreated": "Liste de lecture '$name' créée.",
+    "playlistUpdated": "Liste de lecture '$name' modifiée.",
+    "playlistRemoved": "Liste de lecture '$name' supprimée.",
+    "playlistsRemoved": "Supprimé $playlistCount listes de lecture.",
+    "removeFromPlaylist": "Retirer de la liste de lecture",
+    
+    "dynamicPlaylistName": "Nom de la liste de lecture dynamique",
+    "dynamicPlaylistCreated": "Liste de lecture dynamique '$name' créée.",
+    "dynamicPlaylistUpdated": "Liste de lecture dynamique '$name' modifiée.",
+    "dynamicPlaylistRemoved": "Liste de lecture dynamique '$name' supprimée.",
+
+    "editTags": "Modifier les étiquettes",
+    "editTrackTags": "Modifier les étiquettes de la piste",
+    "tagsLoadError": "Impossible de charger les étiquettes: $error",
+    "tagsSaveError": "Impossible d'enregistrer les étiquettes: $error",
+    "tagsEmpty": "Aucune étiquette.",
+    "tagName": "Nom de l'étiquette",
+    "selectTracks": "Sélectionner les pistes",
+    "selectColor": "Sélectionner la couleur",
+
+    "allTags": "Tous",
+    "anyTag": "Au moins un",
+    "tagFilterEmptyResult": "Aucune piste ne correspond au filtre actuel.",
+    
+    "theme": "Thème",
+    "loadBatchSize": "Taille des groupes de chargement",
+    "loadBatchSizeTooltip": "Nombre de pistes chargées dans chaque groupe. Un chargement par groupe se produit en défilant ou en ouvrant une liste de pistes.",
+    "artworkSize": "${size}px",
+    "maximumArtworkSize": "Taille maximale de l'illustration",
+    "maximumArtworkSizeTooltip": "Nombre maximal de pixels sur le côté le plus long de l'illustration."
+}

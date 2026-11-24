@@ -3,6 +3,7 @@ import 'package:music_player/features/browser/presentation/collection/track_list
 import 'package:music_player/features/browser/presentation/pagination/paged_track_list_view.dart';
 import 'package:music_player/features/browser/presentation/controllers/search_page_controller.dart';
 import 'package:music_player/core/theme/dimensions.dart';
+import 'package:music_player/i18n/strings.g.dart';
 import 'package:provider/provider.dart';
 
 class SearchPage extends StatefulWidget {
@@ -35,7 +36,7 @@ class _SearchPageState extends State<SearchPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Search'),
+        title: Text(t.search),
       ),
       body: SafeArea(
         child: CustomScrollView(
@@ -46,7 +47,7 @@ class _SearchPageState extends State<SearchPage> {
                 child: TextField(
                   controller: _textController,
                   decoration: InputDecoration(
-                    hintText: 'Search',
+                    hintText: t.search,
                     prefixIcon: const Icon(Icons.search),
                     suffixIcon: _textController.text.isNotEmpty
                       ? IconButton(
@@ -64,10 +65,10 @@ class _SearchPageState extends State<SearchPage> {
               ),
             ),
             if (_textController.text.trim().isEmpty)
-              const SliverFillRemaining(
+              SliverFillRemaining(
                 hasScrollBody: false,
                 child: Center(
-                  child: Text('Search for a track.'),
+                  child: Text(t.searchHint),
                 ),
               )
             else ...[
@@ -78,9 +79,8 @@ class _SearchPageState extends State<SearchPage> {
                     tracks: controller.tracks,
                   );
                 },
-                emptyMessage: 'No matching tracks found.',
-                loadingErrorMessage: 'Could not load matching tracks',
-                retryButtonText: 'Retry',
+                emptyMessage: t.searchEmptyResult,
+                retryButtonText: t.retry,
               ),
             ]
           ],

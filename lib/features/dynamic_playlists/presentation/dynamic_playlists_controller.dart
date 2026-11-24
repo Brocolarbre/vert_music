@@ -6,50 +6,50 @@ import 'package:music_player/features/library/loader/domain/loader_service.dart'
 import 'package:music_player/features/library/loader/domain/track.dart';
 import 'package:music_player/features/library/permission/domain/permission_service.dart';
 import 'package:music_player/features/settings/presentation/settings_controller.dart';
-import 'package:music_player/features/tag_playlists/domain/tag_filter.dart';
-import 'package:music_player/features/tag_playlists/domain/tag_playlist.dart';
-import 'package:music_player/features/tag_playlists/domain/tag_playlist_repository.dart';
-import 'package:music_player/features/tag_playlists/domain/use_cases/create_tag_playlist_use_case.dart';
-import 'package:music_player/features/tag_playlists/domain/use_cases/edit_tag_playlist_use_case.dart';
-import 'package:music_player/features/tag_playlists/presentation/tag_filtering_controller.dart';
+import 'package:music_player/features/dynamic_playlists/domain/tag_filter.dart';
+import 'package:music_player/features/dynamic_playlists/domain/dynamic_playlist.dart';
+import 'package:music_player/features/dynamic_playlists/domain/dynamic_playlist_repository.dart';
+import 'package:music_player/features/dynamic_playlists/domain/use_cases/create_dynamic_playlist_use_case.dart';
+import 'package:music_player/features/dynamic_playlists/domain/use_cases/edit_dynamic_playlist_use_case.dart';
+import 'package:music_player/features/dynamic_playlists/presentation/tag_filtering_controller.dart';
 import 'package:music_player/features/tags/domain/tag.dart';
 import 'package:music_player/features/tags/domain/tag_repository.dart';
 import 'package:permission_handler/permission_handler.dart';
 
-class TagPlaylistsController extends ChangeNotifier {
+class DynamicPlaylistsController extends ChangeNotifier {
   final PermissionService _permissionService;
   final LoaderService _loaderService;
   final LibraryRepository _libraryRepository;
   final TagRepository _tagRepository;
-  final TagPlaylistRepository _tagPlaylistRepository;
+  final DynamicPlaylistRepository _dynamicPlaylistRepository;
   final SettingsController _settingsController;
   final MusicDirectoryProvider _musicDirectoryProvider;
 
-  final CreateTagPlaylistUseCase _createTagPlaylistUseCase;
-  final EditTagPlaylistUseCase _editTagPlaylistUseCase;
+  final CreateDynamicPlaylistUseCase _createDynamicPlaylistUseCase;
+  final EditDynamicPlaylistUseCase _editDynamicPlaylistUseCase;
 
   Set<Tag> _tags = {};
-  Set<TagPlaylist> _tagPlaylists = {};
+  Set<DynamicPlaylist> _dynamicPlaylists = {};
 
   bool _isLoading = true;
   Object? _error;
 
   TagFilteringController? _tagFilteringController;
 
-  TagPlaylistsController({
+  DynamicPlaylistsController({
     required this._permissionService,
     required this._loaderService,
     required this._libraryRepository,
     required this._tagRepository,
-    required this._tagPlaylistRepository,
+    required this._dynamicPlaylistRepository,
     required this._settingsController,
     required this._musicDirectoryProvider,
-    required this._createTagPlaylistUseCase,
-    required this._editTagPlaylistUseCase,
+    required this._createDynamicPlaylistUseCase,
+    required this._editDynamicPlaylistUseCase,
   });
 
   Set<Tag> get tags => Set.unmodifiable(_tags);
-  Set<TagPlaylist> get tagPlaylists => Set.unmodifiable(_tagPlaylists);
+  Set<DynamicPlaylist> get dynamicPlaylists => Set.unmodifiable(_dynamicPlaylists);
 
   bool get isLoading => _isLoading;
   Object? get error => _error;
@@ -79,13 +79,13 @@ class TagPlaylistsController extends ChangeNotifier {
         _libraryRepository.getDirectories(_musicDirectoryProvider.getMusicDirectory()),
         _tagRepository.getTags(),
         _tagRepository.getTracksTags(),
-        _tagPlaylistRepository.getTagPlaylists(),
+        _dynamicPlaylistRepository.getDynamicPlaylists(),
       ]);
 
       final trackDirectories = results[0] as LibraryDirectory;
       final tags = results[1] as Set<Tag>;
       final tracksTags = results[2] as Map<String, Set<Tag>>;
-      final tagPlaylists = results[3] as Set<TagPlaylist>;
+      final dynamicPlaylists = results[3] as Set<DynamicPlaylist>;
 
       final tagFilteringController = TagFilteringController(
         loaderService: _loaderService,
@@ -97,7 +97,7 @@ class TagPlaylistsController extends ChangeNotifier {
       _replaceFilteringController(tagFilteringController);
 
       _tags = tags;
-      _tagPlaylists = tagPlaylists;
+      _dynamicPlaylists = dynamicPlaylists;
     } catch (error) {
       _error = error;
     } finally {
@@ -125,21 +125,21 @@ class TagPlaylistsController extends ChangeNotifier {
     await controller.applyFilter(filter);
   }
 
-  TagPlaylist getTagPlaylistByName(String name) {
-    return _tagPlaylists.firstWhere((playlist) => playlist.name == name);
+  DynamicPlaylist getDynamicPlaylistByName(String name) {
+    return _dynamicPlaylists.firstWhere((playlist) => playlist.name == name);
   }
 
-  Future<bool> createTagPlaylist(TagPlaylist tagPlaylist) async {
-    return _runOperation(() => _createTagPlaylistUseCase.call(tagPlaylist));
+  Future<bool> createDynamicPlaylist(DynamicPlaylist dynamicPlaylist) async {
+    return _runOperation(() => _createDynamicPlaylistUseCase.call(dynamicPlaylist));
   }
 
-  Future<bool> editTagPlaylist(String tagPlaylist, TagPlaylist newTagPlaylist) async {
-    return _runOperation(() => _editTagPlaylistUseCase.call(tagPlaylist, newTagPlaylist));
+  Future<bool> editDynamicPlaylist(String dynamicPlaylist, DynamicPlaylist newDynamicPlaylist) async {
+    return _runOperation(() => _editDynamicPlaylistUseCase.call(dynamicPlaylist, newDynamicPlaylist));
   }
 
-  Future<bool> removeTagPlaylist(String tagPlaylist) async {
-    if (_tagPlaylists.isEmpty) return Future.value(true);
-    return _runOperation(() => _tagPlaylistRepository.removeTagPlaylist(tagPlaylist));
+  Future<bool> removeDynamicPlaylist(String dynamicPlaylist) async {
+    if (_dynamicPlaylists.isEmpty) return Future.value(true);
+    return _runOperation(() => _dynamicPlaylistRepository.removeDynamicPlaylist(dynamicPlaylist));
   }
 
   Future<bool> _runOperation(Future<void> Function() operation) async {
@@ -154,7 +154,7 @@ class TagPlaylistsController extends ChangeNotifier {
       return false;
     }
 
-    _tagPlaylists = await _tagPlaylistRepository.getTagPlaylists();
+    _dynamicPlaylists = await _dynamicPlaylistRepository.getDynamicPlaylists();
     return true;
   }
 }

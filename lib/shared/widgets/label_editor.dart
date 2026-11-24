@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:music_player/core/theme/dimensions.dart';
+import 'package:music_player/i18n/strings.g.dart';
 
 class LabelEditor extends StatefulWidget {
   final Future<bool> Function(String name, Color color) onConfirm;
@@ -51,7 +52,7 @@ class _TagEditionState extends State<LabelEditor> {
             final selectedColor = await showDialog<Color>(
               context: context,
               builder: (context) => AlertDialog(
-                title: Text('Select a color'),
+                title: Text(t.selectColor),
                 content: SingleChildScrollView(
                   child: BlockPicker(
                     pickerColor: _color,
@@ -83,7 +84,7 @@ class _TagEditionState extends State<LabelEditor> {
         ),
         IconButton(
           icon: const Icon(Icons.check),
-          iconSize: 36.0,
+          iconSize: ApplicationDimensions.iconMedium,
           onPressed: _controller.text.isEmpty
             ? null
             : () async {

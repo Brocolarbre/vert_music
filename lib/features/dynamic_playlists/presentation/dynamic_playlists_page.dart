@@ -5,12 +5,12 @@ import 'package:music_player/features/library/library/domain/library_repository.
 import 'package:music_player/features/library/loader/domain/loader_service.dart';
 import 'package:music_player/features/library/permission/domain/permission_service.dart';
 import 'package:music_player/features/settings/presentation/settings_controller.dart';
-import 'package:music_player/features/tag_playlists/domain/tag_filter.dart';
-import 'package:music_player/features/tag_playlists/domain/tag_playlist.dart';
-import 'package:music_player/features/tag_playlists/domain/tag_playlist_repository.dart';
-import 'package:music_player/features/tag_playlists/domain/use_cases/create_tag_playlist_use_case.dart';
-import 'package:music_player/features/tag_playlists/domain/use_cases/edit_tag_playlist_use_case.dart';
-import 'package:music_player/features/tag_playlists/presentation/tag_playlists_controller.dart';
+import 'package:music_player/features/dynamic_playlists/domain/tag_filter.dart';
+import 'package:music_player/features/dynamic_playlists/domain/dynamic_playlist.dart';
+import 'package:music_player/features/dynamic_playlists/domain/dynamic_playlist_repository.dart';
+import 'package:music_player/features/dynamic_playlists/domain/use_cases/create_dynamic_playlist_use_case.dart';
+import 'package:music_player/features/dynamic_playlists/domain/use_cases/edit_dynamic_playlist_use_case.dart';
+import 'package:music_player/features/dynamic_playlists/presentation/dynamic_playlists_controller.dart';
 import 'package:music_player/features/browser/presentation/collection/track_list_view.dart';
 import 'package:music_player/features/player/presentation/overlay/player_context_extension.dart';
 import 'package:music_player/features/tags/domain/tag_repository.dart';
@@ -18,40 +18,41 @@ import 'package:music_player/shared/widgets/label_editor.dart';
 import 'package:music_player/shared/widgets/tag_selection_view.dart';
 import 'package:music_player/core/theme/dimensions.dart';
 import 'package:music_player/core/utils/color_converter.dart';
+import 'package:music_player/i18n/strings.g.dart';
 import 'package:provider/provider.dart';
 
-class TagPlaylistsPage extends StatelessWidget {
-  const TagPlaylistsPage({super.key});
+class DynamicPlaylistsPage extends StatelessWidget {
+  const DynamicPlaylistsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final tagPlaylistRepository = context.read<TagPlaylistRepository>();
+    final dynamicPlaylistRepository = context.read<DynamicPlaylistRepository>();
 
     return ChangeNotifierProvider(
-      create: (context) => TagPlaylistsController(
+      create: (context) => DynamicPlaylistsController(
         permissionService: context.read<PermissionService>(),
         loaderService: context.read<LoaderService>(),
         libraryRepository: context.read<LibraryRepository>(),
         tagRepository: context.read<TagRepository>(),
-        tagPlaylistRepository: tagPlaylistRepository,
+        dynamicPlaylistRepository: dynamicPlaylistRepository,
         settingsController: context.read<SettingsController>(),
         musicDirectoryProvider: context.read<MusicDirectoryProvider>(),
-        createTagPlaylistUseCase: CreateTagPlaylistUseCase(tagPlaylistRepository),
-        editTagPlaylistUseCase: EditTagPlaylistUseCase(tagPlaylistRepository),
+        createDynamicPlaylistUseCase: CreateDynamicPlaylistUseCase(dynamicPlaylistRepository),
+        editDynamicPlaylistUseCase: EditDynamicPlaylistUseCase(dynamicPlaylistRepository),
       ),
-      child: const _TagPlaylistsPageView(),
+      child: const _DynamicPlaylistsPageView(),
     );
   }
 }
 
-class _TagPlaylistsPageView extends StatefulWidget {
-  const _TagPlaylistsPageView();
+class _DynamicPlaylistsPageView extends StatefulWidget {
+  const _DynamicPlaylistsPageView();
 
   @override
-  State<_TagPlaylistsPageView> createState() => _TagPlaylistsPageViewState();
+  State<_DynamicPlaylistsPageView> createState() => _DynamicPlaylistsPageViewState();
 }
 
-class _TagPlaylistsPageViewState extends State<_TagPlaylistsPageView> with AutomaticKeepAliveClientMixin {
+class _DynamicPlaylistsPageViewState extends State<_DynamicPlaylistsPageView> with AutomaticKeepAliveClientMixin {
   static const double _minFilterHeight = 100.0;
   static const double _minTrackListHeight = 150.0;
 
@@ -59,8 +60,8 @@ class _TagPlaylistsPageViewState extends State<_TagPlaylistsPageView> with Autom
   TagMatchMode _selectedMatchMode = TagMatchMode.all;
   String? _activePlaylist;
 
-  bool _isCreatingTagPlaylist = false;
-  bool _isEditingTagPlaylist = false;
+  bool _isCreatingDynamicPlaylist = false;
+  bool _isEditingDynamicPlaylist = false;
 
   double _filterPanelHeight = 220.0;
 
@@ -69,7 +70,7 @@ class _TagPlaylistsPageViewState extends State<_TagPlaylistsPageView> with Autom
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final controller = context.read<TagPlaylistsController>();
+      final controller = context.read<DynamicPlaylistsController>();
 
       await controller.load();
       if (!mounted) return;
@@ -82,7 +83,7 @@ class _TagPlaylistsPageViewState extends State<_TagPlaylistsPageView> with Autom
   Widget build(BuildContext context) {
     super.build(context);
     
-    final tagPlaylistsController = context.watch<TagPlaylistsController>();
+    final dynamicPlaylistsController = context.watch<DynamicPlaylistsController>();
 
     return SafeArea(
       child: LayoutBuilder(
@@ -103,7 +104,7 @@ class _TagPlaylistsPageViewState extends State<_TagPlaylistsPageView> with Autom
                 ),
                 child: Row(
                   children: [
-                    if (!_isCreatingTagPlaylist && !_isEditingTagPlaylist) ...[
+                    if (!_isCreatingDynamicPlaylist && !_isEditingDynamicPlaylist) ...[
                       Expanded(
                         child: Row(
                           children: [
@@ -113,25 +114,25 @@ class _TagPlaylistsPageViewState extends State<_TagPlaylistsPageView> with Autom
                                   ApplicationDimensions.radiusMedium,
                                 ),
                                 isExpanded: true,
-                                hint: const Text('Select a playlist'),
+                                hint: Text(t.select),
                                 value: _activePlaylist,
-                                items: tagPlaylistsController.tagPlaylists.map((tagPlaylist) {
+                                items: dynamicPlaylistsController.dynamicPlaylists.map((dynamicPlaylist) {
                                   return DropdownMenuItem<String>(
-                                    value: tagPlaylist.name,
+                                    value: dynamicPlaylist.name,
                                     child: Row(
                                       children: [
                                         Container(
                                           width: ApplicationDimensions.iconExtraSmall,
                                           height: ApplicationDimensions.iconExtraSmall,
                                           decoration: BoxDecoration(
-                                            color: ColorConverter.hexadecimalToColor(tagPlaylist.color),
+                                            color: ColorConverter.hexadecimalToColor(dynamicPlaylist.color),
                                             borderRadius: BorderRadius.circular(ApplicationDimensions.radiusExtraSmall),
                                           ),
                                         ),
                                         const SizedBox(width: ApplicationDimensions.spacingSmall),
                                         Expanded(
                                           child: Text(
-                                            tagPlaylist.name,
+                                            dynamicPlaylist.name,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                           ),
@@ -140,34 +141,34 @@ class _TagPlaylistsPageViewState extends State<_TagPlaylistsPageView> with Autom
                                     ),
                                   );
                                 }).toList(),
-                                onChanged: tagPlaylistsController.isLoading
+                                onChanged: dynamicPlaylistsController.isLoading
                                     ? null
-                                    : (tagPlaylistName) {
-                                        if (tagPlaylistName == null) return;
+                                    : (dynamicPlaylistName) {
+                                        if (dynamicPlaylistName == null) return;
 
-                                        final tagPlaylist = tagPlaylistsController.getTagPlaylistByName(tagPlaylistName);
+                                        final dynamicPlaylist = dynamicPlaylistsController.getDynamicPlaylistByName(dynamicPlaylistName);
 
                                         setState(() {
-                                          _selectedTags = Set.from(tagPlaylist.filter.tags);
-                                          _selectedMatchMode = tagPlaylist.filter.mode;
-                                          _activePlaylist = tagPlaylistName;
+                                          _selectedTags = Set.from(dynamicPlaylist.filter.tags);
+                                          _selectedMatchMode = dynamicPlaylist.filter.mode;
+                                          _activePlaylist = dynamicPlaylistName;
                                         });
 
-                                        tagPlaylistsController.applyFilter(TagFilter(tags: Set<String>.unmodifiable(_selectedTags), mode: _selectedMatchMode));
+                                        dynamicPlaylistsController.applyFilter(TagFilter(tags: Set<String>.unmodifiable(_selectedTags), mode: _selectedMatchMode));
                                       },
                               ),
                             ),
                             if (_activePlaylist != null) ...[
                               IconButton(
                                 visualDensity: VisualDensity.compact,
-                                onPressed: _removeTagPlaylist,
+                                onPressed: _removeDynamicPlaylist,
                                 icon: const Icon(Icons.delete),
                               ),
                               IconButton(
                                 visualDensity: VisualDensity.compact,
                                 onPressed: () {
                                   setState(() {
-                                    _isEditingTagPlaylist = true;
+                                    _isEditingDynamicPlaylist = true;
                                   });
                                 },
                                 icon: const Icon(Icons.edit),
@@ -177,35 +178,35 @@ class _TagPlaylistsPageViewState extends State<_TagPlaylistsPageView> with Autom
                         ),
                       ),
                       FilledButton(
-                        onPressed: tagPlaylistsController.isLoading
+                        onPressed: dynamicPlaylistsController.isLoading
                             ? null
                             : () {
                                 setState(() {
-                                  _isCreatingTagPlaylist = true;
+                                  _isCreatingDynamicPlaylist = true;
                                 });
                               },
-                        child: const Text('Create playlist'),
+                        child: Text('+'),
                       ),
                     ] else
                       Expanded(
                         child: LabelEditor(
-                          onConfirm: _saveTagPlaylist,
+                          onConfirm: _saveDynamicPlaylist,
                           onCancel: () {
                             setState(() {
-                              if (_isEditingTagPlaylist) {
-                                final tagPlaylist = tagPlaylistsController.getTagPlaylistByName(_activePlaylist!);
+                              if (_isEditingDynamicPlaylist) {
+                                final dynamicPlaylist = dynamicPlaylistsController.getDynamicPlaylistByName(_activePlaylist!);
 
-                                _selectedTags = Set.from(tagPlaylist.filter.tags);
-                                _selectedMatchMode = tagPlaylist.filter.mode;
+                                _selectedTags = Set.from(dynamicPlaylist.filter.tags);
+                                _selectedMatchMode = dynamicPlaylist.filter.mode;
                               }
 
-                              _isCreatingTagPlaylist = false;
-                              _isEditingTagPlaylist = false;
+                              _isCreatingDynamicPlaylist = false;
+                              _isEditingDynamicPlaylist = false;
                             });
                           },
-                          name: _isEditingTagPlaylist ? _activePlaylist! : null,
-                          color: _isEditingTagPlaylist ? ColorConverter.hexadecimalToColor(tagPlaylistsController.getTagPlaylistByName(_activePlaylist!).color) : null,
-                          hint: 'Tag playlist name',
+                          name: _isEditingDynamicPlaylist ? _activePlaylist! : null,
+                          color: _isEditingDynamicPlaylist ? ColorConverter.hexadecimalToColor(dynamicPlaylistsController.getDynamicPlaylistByName(_activePlaylist!).color) : null,
+                          hint: t.dynamicPlaylistName,
                         ),
                       ),
                   ],
@@ -217,50 +218,50 @@ class _TagPlaylistsPageViewState extends State<_TagPlaylistsPageView> with Autom
                   children: [
                     Expanded(
                       child: SegmentedButton<TagMatchMode>(
-                        segments: const [
+                        segments: [
                           ButtonSegment(
                             value: TagMatchMode.all,
-                            label: Text('All tags'),
+                            label: Text(t.allTags),
                             icon: Icon(Icons.filter_list),
                           ),
                           ButtonSegment(
                             value: TagMatchMode.any,
-                            label: Text('Any tag'),
+                            label: Text(t.anyTag),
                             icon: Icon(Icons.filter_alt),
                           ),
                         ],
                         selected: {_selectedMatchMode},
-                        onSelectionChanged: tagPlaylistsController.isLoading
+                        onSelectionChanged: dynamicPlaylistsController.isLoading
                             ? null
                             : (selection) {
                                 setState(() {
                                   _selectedMatchMode = selection.first;
 
-                                  if (!_isEditingTagPlaylist) {
+                                  if (!_isEditingDynamicPlaylist) {
                                     _activePlaylist = null;
                                   }
                                 });
 
-                                tagPlaylistsController.applyFilter(TagFilter(tags: Set<String>.unmodifiable(_selectedTags), mode: _selectedMatchMode));
+                                dynamicPlaylistsController.applyFilter(TagFilter(tags: Set<String>.unmodifiable(_selectedTags), mode: _selectedMatchMode));
                               },
                       ),
                     ),
                     TextButton.icon(
-                      onPressed: tagPlaylistsController.isLoading || (_selectedTags.isEmpty && _selectedMatchMode == TagMatchMode.all) ? null : _clearFilters,
+                      onPressed: dynamicPlaylistsController.isLoading || (_selectedTags.isEmpty && _selectedMatchMode == TagMatchMode.all) ? null : _clearFilters,
                       icon: const Icon(Icons.clear),
-                      label: const Text('Clear filters'),
+                      label: Text(t.clear),
                     ),
                   ],
                 ),
               ),
               SizedBox(
                 height: filterHeight,
-                child: tagPlaylistsController.isLoading
+                child: dynamicPlaylistsController.isLoading
                     ? const Center(child: CircularProgressIndicator())
-                    : tagPlaylistsController.error != null
+                    : dynamicPlaylistsController.error != null
                     ? const SizedBox.shrink()
                     : TagSelectionView(
-                        tags: tagPlaylistsController.tags,
+                        tags: dynamicPlaylistsController.tags,
                         selectedTags: _selectedTags,
                         onToggle: _toggleTag,
                       ),
@@ -288,38 +289,37 @@ class _TagPlaylistsPageViewState extends State<_TagPlaylistsPageView> with Autom
                 ),
               ),
               Expanded(
-                child: tagPlaylistsController.isLoading
+                child: dynamicPlaylistsController.isLoading
                     ? const Center(child: CircularProgressIndicator())
-                    : tagPlaylistsController.error != null
+                    : dynamicPlaylistsController.error != null
                     ? Center(
                         child: Padding(
                           padding: const EdgeInsets.all(ApplicationDimensions.spacingMedium),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text('Could not load tracks: ${tagPlaylistsController.error}'),
+                              Text(t.tracksLoadError(error: dynamicPlaylistsController.error.toString())),
                               const SizedBox(height: ApplicationDimensions.spacingSmall),
                               FilledButton(
-                                onPressed: tagPlaylistsController.load,
-                                child: const Text('Retry'),
+                                onPressed: dynamicPlaylistsController.load,
+                                child: Text(t.retry),
                               ),
                             ],
                           ),
                         ),
                       )
-                    : tagPlaylistsController.tagFilteringController == null
+                    : dynamicPlaylistsController.tagFilteringController == null
                     ? const SizedBox.shrink()
                     : PagedTrackListView(
-                        controller: tagPlaylistsController.tagFilteringController!.pagedTrackListController,
+                        controller: dynamicPlaylistsController.tagFilteringController!.pagedTrackListController,
                         builder: (context) {
                           return TrackListView(
-                            tracks: tagPlaylistsController.tracks,
+                            tracks: dynamicPlaylistsController.tracks,
                             onTrackTap: (track, tracks) async => await context.openTrackPlayer(tracks, initialTrackPath: track.path),
                           );
                         },
-                        emptyMessage: 'No tracks match the selected tags.',
-                        loadingErrorMessage: 'Could not load tracks',
-                        retryButtonText: 'Retry',
+                        emptyMessage: t.tagFilterEmptyResult,
+                        retryButtonText: t.retry,
                       ),
               ),
             ],
@@ -338,12 +338,12 @@ class _TagPlaylistsPageViewState extends State<_TagPlaylistsPageView> with Autom
         _selectedTags.add(tagName);
       }
 
-      if (!_isEditingTagPlaylist) {
+      if (!_isEditingDynamicPlaylist) {
         _activePlaylist = null;
       }
     });
 
-    context.read<TagPlaylistsController>().applyFilter(TagFilter(tags: Set<String>.unmodifiable(_selectedTags), mode: _selectedMatchMode));
+    context.read<DynamicPlaylistsController>().applyFilter(TagFilter(tags: Set<String>.unmodifiable(_selectedTags), mode: _selectedMatchMode));
   }
 
   void _clearFilters() {
@@ -353,51 +353,51 @@ class _TagPlaylistsPageViewState extends State<_TagPlaylistsPageView> with Autom
       _activePlaylist = null;
     });
 
-    context.read<TagPlaylistsController>().applyFilter(TagFilter(tags: Set<String>.unmodifiable(_selectedTags), mode: _selectedMatchMode));
+    context.read<DynamicPlaylistsController>().applyFilter(TagFilter(tags: Set<String>.unmodifiable(_selectedTags), mode: _selectedMatchMode));
   }
 
-  Future<bool> _saveTagPlaylist(String name, Color color) async {
-    if (!_isCreatingTagPlaylist && _activePlaylist == null) return false;
+  Future<bool> _saveDynamicPlaylist(String name, Color color) async {
+    if (!_isCreatingDynamicPlaylist && _activePlaylist == null) return false;
 
-    final tagPlaylistsController = context.read<TagPlaylistsController>();
-    final tagPlaylist = TagPlaylist(name: name, color: ColorConverter.colorToHexadecimal(color), filter: TagFilter(tags: Set<String>.unmodifiable(_selectedTags), mode: _selectedMatchMode));
+    final dynamicPlaylistsController = context.read<DynamicPlaylistsController>();
+    final dynamicPlaylist = DynamicPlaylist(name: name, color: ColorConverter.colorToHexadecimal(color), filter: TagFilter(tags: Set<String>.unmodifiable(_selectedTags), mode: _selectedMatchMode));
 
-    final success = _isCreatingTagPlaylist ? await tagPlaylistsController.createTagPlaylist(tagPlaylist) : await tagPlaylistsController.editTagPlaylist(_activePlaylist!, tagPlaylist);
+    final success = _isCreatingDynamicPlaylist ? await dynamicPlaylistsController.createDynamicPlaylist(dynamicPlaylist) : await dynamicPlaylistsController.editDynamicPlaylist(_activePlaylist!, dynamicPlaylist);
     if (!mounted) return false;
 
     if (!success) {
-      _displaySnackBar(tagPlaylistsController.error.toString());
+      _displaySnackBar(dynamicPlaylistsController.error.toString());
       return false;
     }
 
-    _displaySnackBar(_isCreatingTagPlaylist ? 'Tag playlist "$name" created.' : 'Tag playlist "$name" edited.');
+    _displaySnackBar(_isCreatingDynamicPlaylist ? t.dynamicPlaylistCreated(name: name) : t.dynamicPlaylistUpdated(name: name));
 
     setState(() {
-      if (!_isCreatingTagPlaylist) {
+      if (!_isCreatingDynamicPlaylist) {
         _activePlaylist = name;
       }
       
-      _isCreatingTagPlaylist = false;
-      _isEditingTagPlaylist = false;
+      _isCreatingDynamicPlaylist = false;
+      _isEditingDynamicPlaylist = false;
     });
 
     return true;
   }
 
-  Future<bool> _removeTagPlaylist() async {
+  Future<bool> _removeDynamicPlaylist() async {
     if (_activePlaylist == null) return false;
 
-    final tagPlaylistsController = context.read<TagPlaylistsController>();
+    final dynamicPlaylistsController = context.read<DynamicPlaylistsController>();
 
-    final success = await tagPlaylistsController.removeTagPlaylist(_activePlaylist!);
+    final success = await dynamicPlaylistsController.removeDynamicPlaylist(_activePlaylist!);
     if (!mounted) return false;
 
     if (!success) {
-      _displaySnackBar(tagPlaylistsController.error.toString());
+      _displaySnackBar(dynamicPlaylistsController.error.toString());
       return false;
     }
 
-    _displaySnackBar('Tag playlist "${_activePlaylist!}" removed.');
+    _displaySnackBar(t.dynamicPlaylistRemoved(name: _activePlaylist!));
 
     setState(() {
       _activePlaylist = null;

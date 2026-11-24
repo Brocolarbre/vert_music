@@ -12,19 +12,20 @@ import 'package:music_player/features/library/library/domain/library_repository.
 import 'package:music_player/features/browser/domain/collection_sorting.dart';
 import 'package:music_player/features/browser/domain/track_sorting.dart';
 import 'package:music_player/features/browser/presentation/collection/collection_section.dart';
-import 'package:music_player/features/browser/presentation/controllers/track_browser_controller.dart';
+import 'package:music_player/features/browser/presentation/controllers/browser_controller.dart';
 import 'package:music_player/features/browser/presentation/item/collection_item_data.dart';
 import 'package:music_player/features/browser/presentation/collection/track_list_section.dart';
 import 'package:music_player/features/player/domain/track_list.dart';
 import 'package:music_player/features/browser/presentation/permission_denied_view.dart';
 import 'package:music_player/core/theme/colors.dart';
 import 'package:music_player/core/theme/dimensions.dart';
+import 'package:music_player/i18n/strings.g.dart';
 import 'package:path/path.dart' as p;
 import 'package:provider/provider.dart';
 
-class TrackBrowser extends StatelessWidget {
+class Browser extends StatelessWidget {
   final String path;
-  final TrackBrowserMode mode;
+  final BrowserMode mode;
   final CollectionListItemType collectionListItemType;
 
   final bool isSelectionEnabled;
@@ -33,7 +34,7 @@ class TrackBrowser extends StatelessWidget {
   final Function(Track track, TrackList tracks)? onTrackTap;
   final ValueChanged<String>? onSelectionChanged;
 
-  const TrackBrowser({
+  const Browser({
     super.key,
     required this.path,
     required this.mode,
@@ -47,14 +48,14 @@ class TrackBrowser extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (_) => TrackBrowserController(
+      create: (_) => BrowserController(
         permissionService: context.read<PermissionService>(),
         libraryRepository: context.read<LibraryRepository>(),
         loaderService: context.read<LoaderService>(),
         settingsController: context.read<SettingsController>(),
         mode: mode,
       )..open(path),
-      child: _TrackBrowserView(
+      child: _BrowserView(
         mode: mode,
         collectionListItemType: collectionListItemType,
         isSelectionEnabled: isSelectionEnabled,
@@ -66,8 +67,8 @@ class TrackBrowser extends StatelessWidget {
   }
 }
 
-class _TrackBrowserView extends StatefulWidget {
-  final TrackBrowserMode mode;
+class _BrowserView extends StatefulWidget {
+  final BrowserMode mode;
   final CollectionListItemType collectionListItemType;
 
   final Function(Track track, TrackList tracks)? onTrackTap;
@@ -76,7 +77,7 @@ class _TrackBrowserView extends StatefulWidget {
   final Set<String> selectedTrackPaths;
   final ValueChanged<String>? onSelectionChanged;
 
-  const _TrackBrowserView({
+  const _BrowserView({
     required this.mode,
     required this.collectionListItemType,
     required this.onTrackTap,
@@ -86,10 +87,10 @@ class _TrackBrowserView extends StatefulWidget {
   });
 
   @override
-  State<_TrackBrowserView> createState() => _TrackBrowserViewState();
+  State<_BrowserView> createState() => _BrowserViewState();
 }
 
-class _TrackBrowserViewState extends State<_TrackBrowserView> {
+class _BrowserViewState extends State<_BrowserView> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -97,7 +98,7 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       
-      final controller = context.read<TrackBrowserController>();
+      final controller = context.read<BrowserController>();
       if (controller.error != null) return;
 
       controller.pagedTrackListController.pagination.loadUntilScrollable();
@@ -106,13 +107,13 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
 
   @override
   Widget build(BuildContext context) {
-    final controller = context.watch<TrackBrowserController>();
+    final controller = context.watch<BrowserController>();
 
     if (controller.permissionError case final error?) {
       return PermissionDeniedView(
-        title: 'Audio access required',
-        description: 'Allow audio access in your device settings to browse your music.',
-        permanentlyDeniedDescription: 'Music Player needs access to your audio files to display your music.',
+        title: t.audioAccessRequired,
+        description: t.audioAccessDeniedDescription,
+        permanentlyDeniedDescription: t.audioAccessPermanentlyDeniedDescription,
         error: error,
         onRetry: () async {
           await controller.retry();
@@ -125,7 +126,7 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
 
     if (controller.error != null) {
       return Center(
-        child: Text('Something went wrong: ${controller.error}'),
+        child: Text(t.tracksLoadError(error: controller.error.toString())),
       );
     }
 
@@ -141,10 +142,10 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
       child: CustomScrollView(
         controller: controller.pagedTrackListController.pagination.scrollController,
         slivers: [
-          if (widget.mode == TrackBrowserMode.folders)
+          if (widget.mode == BrowserMode.folders)
             _buildPath(controller),
           
-          if (widget.mode == TrackBrowserMode.folders)
+          if (widget.mode == BrowserMode.folders)
             _buildFolders(controller),
       
           _buildTracks(controller),
@@ -163,7 +164,7 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
     );
   }
 
-  Widget _buildPath(TrackBrowserController controller) {
+  Widget _buildPath(BrowserController controller) {
     final theme = Theme.of(context);
 
     return SliverToBoxAdapter(
@@ -208,7 +209,7 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
     );
   }
 
-  Widget _buildFolders(TrackBrowserController controller) {
+  Widget _buildFolders(BrowserController controller) {
     if (controller.directories.isEmpty) {
       return SliverToBoxAdapter(child: const SizedBox.shrink());
     }
@@ -219,19 +220,19 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
       getElementCount: (directory) => directory.tracks.length,
       buildItem: (directory) => CollectionItemData(
         title: p.basename(directory.path),
-        subtitle: '${directory.tracks.length} tracks',
+        subtitle: t.trackCount(n: directory.tracks.length),
         icon: Icons.folder,
         onTap: () => _openDirectory(controller, directory.path),
         onLongPress: () {},
       ),
-      collectionTypeName: 'Folders',
+      collectionTypeName: t.folders,
       initialSorting: CollectionSorting.alphabeticalAscending,
       viewType: CollectionViewType.list,
       listItemType: widget.collectionListItemType,
     );
   }
 
-  Widget _buildTracks(TrackBrowserController controller) {
+  Widget _buildTracks(BrowserController controller) {
     return TrackListSection(
       trackPaths: controller.trackPaths.toSet(),
       tracks: controller.tracks,
@@ -246,7 +247,7 @@ class _TrackBrowserViewState extends State<_TrackBrowserView> {
     );
   }
 
-  Future<void> _openDirectory(TrackBrowserController controller, String path) async {
+  Future<void> _openDirectory(BrowserController controller, String path) async {
     await controller.open(path);
     if (!mounted || controller.error != null) return;
 

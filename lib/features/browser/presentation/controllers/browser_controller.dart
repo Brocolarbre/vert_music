@@ -10,12 +10,12 @@ import 'package:music_player/features/library/library/domain/library_repository.
 import 'package:music_player/features/library/permission/domain/permission_denied_exception.dart';
 import 'package:permission_handler/permission_handler.dart';
 
-class TrackBrowserController extends ChangeNotifier {
+class BrowserController extends ChangeNotifier {
   final PermissionService permissionService;
   final LibraryRepository libraryRepository;
   late final PagedTrackListController pagedTrackListController;
 
-  final TrackBrowserMode mode;
+  final BrowserMode mode;
   final List<String> _history = [];
 
   int _generationToken = 0;
@@ -29,7 +29,7 @@ class TrackBrowserController extends ChangeNotifier {
   Set<String> _trackPaths = {};
 
 
-  TrackBrowserController({
+  BrowserController({
     required this.permissionService,
     required LoaderService loaderService,
     required this.libraryRepository,
@@ -122,8 +122,8 @@ class TrackBrowserController extends ChangeNotifier {
       if (_disposed || generationToken != _generationToken) return false;
 
       final paths = switch (mode) {
-        TrackBrowserMode.tracks => directory.allTracks,
-        TrackBrowserMode.folders => directory.tracks,
+        BrowserMode.tracks => directory.allTracks,
+        BrowserMode.folders => directory.tracks,
       };
 
       if (_disposed || generationToken != _generationToken) return false;

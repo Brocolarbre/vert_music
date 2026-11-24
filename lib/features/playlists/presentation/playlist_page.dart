@@ -8,6 +8,7 @@ import 'package:music_player/features/browser/presentation/pagination/track_batc
 import 'package:music_player/features/browser/presentation/collection/track_list_section.dart';
 import 'package:music_player/features/player/presentation/overlay/player_context_extension.dart';
 import 'package:music_player/core/theme/dimensions.dart';
+import 'package:music_player/i18n/strings.g.dart';
 import 'package:provider/provider.dart';
 
 class PlaylistPage extends StatefulWidget {
@@ -82,7 +83,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
               menuBuilder: (track) => [
                 EditTrackTagsMenuAction.build(context: context, track: track),
                 TrackMenuAction(
-                  label: 'Remove from playlist',
+                  label: t.removeFromPlaylist,
                   icon: Icons.remove_circle_outline,
                   onSelected: () {
                     _removeTrackFromPlaylist(track.path);
@@ -96,13 +97,13 @@ class _PlaylistPageState extends State<PlaylistPage> {
                   padding: const EdgeInsets.all(ApplicationDimensions.spacingMedium),
                   child: Column(
                     children: [
-                      Text('Could not load tracks: ${loader.error}'),
+                      Text(t.tracksLoadError(error: loader.error.toString())),
                       const SizedBox(height: ApplicationDimensions.spacingSmall),
                       FilledButton(
                         onPressed: loader.isLoading
                           ? null
                           : loader.loadNextBatch,
-                        child: const Text('Retry'),
+                        child: Text(t.retry),
                       ),
                     ],
                   ),
@@ -118,11 +119,11 @@ class _PlaylistPageState extends State<PlaylistPage> {
                 ),
               )
             else if (loader.tracks.isEmpty && !loader.hasMore)
-              const SliverToBoxAdapter(
+              SliverToBoxAdapter(
                 child: Center(
                   child: Padding(
                     padding: EdgeInsets.all(ApplicationDimensions.spacingLarge),
-                    child: Text('This playlist is empty.'),
+                    child: Text(t.playlistEmpty),
                   ),
                 ),
               ),
@@ -158,11 +159,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
     } catch (error) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Could not remove track: $error'),
-        ),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.removeTrackError(error: error.toString()))));
     }
   }
 }

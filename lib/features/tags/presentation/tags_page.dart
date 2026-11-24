@@ -10,6 +10,7 @@ import 'package:music_player/features/tags/presentation/tag_selection_bar.dart';
 import 'package:music_player/shared/widgets/tag_selection_view.dart';
 import 'package:music_player/core/theme/dimensions.dart';
 import 'package:music_player/core/utils/color_converter.dart';
+import 'package:music_player/i18n/strings.g.dart';
 import 'package:provider/provider.dart';
 
 class TagsPage extends StatefulWidget {
@@ -71,7 +72,7 @@ class _TagsPage extends State<TagsPage> with AutomaticKeepAliveClientMixin {
                         _tagBarState = TagBarState.main;
                       });
                     },
-                    hint: 'Tag name',
+                    hint: t.tagName,
                   );
                 case TagBarState.edition:
                   return LabelEditor(
@@ -94,7 +95,7 @@ class _TagsPage extends State<TagsPage> with AutomaticKeepAliveClientMixin {
                     },
                     name: _selectedTags.first,
                     color: ColorConverter.hexadecimalToColor(state.tags.firstWhere((tag) => tag.name == _selectedTags.first).color),
-                    hint: 'Tag name',
+                    hint: t.tagName,
                   );
                 case TagBarState.selection:
                   return TagSelectionBar(
@@ -119,7 +120,7 @@ class _TagsPage extends State<TagsPage> with AutomaticKeepAliveClientMixin {
                         MaterialPageRoute(
                           builder: (_) => Scaffold(
                             appBar: AppBar(
-                              title: Text('Select tracks'),
+                              title: Text(t.selectTracks),
                             ),
                             body: SafeArea(
                               child: TrackSelector(

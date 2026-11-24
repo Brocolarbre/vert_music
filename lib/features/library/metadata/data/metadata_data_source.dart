@@ -12,7 +12,7 @@ class MetadataDataSource {
 
     return Metadata(
       title: result['title'] as String,
-      artist: result['artist'] as String,
+      artist: result['artist'] as String?,
       duration: result['duration'] as int,
     );
   }
@@ -30,13 +30,13 @@ Map<String, dynamic> _readMetadata(String path) {
 
     return {
       'title': title,
-      'artist': metadata.artist ?? 'Unknown artist',
+      'artist': metadata.artist,
       'duration': metadata.duration?.inMilliseconds ?? 0,
     };
   } catch (_) {
     return {
       'title': title,
-      'artist': 'Unknown artist',
+      'artist': null,
       'duration': 0,
     };
   }

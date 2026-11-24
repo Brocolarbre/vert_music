@@ -24,6 +24,10 @@ dependencies:
   audio_session: ^0.2.4
   image: ^4.13.1
   just_audio: ^0.10.6
+  slang: ^4.19.2
+  slang_flutter: ^4.19.0
+  flutter_localizations:
+    sdk: flutter
 
 dev_dependencies:
   flutter_test:

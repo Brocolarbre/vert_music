@@ -4,6 +4,7 @@ import 'package:music_player/features/player/presentation/playback_controls.dart
 import 'package:music_player/features/player/presentation/controllers/player_controller.dart';
 import 'package:music_player/core/theme/colors.dart';
 import 'package:music_player/core/theme/dimensions.dart';
+import 'package:music_player/i18n/strings.g.dart';
 import 'package:provider/provider.dart';
 
 class MiniPlayerContent extends StatelessWidget {
@@ -50,7 +51,7 @@ class MiniPlayerContent extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    currentTrack.metadata.artist,
+                    currentTrack.metadata.artist ?? t.unknownArtist,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
