@@ -1,6 +1,6 @@
-import 'package:music_player/features/tags/data/tag_data_source.dart';
-import 'package:music_player/features/tags/domain/tag.dart';
-import 'package:music_player/features/tags/domain/tag_repository.dart';
+import 'package:vert_music/features/tags/data/tag_data_source.dart';
+import 'package:vert_music/features/tags/domain/tag.dart';
+import 'package:vert_music/features/tags/domain/tag_repository.dart';
 
 class TagRepositoryImpl implements TagRepository {
   final String tagsPath;

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/features/browser/presentation/collection/track_list_view.dart';
-import 'package:music_player/features/browser/presentation/pagination/paged_track_list_view.dart';
-import 'package:music_player/features/browser/presentation/controllers/search_page_controller.dart';
-import 'package:music_player/core/theme/dimensions.dart';
-import 'package:music_player/localization/localization.g.dart';
+import 'package:vert_music/features/browser/presentation/collection/track_list_view.dart';
+import 'package:vert_music/features/browser/presentation/pagination/paged_track_list_view.dart';
+import 'package:vert_music/features/browser/presentation/controllers/search_page_controller.dart';
+import 'package:vert_music/core/theme/dimensions.dart';
+import 'package:vert_music/localization/localization.g.dart';
 import 'package:provider/provider.dart';
 
 class SearchPage extends StatefulWidget {

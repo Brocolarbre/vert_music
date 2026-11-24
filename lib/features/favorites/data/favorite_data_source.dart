@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:music_player/core/utils/file_reader.dart';
-import 'package:music_player/core/utils/file_writer.dart';
+import 'package:vert_music/core/utils/file_reader.dart';
+import 'package:vert_music/core/utils/file_writer.dart';
 
 class FavoriteDataSource {
   Future<Set<String>> load(String path) async {

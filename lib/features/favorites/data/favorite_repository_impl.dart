@@ -1,5 +1,5 @@
-import 'package:music_player/features/favorites/data/favorite_data_source.dart';
-import 'package:music_player/features/favorites/domain/favorite_repository.dart';
+import 'package:vert_music/features/favorites/data/favorite_data_source.dart';
+import 'package:vert_music/features/favorites/domain/favorite_repository.dart';
 
 class FavoriteRepositoryImpl implements FavoriteRepository {
   final String path;

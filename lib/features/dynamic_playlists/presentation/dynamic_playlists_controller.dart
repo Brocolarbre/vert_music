@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/core/platform/music_directory_provider/music_directory_provider.dart';
-import 'package:music_player/features/library/library/domain/library_directory.dart';
-import 'package:music_player/features/library/library/domain/library_repository.dart';
-import 'package:music_player/features/library/loader/domain/loader_service.dart';
-import 'package:music_player/features/library/loader/domain/track.dart';
-import 'package:music_player/features/library/permission/domain/permission_service.dart';
-import 'package:music_player/features/settings/presentation/settings_controller.dart';
-import 'package:music_player/features/dynamic_playlists/domain/tag_filter.dart';
-import 'package:music_player/features/dynamic_playlists/domain/dynamic_playlist.dart';
-import 'package:music_player/features/dynamic_playlists/domain/dynamic_playlist_repository.dart';
-import 'package:music_player/features/dynamic_playlists/domain/use_cases/create_dynamic_playlist_use_case.dart';
-import 'package:music_player/features/dynamic_playlists/domain/use_cases/edit_dynamic_playlist_use_case.dart';
-import 'package:music_player/features/dynamic_playlists/presentation/tag_filtering_controller.dart';
-import 'package:music_player/features/tags/domain/tag.dart';
-import 'package:music_player/features/tags/domain/tag_repository.dart';
+import 'package:vert_music/core/platform/music_directory_provider/music_directory_provider.dart';
+import 'package:vert_music/features/library/library/domain/library_directory.dart';
+import 'package:vert_music/features/library/library/domain/library_repository.dart';
+import 'package:vert_music/features/library/loader/domain/loader_service.dart';
+import 'package:vert_music/features/library/loader/domain/track.dart';
+import 'package:vert_music/features/library/permission/domain/permission_service.dart';
+import 'package:vert_music/features/settings/presentation/settings_controller.dart';
+import 'package:vert_music/features/dynamic_playlists/domain/tag_filter.dart';
+import 'package:vert_music/features/dynamic_playlists/domain/dynamic_playlist.dart';
+import 'package:vert_music/features/dynamic_playlists/domain/dynamic_playlist_repository.dart';
+import 'package:vert_music/features/dynamic_playlists/domain/use_cases/create_dynamic_playlist_use_case.dart';
+import 'package:vert_music/features/dynamic_playlists/domain/use_cases/edit_dynamic_playlist_use_case.dart';
+import 'package:vert_music/features/dynamic_playlists/presentation/tag_filtering_controller.dart';
+import 'package:vert_music/features/tags/domain/tag.dart';
+import 'package:vert_music/features/tags/domain/tag_repository.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class DynamicPlaylistsController extends ChangeNotifier {

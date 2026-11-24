@@ -1,5 +1,5 @@
-import 'package:music_player/features/dynamic_playlists/domain/dynamic_playlist.dart';
-import 'package:music_player/features/dynamic_playlists/domain/dynamic_playlist_repository.dart';
+import 'package:vert_music/features/dynamic_playlists/domain/dynamic_playlist.dart';
+import 'package:vert_music/features/dynamic_playlists/domain/dynamic_playlist_repository.dart';
 
 class CreateDynamicPlaylistUseCase {
   final DynamicPlaylistRepository repository;

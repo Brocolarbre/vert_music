@@ -1,5 +1,5 @@
-import 'package:music_player/features/playlists/domain/playlist.dart';
-import 'package:music_player/features/playlists/domain/playlist_repository.dart';
+import 'package:vert_music/features/playlists/domain/playlist.dart';
+import 'package:vert_music/features/playlists/domain/playlist_repository.dart';
 
 class EditPlaylistUseCase {
   final PlaylistRepository repository;

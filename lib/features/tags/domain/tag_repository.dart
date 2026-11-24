@@ -1,4 +1,4 @@
-import 'package:music_player/features/tags/domain/tag.dart';
+import 'package:vert_music/features/tags/domain/tag.dart';
 
 abstract class TagRepository {
   Future<Set<Tag>> getTags();

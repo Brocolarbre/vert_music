@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/features/player/presentation/controllers/player_controller.dart';
-import 'package:music_player/core/theme/colors.dart';
-import 'package:music_player/core/utils/time_converter.dart';
+import 'package:vert_music/features/player/presentation/controllers/player_controller.dart';
+import 'package:vert_music/core/theme/colors.dart';
+import 'package:vert_music/core/utils/time_converter.dart';
 import 'package:provider/provider.dart';
 
 class PlaybackProgress extends StatelessWidget {

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/features/browser/presentation/item/edit_track_tags_menu_action.dart';
-import 'package:music_player/features/browser/presentation/pagination/paged_track_list_view.dart';
-import 'package:music_player/features/favorites/presentation/favorites_page_controller.dart';
-import 'package:music_player/features/browser/presentation/item/track_menu_action.dart';
-import 'package:music_player/features/browser/presentation/collection/track_list_section.dart';
-import 'package:music_player/features/player/presentation/overlay/player_context_extension.dart';
-import 'package:music_player/localization/localization.g.dart';
+import 'package:vert_music/features/browser/presentation/item/edit_track_tags_menu_action.dart';
+import 'package:vert_music/features/browser/presentation/pagination/paged_track_list_view.dart';
+import 'package:vert_music/features/favorites/presentation/favorites_page_controller.dart';
+import 'package:vert_music/features/browser/presentation/item/track_menu_action.dart';
+import 'package:vert_music/features/browser/presentation/collection/track_list_section.dart';
+import 'package:vert_music/features/player/presentation/overlay/player_context_extension.dart';
+import 'package:vert_music/localization/localization.g.dart';
 import 'package:provider/provider.dart';
 
 class FavoritesPage extends StatefulWidget {

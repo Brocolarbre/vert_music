@@ -11,7 +11,7 @@
         "one": "$n track",
         "other": "$n tracks"
     },
-            
+
     "folders": "Folders",
     "tracks": "Tracks",
     "playlists": "Playlists",
@@ -25,7 +25,7 @@
 
     "audioAccessRequired": "Audio access required",
     "audioAccessDeniedDescription": "Allow audio access in the device settings to browse tracks.",
-    "audioAccessPermanentlyDeniedDescription": "Music Player needs access to audio files to display tracks.",
+    "audioAccessPermanentlyDeniedDescription": "Vert Music needs access to audio files to display tracks.",
     "openSettings": "Open settings",
     "userEnabledAccess": "I have enabled access",
 

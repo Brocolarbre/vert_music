@@ -1,4 +1,4 @@
-import 'package:music_player/features/dynamic_playlists/domain/dynamic_playlist.dart';
+import 'package:vert_music/features/dynamic_playlists/domain/dynamic_playlist.dart';
 
 abstract class DynamicPlaylistRepository {
   Future<Set<DynamicPlaylist>> getDynamicPlaylists();

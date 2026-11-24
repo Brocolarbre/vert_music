@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:music_player/core/utils/file_reader.dart';
-import 'package:music_player/core/utils/file_writer.dart';
-import 'package:music_player/features/settings/data/settings_mapper.dart';
-import 'package:music_player/features/settings/domain/settings.dart';
+import 'package:vert_music/core/utils/file_reader.dart';
+import 'package:vert_music/core/utils/file_writer.dart';
+import 'package:vert_music/features/settings/data/settings_mapper.dart';
+import 'package:vert_music/features/settings/domain/settings.dart';
 
 class SettingsDataSource {
   Future<Settings> load(String path) async {

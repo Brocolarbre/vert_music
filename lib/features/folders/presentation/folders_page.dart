@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/core/platform/music_directory_provider/music_directory_provider.dart';
-import 'package:music_player/features/browser/domain/track_browser_mode.dart';
-import 'package:music_player/features/settings/presentation/settings_controller.dart';
-import 'package:music_player/features/settings/domain/collection_list_item_type.dart';
-import 'package:music_player/features/browser/presentation/browser.dart';
-import 'package:music_player/features/player/presentation/overlay/player_context_extension.dart';
+import 'package:vert_music/core/platform/music_directory_provider/music_directory_provider.dart';
+import 'package:vert_music/features/browser/domain/track_browser_mode.dart';
+import 'package:vert_music/features/settings/presentation/settings_controller.dart';
+import 'package:vert_music/features/settings/domain/collection_list_item_type.dart';
+import 'package:vert_music/features/browser/presentation/browser.dart';
+import 'package:vert_music/features/player/presentation/overlay/player_context_extension.dart';
 import 'package:provider/provider.dart';
 
 class FoldersPage extends StatefulWidget {

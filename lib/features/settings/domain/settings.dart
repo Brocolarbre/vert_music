@@ -1,6 +1,6 @@
-import 'package:music_player/features/settings/domain/collection_list_item_type.dart';
-import 'package:music_player/features/settings/domain/language.dart';
-import 'package:music_player/features/settings/domain/theme_mode.dart';
+import 'package:vert_music/features/settings/domain/collection_list_item_type.dart';
+import 'package:vert_music/features/settings/domain/language.dart';
+import 'package:vert_music/features/settings/domain/theme_mode.dart';
 
 class Settings {
   static const ApplicationThemeMode defaultThemeMode = ApplicationThemeMode.system;

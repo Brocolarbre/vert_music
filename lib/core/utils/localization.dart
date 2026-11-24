@@ -1,5 +1,5 @@
-import 'package:music_player/features/settings/domain/language.dart';
-import 'package:music_player/localization/localization.g.dart';
+import 'package:vert_music/features/settings/domain/language.dart';
+import 'package:vert_music/localization/localization.g.dart';
 
 abstract final class Localization {
   static Future<void> setLanguage(Language language) async {

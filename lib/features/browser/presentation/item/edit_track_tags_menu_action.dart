@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/features/browser/presentation/item/track_menu_action.dart';
-import 'package:music_player/features/library/loader/domain/track.dart';
-import 'package:music_player/features/tags/presentation/edit_track_tags_page.dart';
-import 'package:music_player/localization/localization.g.dart';
+import 'package:vert_music/features/browser/presentation/item/track_menu_action.dart';
+import 'package:vert_music/features/library/loader/domain/track.dart';
+import 'package:vert_music/features/tags/presentation/edit_track_tags_page.dart';
+import 'package:vert_music/localization/localization.g.dart';
 
 class EditTrackTagsMenuAction {
   static TrackMenuAction build({

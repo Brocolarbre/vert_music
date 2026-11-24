@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:just_audio/just_audio.dart';
-import 'package:music_player/features/library/loader/domain/track.dart';
-import 'package:music_player/features/player/domain/player_service.dart';
+import 'package:vert_music/features/library/loader/domain/track.dart';
+import 'package:vert_music/features/player/domain/player_service.dart';
 
 class PlayerServiceImpl implements PlayerService {
   final player = AudioPlayer();

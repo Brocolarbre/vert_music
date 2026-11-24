@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
-import 'package:music_player/features/library/loader/domain/track.dart';
-import 'package:music_player/features/library/loader/domain/loader_service.dart';
+import 'package:vert_music/features/library/loader/domain/track.dart';
+import 'package:vert_music/features/library/loader/domain/loader_service.dart';
 
 class TrackBatchLoader extends ChangeNotifier {
   final int batchSize;

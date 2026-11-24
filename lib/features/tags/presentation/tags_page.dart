@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/core/platform/music_directory_provider/music_directory_provider.dart';
-import 'package:music_player/features/tags/domain/tag.dart';
-import 'package:music_player/features/tags/presentation/tag_bar_state.dart';
-import 'package:music_player/features/tags/presentation/tags_page_controller.dart';
-import 'package:music_player/features/browser/presentation/track_selector.dart';
-import 'package:music_player/shared/widgets/label_editor.dart';
-import 'package:music_player/features/tags/presentation/tag_main_bar.dart';
-import 'package:music_player/features/tags/presentation/tag_selection_bar.dart';
-import 'package:music_player/shared/widgets/tag_selection_view.dart';
-import 'package:music_player/core/theme/dimensions.dart';
-import 'package:music_player/core/utils/color_converter.dart';
-import 'package:music_player/localization/localization.g.dart';
+import 'package:vert_music/core/platform/music_directory_provider/music_directory_provider.dart';
+import 'package:vert_music/features/tags/domain/tag.dart';
+import 'package:vert_music/features/tags/presentation/tag_bar_state.dart';
+import 'package:vert_music/features/tags/presentation/tags_page_controller.dart';
+import 'package:vert_music/features/browser/presentation/track_selector.dart';
+import 'package:vert_music/shared/widgets/label_editor.dart';
+import 'package:vert_music/features/tags/presentation/tag_main_bar.dart';
+import 'package:vert_music/features/tags/presentation/tag_selection_bar.dart';
+import 'package:vert_music/shared/widgets/tag_selection_view.dart';
+import 'package:vert_music/core/theme/dimensions.dart';
+import 'package:vert_music/core/utils/color_converter.dart';
+import 'package:vert_music/localization/localization.g.dart';
 import 'package:provider/provider.dart';
 
 class TagsPage extends StatefulWidget {

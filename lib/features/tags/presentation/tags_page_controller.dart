@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
-import 'package:music_player/features/tags/domain/tag.dart';
-import 'package:music_player/features/tags/domain/tag_repository.dart';
+import 'package:vert_music/features/tags/domain/tag.dart';
+import 'package:vert_music/features/tags/domain/tag_repository.dart';
 
 class TagsPageController extends ChangeNotifier {
   final TagRepository tagRepository;

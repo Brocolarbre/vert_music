@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/features/playlists/domain/playlist.dart';
-import 'package:music_player/features/playlists/domain/playlist_repository.dart';
-import 'package:music_player/features/playlists/domain/use_cases/create_playlist_use_case.dart';
-import 'package:music_player/features/playlists/domain/use_cases/edit_playlist_use_case.dart';
+import 'package:vert_music/features/playlists/domain/playlist.dart';
+import 'package:vert_music/features/playlists/domain/playlist_repository.dart';
+import 'package:vert_music/features/playlists/domain/use_cases/create_playlist_use_case.dart';
+import 'package:vert_music/features/playlists/domain/use_cases/edit_playlist_use_case.dart';
 
 class PlaylistsController extends ChangeNotifier {
   final PlaylistRepository _playlistRepository;

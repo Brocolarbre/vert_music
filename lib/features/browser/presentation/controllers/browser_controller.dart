@@ -1,13 +1,13 @@
 import 'package:flutter/foundation.dart';
-import 'package:music_player/features/browser/domain/track_browser_mode.dart';
-import 'package:music_player/features/browser/presentation/pagination/paged_track_list_controller.dart';
-import 'package:music_player/features/library/permission/domain/permission_service.dart';
-import 'package:music_player/features/settings/presentation/settings_controller.dart';
-import 'package:music_player/features/library/loader/domain/track.dart';
-import 'package:music_player/features/library/loader/domain/loader_service.dart';
-import 'package:music_player/features/library/library/domain/library_directory.dart';
-import 'package:music_player/features/library/library/domain/library_repository.dart';
-import 'package:music_player/features/library/permission/domain/permission_denied_exception.dart';
+import 'package:vert_music/features/browser/domain/track_browser_mode.dart';
+import 'package:vert_music/features/browser/presentation/pagination/paged_track_list_controller.dart';
+import 'package:vert_music/features/library/permission/domain/permission_service.dart';
+import 'package:vert_music/features/settings/presentation/settings_controller.dart';
+import 'package:vert_music/features/library/loader/domain/track.dart';
+import 'package:vert_music/features/library/loader/domain/loader_service.dart';
+import 'package:vert_music/features/library/library/domain/library_directory.dart';
+import 'package:vert_music/features/library/library/domain/library_repository.dart';
+import 'package:vert_music/features/library/permission/domain/permission_denied_exception.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class BrowserController extends ChangeNotifier {

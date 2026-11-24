@@ -1,4 +1,4 @@
-import 'package:music_player/features/playlists/domain/playlist.dart';
+import 'package:vert_music/features/playlists/domain/playlist.dart';
 
 abstract class PlaylistRepository {
   Future<Set<Playlist>> getPlaylists();

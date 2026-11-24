@@ -61,7 +61,7 @@ class TranslationsFr with BaseTranslations<AppLocale, Translations> implements T
 	@override String get searchEmptyResult => 'Aucune piste correspondante.';
 	@override String get audioAccessRequired => 'Accès audio requis';
 	@override String get audioAccessDeniedDescription => 'Autoriser l\'accès aux fichiers audio depuis les paramètres de l\'appareil pour parcourir les pistes.';
-	@override String get audioAccessPermanentlyDeniedDescription => 'Music Player a besoin d\'accéder aux fichiers audio pour afficher les pistes.';
+	@override String get audioAccessPermanentlyDeniedDescription => 'Vert Music a besoin d\'accéder aux fichiers audio pour afficher les pistes.';
 	@override String get openSettings => 'Ouvrir les paramètres';
 	@override String get userEnabledAccess => 'J\'ai autorisé l\'accès';
 	@override String get sortingAlphabeticalAscending => 'Nom (A-Z)';
@@ -133,7 +133,7 @@ extension on TranslationsFr {
 			'searchEmptyResult' => 'Aucune piste correspondante.',
 			'audioAccessRequired' => 'Accès audio requis',
 			'audioAccessDeniedDescription' => 'Autoriser l\'accès aux fichiers audio depuis les paramètres de l\'appareil pour parcourir les pistes.',
-			'audioAccessPermanentlyDeniedDescription' => 'Music Player a besoin d\'accéder aux fichiers audio pour afficher les pistes.',
+			'audioAccessPermanentlyDeniedDescription' => 'Vert Music a besoin d\'accéder aux fichiers audio pour afficher les pistes.',
 			'openSettings' => 'Ouvrir les paramètres',
 			'userEnabledAccess' => 'J\'ai autorisé l\'accès',
 			'sortingAlphabeticalAscending' => 'Nom (A-Z)',

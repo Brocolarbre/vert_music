@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:music_player/core/utils/file_reader.dart';
-import 'package:music_player/core/utils/file_writer.dart';
-import 'package:music_player/features/playlists/data/playlist_mapper.dart';
-import 'package:music_player/features/playlists/domain/playlist.dart';
+import 'package:vert_music/core/utils/file_reader.dart';
+import 'package:vert_music/core/utils/file_writer.dart';
+import 'package:vert_music/features/playlists/data/playlist_mapper.dart';
+import 'package:vert_music/features/playlists/domain/playlist.dart';
 
 class PlaylistsDataSource {
   Future<Set<Playlist>> load(String path) async {

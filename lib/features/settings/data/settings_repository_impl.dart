@@ -1,6 +1,6 @@
-import 'package:music_player/features/settings/data/settings_data_source.dart';
-import 'package:music_player/features/settings/domain/settings.dart';
-import 'package:music_player/features/settings/domain/settings_repository.dart';
+import 'package:vert_music/features/settings/data/settings_data_source.dart';
+import 'package:vert_music/features/settings/domain/settings.dart';
+import 'package:vert_music/features/settings/domain/settings_repository.dart';
 
 class SettingsRepositoryImpl implements SettingsRepository {
   final String path;

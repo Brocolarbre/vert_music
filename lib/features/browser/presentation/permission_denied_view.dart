@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/core/theme/dimensions.dart';
-import 'package:music_player/features/library/permission/domain/permission_denied_exception.dart';
-import 'package:music_player/localization/localization.g.dart';
+import 'package:vert_music/core/theme/dimensions.dart';
+import 'package:vert_music/features/library/permission/domain/permission_denied_exception.dart';
+import 'package:vert_music/localization/localization.g.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class PermissionDeniedView extends StatelessWidget {

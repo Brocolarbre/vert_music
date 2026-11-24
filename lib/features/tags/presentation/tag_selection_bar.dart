@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/core/theme/dimensions.dart';
+import 'package:vert_music/core/theme/dimensions.dart';
 
 class TagSelectionBar extends StatelessWidget {
   final int selectedTagsCount;

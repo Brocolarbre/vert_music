@@ -1,5 +1,5 @@
-import 'package:music_player/features/dynamic_playlists/domain/tag_filter.dart';
-import 'package:music_player/features/dynamic_playlists/domain/dynamic_playlist.dart';
+import 'package:vert_music/features/dynamic_playlists/domain/tag_filter.dart';
+import 'package:vert_music/features/dynamic_playlists/domain/dynamic_playlist.dart';
 
 class DynamicPlaylistMapper {
   static Map<String, dynamic> toJson(DynamicPlaylist dynamicPlaylist) => {

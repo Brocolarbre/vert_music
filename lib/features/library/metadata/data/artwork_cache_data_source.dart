@@ -5,7 +5,7 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:image/image.dart' as img;
-import 'package:music_player/core/utils/file_writer.dart';
+import 'package:vert_music/core/utils/file_writer.dart';
 import 'package:path/path.dart' as p;
 
 class ArtworkCacheDataSource {

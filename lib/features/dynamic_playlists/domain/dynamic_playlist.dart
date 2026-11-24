@@ -1,4 +1,4 @@
-import 'package:music_player/features/dynamic_playlists/domain/tag_filter.dart';
+import 'package:vert_music/features/dynamic_playlists/domain/tag_filter.dart';
 
 class DynamicPlaylist {
   final String name;

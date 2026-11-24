@@ -11,7 +11,7 @@
         "one": "$n piste",
         "other": "$n pistes"
     },
-            
+    
     "folders": "Dossiers",
     "tracks": "Pistes",
     "playlists": "Listes de lecture",
@@ -25,7 +25,7 @@
 
     "audioAccessRequired": "Accès audio requis",
     "audioAccessDeniedDescription": "Autoriser l'accès aux fichiers audio depuis les paramètres de l'appareil pour parcourir les pistes.",
-    "audioAccessPermanentlyDeniedDescription": "Music Player a besoin d'accéder aux fichiers audio pour afficher les pistes.",
+    "audioAccessPermanentlyDeniedDescription": "Vert Music a besoin d'accéder aux fichiers audio pour afficher les pistes.",
     "openSettings": "Ouvrir les paramètres",
     "userEnabledAccess": "J'ai autorisé l'accès",
 

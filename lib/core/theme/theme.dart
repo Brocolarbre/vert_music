@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:music_player/core/theme/colors.dart';
+import 'package:vert_music/core/theme/colors.dart';
 
 abstract final class ApplicationTheme {
   static ThemeData light = _buildTheme(Brightness.light);

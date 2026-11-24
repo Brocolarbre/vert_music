@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:music_player/core/utils/file_writer.dart';
-import 'package:music_player/features/library/library/data/library_directory_mapper.dart';
-import 'package:music_player/features/library/library/domain/library_directory.dart';
+import 'package:vert_music/core/utils/file_writer.dart';
+import 'package:vert_music/features/library/library/data/library_directory_mapper.dart';
+import 'package:vert_music/features/library/library/domain/library_directory.dart';
 
 class LibraryRepositoryCacheDataSource {
   Future<Map<String, LibraryDirectory>> load(String path) async {

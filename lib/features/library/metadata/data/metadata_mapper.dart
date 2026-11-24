@@ -1,4 +1,4 @@
-import 'package:music_player/features/library/metadata/domain/metadata.dart';
+import 'package:vert_music/features/library/metadata/domain/metadata.dart';
 
 class MetadataMapper {
   static Map<String, dynamic> toJson(Metadata metadata) => {

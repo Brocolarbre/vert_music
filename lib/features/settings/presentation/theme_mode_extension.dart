@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/features/settings/domain/theme_mode.dart';
+import 'package:vert_music/features/settings/domain/theme_mode.dart';
 
 extension ThemeModeMapper on ApplicationThemeMode {
   ThemeMode toThemeMode() {

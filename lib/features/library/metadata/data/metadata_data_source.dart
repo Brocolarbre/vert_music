@@ -3,7 +3,7 @@ import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:audio_metadata_reader/audio_metadata_reader.dart';
-import 'package:music_player/features/library/metadata/domain/metadata.dart';
+import 'package:vert_music/features/library/metadata/domain/metadata.dart';
 import 'package:path/path.dart';
 
 class MetadataDataSource {

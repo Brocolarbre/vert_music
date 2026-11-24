@@ -1,4 +1,4 @@
-import 'package:music_player/features/library/loader/domain/track.dart';
+import 'package:vert_music/features/library/loader/domain/track.dart';
 
 enum PlayerProcessingState {
   idle,

@@ -1,4 +1,4 @@
-import 'package:music_player/features/library/library/domain/library_directory.dart';
+import 'package:vert_music/features/library/library/domain/library_directory.dart';
 
 class LibraryDirectoryMapper {
   static Map<String, dynamic> toJson(LibraryDirectory directory) => {

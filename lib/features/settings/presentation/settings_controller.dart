@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/core/utils/localization.dart';
-import 'package:music_player/features/settings/domain/collection_list_item_type.dart';
-import 'package:music_player/features/settings/domain/language.dart';
-import 'package:music_player/features/settings/domain/settings.dart';
-import 'package:music_player/features/settings/domain/settings_repository.dart';
-import 'package:music_player/features/settings/domain/theme_mode.dart';
+import 'package:vert_music/core/utils/localization.dart';
+import 'package:vert_music/features/settings/domain/collection_list_item_type.dart';
+import 'package:vert_music/features/settings/domain/language.dart';
+import 'package:vert_music/features/settings/domain/settings.dart';
+import 'package:vert_music/features/settings/domain/settings_repository.dart';
+import 'package:vert_music/features/settings/domain/theme_mode.dart';
 
 class SettingsController extends ChangeNotifier {
   final SettingsRepository _settingsRepository;

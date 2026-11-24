@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:music_player/core/utils/file_writer.dart';
-import 'package:music_player/features/library/metadata/data/metadata_mapper.dart';
-import 'package:music_player/features/library/metadata/domain/metadata.dart';
+import 'package:vert_music/core/utils/file_writer.dart';
+import 'package:vert_music/features/library/metadata/data/metadata_mapper.dart';
+import 'package:vert_music/features/library/metadata/domain/metadata.dart';
 
 class MetadataCacheDataSource {
   Future<Map<String, Metadata>> load(String path) async {

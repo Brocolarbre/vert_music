@@ -1,9 +1,9 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
-import 'package:music_player/features/library/loader/domain/track.dart';
-import 'package:music_player/features/library/metadata/domain/metadata_repository.dart';
-import 'package:music_player/features/player/domain/player_service.dart';
-import 'package:music_player/features/player/presentation/controllers/player_controller.dart';
+import 'package:vert_music/features/library/loader/domain/track.dart';
+import 'package:vert_music/features/library/metadata/domain/metadata_repository.dart';
+import 'package:vert_music/features/player/domain/player_service.dart';
+import 'package:vert_music/features/player/presentation/controllers/player_controller.dart';
 
 class AudioHandler extends BaseAudioHandler {
   final PlayerController playerController;
@@ -21,8 +21,8 @@ class AudioHandler extends BaseAudioHandler {
     return AudioService.init(
       builder: () => AudioHandler(controller, metadataRepository),
       config: AudioServiceConfig(
-        androidNotificationChannelId: 'music_player',
-        androidNotificationChannelName: 'Music player',
+        androidNotificationChannelId: 'vert_music',
+        androidNotificationChannelName: 'Vert Music',
         androidNotificationOngoing: true,
       ),
     );

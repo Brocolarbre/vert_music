@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/core/theme/colors.dart';
+import 'package:vert_music/core/theme/colors.dart';
 
 class PlaybackControls extends StatelessWidget {
   final VoidCallback onPreviousTrack;

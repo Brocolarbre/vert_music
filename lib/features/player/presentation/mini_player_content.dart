@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/features/library/loader/domain/track.dart';
-import 'package:music_player/features/player/presentation/playback_controls.dart';
-import 'package:music_player/features/player/presentation/controllers/player_controller.dart';
-import 'package:music_player/core/theme/colors.dart';
-import 'package:music_player/core/theme/dimensions.dart';
-import 'package:music_player/localization/localization.g.dart';
+import 'package:vert_music/features/library/loader/domain/track.dart';
+import 'package:vert_music/features/player/presentation/playback_controls.dart';
+import 'package:vert_music/features/player/presentation/controllers/player_controller.dart';
+import 'package:vert_music/core/theme/colors.dart';
+import 'package:vert_music/core/theme/dimensions.dart';
+import 'package:vert_music/localization/localization.g.dart';
 import 'package:provider/provider.dart';
 
 class MiniPlayerContent extends StatelessWidget {

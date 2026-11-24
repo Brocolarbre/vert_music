@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/features/browser/presentation/pagination/infinite_scroll_handler.dart';
-import 'package:music_player/features/browser/presentation/pagination/track_batch_loader.dart';
-import 'package:music_player/features/library/loader/domain/loader_service.dart';
-import 'package:music_player/features/library/loader/domain/track.dart';
+import 'package:vert_music/features/browser/presentation/pagination/infinite_scroll_handler.dart';
+import 'package:vert_music/features/browser/presentation/pagination/track_batch_loader.dart';
+import 'package:vert_music/features/library/loader/domain/loader_service.dart';
+import 'package:vert_music/features/library/loader/domain/track.dart';
 
 class PagedTrackListController extends ChangeNotifier {
   final LoaderService loaderService;

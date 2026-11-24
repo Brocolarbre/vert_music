@@ -1,5 +1,5 @@
-import 'package:music_player/features/library/metadata/domain/metadata.dart';
-import 'package:music_player/features/tags/domain/tag.dart';
+import 'package:vert_music/features/library/metadata/domain/metadata.dart';
+import 'package:vert_music/features/tags/domain/tag.dart';
 
 class Track {
   final String path;

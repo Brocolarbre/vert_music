@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:music_player/features/browser/presentation/pagination/paged_track_list_controller.dart';
-import 'package:music_player/features/settings/presentation/settings_controller.dart';
-import 'package:music_player/features/library/loader/domain/track.dart';
-import 'package:music_player/features/library/loader/domain/loader_service.dart';
+import 'package:vert_music/features/browser/presentation/pagination/paged_track_list_controller.dart';
+import 'package:vert_music/features/settings/presentation/settings_controller.dart';
+import 'package:vert_music/features/library/loader/domain/track.dart';
+import 'package:vert_music/features/library/loader/domain/loader_service.dart';
 import 'package:path/path.dart' as p;
 
 class SearchPageController extends ChangeNotifier {

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/features/browser/domain/collection_view_type.dart';
-import 'package:music_player/features/settings/domain/collection_list_item_type.dart';
-import 'package:music_player/features/browser/presentation/item/collection_item_data.dart';
-import 'package:music_player/features/browser/domain/collection_sorting.dart';
-import 'package:music_player/features/browser/presentation/collection/collection_grid_view.dart';
-import 'package:music_player/features/browser/presentation/collection/collection_list_view.dart';
-import 'package:music_player/core/theme/dimensions.dart';
+import 'package:vert_music/features/browser/domain/collection_view_type.dart';
+import 'package:vert_music/features/settings/domain/collection_list_item_type.dart';
+import 'package:vert_music/features/browser/presentation/item/collection_item_data.dart';
+import 'package:vert_music/features/browser/domain/collection_sorting.dart';
+import 'package:vert_music/features/browser/presentation/collection/collection_grid_view.dart';
+import 'package:vert_music/features/browser/presentation/collection/collection_list_view.dart';
+import 'package:vert_music/core/theme/dimensions.dart';
 
 class CollectionSection<T> extends StatefulWidget {
   final List<T> collections;

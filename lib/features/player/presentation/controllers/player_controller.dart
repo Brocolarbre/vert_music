@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:music_player/features/favorites/presentation/favorites_controller.dart';
-import 'package:music_player/features/library/loader/domain/track.dart';
-import 'package:music_player/features/player/domain/track_list.dart';
-import 'package:music_player/features/player/domain/player_service.dart';
+import 'package:vert_music/features/favorites/presentation/favorites_controller.dart';
+import 'package:vert_music/features/library/loader/domain/track.dart';
+import 'package:vert_music/features/player/domain/track_list.dart';
+import 'package:vert_music/features/player/domain/player_service.dart';
 
 class PlayerController extends ChangeNotifier {
   final PlayerService _playerService;

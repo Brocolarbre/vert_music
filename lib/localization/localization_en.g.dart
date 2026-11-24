@@ -103,8 +103,8 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// en: 'Allow audio access in the device settings to browse tracks.'
 	String get audioAccessDeniedDescription => 'Allow audio access in the device settings to browse tracks.';
 
-	/// en: 'Music Player needs access to audio files to display tracks.'
-	String get audioAccessPermanentlyDeniedDescription => 'Music Player needs access to audio files to display tracks.';
+	/// en: 'Vert Music needs access to audio files to display tracks.'
+	String get audioAccessPermanentlyDeniedDescription => 'Vert Music needs access to audio files to display tracks.';
 
 	/// en: 'Open settings'
 	String get openSettings => 'Open settings';
@@ -260,7 +260,7 @@ extension on Translations {
 			'searchEmptyResult' => 'No matching tracks found.',
 			'audioAccessRequired' => 'Audio access required',
 			'audioAccessDeniedDescription' => 'Allow audio access in the device settings to browse tracks.',
-			'audioAccessPermanentlyDeniedDescription' => 'Music Player needs access to audio files to display tracks.',
+			'audioAccessPermanentlyDeniedDescription' => 'Vert Music needs access to audio files to display tracks.',
 			'openSettings' => 'Open settings',
 			'userEnabledAccess' => 'I have enabled access',
 			'sortingAlphabeticalAscending' => 'Name (A-Z)',

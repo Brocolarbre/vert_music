@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
-import 'package:music_player/core/theme/dimensions.dart';
-import 'package:music_player/localization/localization.g.dart';
+import 'package:vert_music/core/theme/dimensions.dart';
+import 'package:vert_music/localization/localization.g.dart';
 
 class LabelEditor extends StatefulWidget {
   final Future<bool> Function(String name, Color color) onConfirm;

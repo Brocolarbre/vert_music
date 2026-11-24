@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/features/library/loader/domain/track.dart';
-import 'package:music_player/features/browser/presentation/item/track_menu_action.dart';
-import 'package:music_player/features/browser/presentation/item/track_item.dart';
-import 'package:music_player/features/player/domain/track_list.dart';
+import 'package:vert_music/features/library/loader/domain/track.dart';
+import 'package:vert_music/features/browser/presentation/item/track_menu_action.dart';
+import 'package:vert_music/features/browser/presentation/item/track_item.dart';
+import 'package:vert_music/features/player/domain/track_list.dart';
 
 class TrackListView extends StatelessWidget {
   final List<Track> tracks;

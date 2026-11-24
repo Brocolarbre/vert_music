@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:music_player/features/library/library/data/library_repository_cache_data_source.dart';
-import 'package:music_player/features/library/library/data/library_repository_data_source.dart';
-import 'package:music_player/features/library/library/domain/library_directory.dart';
-import 'package:music_player/features/library/library/domain/library_repository.dart';
-import 'package:music_player/core/utils/cache.dart';
+import 'package:vert_music/features/library/library/data/library_repository_cache_data_source.dart';
+import 'package:vert_music/features/library/library/data/library_repository_data_source.dart';
+import 'package:vert_music/features/library/library/domain/library_directory.dart';
+import 'package:vert_music/features/library/library/domain/library_repository.dart';
+import 'package:vert_music/core/utils/cache.dart';
 
 class LibraryRepositoryImpl implements LibraryRepository {
   static const Duration _saveDebounce = Duration(milliseconds: 400);

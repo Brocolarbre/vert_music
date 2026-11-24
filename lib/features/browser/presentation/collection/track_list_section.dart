@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/features/settings/presentation/settings_controller.dart';
-import 'package:music_player/features/library/loader/domain/track.dart';
-import 'package:music_player/features/library/loader/domain/loader_service.dart';
-import 'package:music_player/features/browser/presentation/item/track_menu_action.dart';
-import 'package:music_player/features/browser/domain/track_sorting.dart';
-import 'package:music_player/features/browser/presentation/collection/track_list_view.dart';
-import 'package:music_player/features/browser/presentation/search_page.dart';
-import 'package:music_player/features/browser/presentation/controllers/search_page_controller.dart';
-import 'package:music_player/features/player/domain/track_list.dart';
-import 'package:music_player/core/theme/dimensions.dart';
-import 'package:music_player/localization/localization.g.dart';
+import 'package:vert_music/features/settings/presentation/settings_controller.dart';
+import 'package:vert_music/features/library/loader/domain/track.dart';
+import 'package:vert_music/features/library/loader/domain/loader_service.dart';
+import 'package:vert_music/features/browser/presentation/item/track_menu_action.dart';
+import 'package:vert_music/features/browser/domain/track_sorting.dart';
+import 'package:vert_music/features/browser/presentation/collection/track_list_view.dart';
+import 'package:vert_music/features/browser/presentation/search_page.dart';
+import 'package:vert_music/features/browser/presentation/controllers/search_page_controller.dart';
+import 'package:vert_music/features/player/domain/track_list.dart';
+import 'package:vert_music/core/theme/dimensions.dart';
+import 'package:vert_music/localization/localization.g.dart';
 import 'package:provider/provider.dart';
 
 class TrackListSection extends StatefulWidget {

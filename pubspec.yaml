@@ -1,4 +1,4 @@
-name: music_player
+name: vert_music
 description: "A music player with a tag system"
 publish_to: 'none'
 version: 0.1.0+1

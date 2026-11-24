@@ -1,10 +1,10 @@
 import 'dart:io';
 
-import 'package:music_player/application/dependency_container.dart';
-import 'package:music_player/features/playlists/domain/playlist.dart';
-import 'package:music_player/features/dynamic_playlists/domain/tag_filter.dart';
-import 'package:music_player/features/dynamic_playlists/domain/dynamic_playlist.dart';
-import 'package:music_player/features/tags/domain/tag.dart';
+import 'package:vert_music/application/dependency_container.dart';
+import 'package:vert_music/features/playlists/domain/playlist.dart';
+import 'package:vert_music/features/dynamic_playlists/domain/tag_filter.dart';
+import 'package:vert_music/features/dynamic_playlists/domain/dynamic_playlist.dart';
+import 'package:vert_music/features/tags/domain/tag.dart';
 import 'package:path_provider/path_provider.dart';
 
 abstract final class TestUtils {

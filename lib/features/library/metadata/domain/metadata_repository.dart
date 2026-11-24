@@ -1,4 +1,4 @@
-import 'package:music_player/features/library/metadata/domain/metadata.dart';
+import 'package:vert_music/features/library/metadata/domain/metadata.dart';
 
 abstract class MetadataRepository {
   Future<Metadata> getMetadata(String track);

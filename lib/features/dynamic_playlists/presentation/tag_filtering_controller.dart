@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/features/browser/presentation/pagination/paged_track_list_controller.dart';
-import 'package:music_player/features/settings/presentation/settings_controller.dart';
-import 'package:music_player/features/dynamic_playlists/domain/tag_filter.dart';
-import 'package:music_player/features/library/loader/domain/track.dart';
-import 'package:music_player/features/library/loader/domain/loader_service.dart';
-import 'package:music_player/features/tags/domain/tag.dart';
+import 'package:vert_music/features/browser/presentation/pagination/paged_track_list_controller.dart';
+import 'package:vert_music/features/settings/presentation/settings_controller.dart';
+import 'package:vert_music/features/dynamic_playlists/domain/tag_filter.dart';
+import 'package:vert_music/features/library/loader/domain/track.dart';
+import 'package:vert_music/features/library/loader/domain/loader_service.dart';
+import 'package:vert_music/features/tags/domain/tag.dart';
 
 class TagFilteringController extends ChangeNotifier {
   late final PagedTrackListController pagedTrackListController;

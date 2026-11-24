@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/features/library/loader/domain/track.dart';
-import 'package:music_player/features/tags/domain/tag.dart';
-import 'package:music_player/features/tags/domain/tag_repository.dart';
-import 'package:music_player/shared/widgets/tag_selection_view.dart';
-import 'package:music_player/core/theme/dimensions.dart';
-import 'package:music_player/localization/localization.g.dart';
+import 'package:vert_music/features/library/loader/domain/track.dart';
+import 'package:vert_music/features/tags/domain/tag.dart';
+import 'package:vert_music/features/tags/domain/tag_repository.dart';
+import 'package:vert_music/shared/widgets/tag_selection_view.dart';
+import 'package:vert_music/core/theme/dimensions.dart';
+import 'package:vert_music/localization/localization.g.dart';
 import 'package:provider/provider.dart';
 
 class EditTrackTagsPage extends StatefulWidget {

@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/features/favorites/presentation/favorites_controller.dart';
-import 'package:music_player/features/favorites/presentation/favorites_page.dart';
-import 'package:music_player/features/favorites/presentation/favorites_page_controller.dart';
-import 'package:music_player/features/folders/presentation/folders_page.dart';
-import 'package:music_player/features/library/loader/domain/loader_service.dart';
-import 'package:music_player/features/playlists/presentation/playlists_page.dart';
-import 'package:music_player/features/settings/presentation/settings_controller.dart';
-import 'package:music_player/features/settings/presentation/settings_page.dart';
-import 'package:music_player/features/dynamic_playlists/presentation/dynamic_playlists_page.dart';
-import 'package:music_player/features/tags/domain/tag_repository.dart';
-import 'package:music_player/features/tags/presentation/tags_page.dart';
-import 'package:music_player/features/tags/presentation/tags_page_controller.dart';
-import 'package:music_player/features/tracks/presentation/tracks_page.dart';
-import 'package:music_player/localization/localization.g.dart';
+import 'package:vert_music/features/favorites/presentation/favorites_controller.dart';
+import 'package:vert_music/features/favorites/presentation/favorites_page.dart';
+import 'package:vert_music/features/favorites/presentation/favorites_page_controller.dart';
+import 'package:vert_music/features/folders/presentation/folders_page.dart';
+import 'package:vert_music/features/library/loader/domain/loader_service.dart';
+import 'package:vert_music/features/playlists/presentation/playlists_page.dart';
+import 'package:vert_music/features/settings/presentation/settings_controller.dart';
+import 'package:vert_music/features/settings/presentation/settings_page.dart';
+import 'package:vert_music/features/dynamic_playlists/presentation/dynamic_playlists_page.dart';
+import 'package:vert_music/features/tags/domain/tag_repository.dart';
+import 'package:vert_music/features/tags/presentation/tags_page.dart';
+import 'package:vert_music/features/tags/presentation/tags_page_controller.dart';
+import 'package:vert_music/features/tracks/presentation/tracks_page.dart';
+import 'package:vert_music/localization/localization.g.dart';
 import 'package:provider/provider.dart';
 
 class HomePage extends StatelessWidget {
@@ -29,7 +29,10 @@ class HomePage extends StatelessWidget {
           title: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Music player'),
+              Text(
+                'Vert Music',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
               IconButton(
                 onPressed: () {
                   Navigator.of(context, rootNavigator: true).push(

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/features/library/loader/domain/track.dart';
+import 'package:vert_music/features/library/loader/domain/track.dart';
 
 class TrackMenuAction {
   final String label;

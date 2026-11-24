@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/features/player/presentation/artwork/artwork.dart';
+import 'package:vert_music/features/player/presentation/artwork/artwork.dart';
 
 class SwipeableArtwork extends StatefulWidget {
   final String track;

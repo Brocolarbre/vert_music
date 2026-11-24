@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/features/settings/domain/language.dart';
-import 'package:music_player/features/settings/presentation/settings_controller.dart';
-import 'package:music_player/features/settings/domain/theme_mode.dart';
-import 'package:music_player/core/theme/colors.dart';
-import 'package:music_player/core/theme/dimensions.dart';
-import 'package:music_player/localization/localization.g.dart';
+import 'package:vert_music/features/settings/domain/language.dart';
+import 'package:vert_music/features/settings/presentation/settings_controller.dart';
+import 'package:vert_music/features/settings/domain/theme_mode.dart';
+import 'package:vert_music/core/theme/colors.dart';
+import 'package:vert_music/core/theme/dimensions.dart';
+import 'package:vert_music/localization/localization.g.dart';
 import 'package:provider/provider.dart';
 
 class SettingsPage extends StatefulWidget {

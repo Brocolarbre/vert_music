@@ -1,4 +1,4 @@
-import 'package:music_player/features/settings/domain/settings.dart';
+import 'package:vert_music/features/settings/domain/settings.dart';
 
 abstract class SettingsRepository {
   Future<Settings> getSettings();

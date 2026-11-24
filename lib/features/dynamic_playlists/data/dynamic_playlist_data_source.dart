@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:music_player/core/utils/file_reader.dart';
-import 'package:music_player/core/utils/file_writer.dart';
-import 'package:music_player/features/dynamic_playlists/data/dynamic_playlist_mapper.dart';
-import 'package:music_player/features/dynamic_playlists/domain/dynamic_playlist.dart';
+import 'package:vert_music/core/utils/file_reader.dart';
+import 'package:vert_music/core/utils/file_writer.dart';
+import 'package:vert_music/features/dynamic_playlists/data/dynamic_playlist_mapper.dart';
+import 'package:vert_music/features/dynamic_playlists/domain/dynamic_playlist.dart';
 
 class DynamicPlaylistDataSource {
   Future<Set<DynamicPlaylist>> load(String path) async {

@@ -1,6 +1,6 @@
-import 'package:music_player/features/dynamic_playlists/data/dynamic_playlist_data_source.dart';
-import 'package:music_player/features/dynamic_playlists/domain/dynamic_playlist.dart';
-import 'package:music_player/features/dynamic_playlists/domain/dynamic_playlist_repository.dart';
+import 'package:vert_music/features/dynamic_playlists/data/dynamic_playlist_data_source.dart';
+import 'package:vert_music/features/dynamic_playlists/domain/dynamic_playlist.dart';
+import 'package:vert_music/features/dynamic_playlists/domain/dynamic_playlist_repository.dart';
 
 class DynamicPlaylistRepositoryImpl implements DynamicPlaylistRepository {
   final String path;

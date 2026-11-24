@@ -1,8 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:music_player/features/library/metadata/domain/metadata_repository.dart';
-import 'package:music_player/features/player/presentation/artwork/artwork_memory_cache.dart';
+import 'package:vert_music/features/library/metadata/domain/metadata_repository.dart';
+import 'package:vert_music/features/player/presentation/artwork/artwork_memory_cache.dart';
 import 'package:provider/provider.dart';
 
 class Artwork extends StatefulWidget {

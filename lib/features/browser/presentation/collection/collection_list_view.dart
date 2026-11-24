@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:music_player/features/settings/domain/collection_list_item_type.dart';
-import 'package:music_player/features/browser/presentation/item/collection_item_data.dart';
-import 'package:music_player/features/browser/presentation/item/horizontal_item.dart';
-import 'package:music_player/features/browser/presentation/item/vertical_item.dart';
-import 'package:music_player/core/theme/dimensions.dart';
+import 'package:vert_music/features/settings/domain/collection_list_item_type.dart';
+import 'package:vert_music/features/browser/presentation/item/collection_item_data.dart';
+import 'package:vert_music/features/browser/presentation/item/horizontal_item.dart';
+import 'package:vert_music/features/browser/presentation/item/vertical_item.dart';
+import 'package:vert_music/core/theme/dimensions.dart';
 
 class CollectionListView extends StatelessWidget {
   final List<CollectionItemData> collections;

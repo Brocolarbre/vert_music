@@ -1,7 +1,7 @@
-import 'package:music_player/features/library/loader/domain/track.dart';
-import 'package:music_player/features/library/loader/domain/loader_service.dart';
-import 'package:music_player/features/library/metadata/domain/metadata_repository.dart';
-import 'package:music_player/features/tags/domain/tag_repository.dart';
+import 'package:vert_music/features/library/loader/domain/track.dart';
+import 'package:vert_music/features/library/loader/domain/loader_service.dart';
+import 'package:vert_music/features/library/metadata/domain/metadata_repository.dart';
+import 'package:vert_music/features/tags/domain/tag_repository.dart';
 
 class LoaderServiceImpl implements LoaderService {
   final MetadataRepository metadataRepository;

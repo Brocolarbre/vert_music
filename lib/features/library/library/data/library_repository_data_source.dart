@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:music_player/features/library/library/domain/library_directory.dart';
+import 'package:vert_music/features/library/library/domain/library_directory.dart';
 import 'package:path/path.dart' as p;
 
 class LibraryRepositoryDataSource {

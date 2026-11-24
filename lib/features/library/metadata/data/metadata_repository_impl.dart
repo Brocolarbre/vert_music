@@ -3,12 +3,12 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:music_player/features/library/metadata/data/artwork_cache_data_source.dart';
-import 'package:music_player/features/library/metadata/data/metadata_cache_data_source.dart';
-import 'package:music_player/features/library/metadata/data/metadata_data_source.dart';
-import 'package:music_player/features/library/metadata/domain/metadata.dart';
-import 'package:music_player/features/library/metadata/domain/metadata_repository.dart';
-import 'package:music_player/core/utils/cache.dart';
+import 'package:vert_music/features/library/metadata/data/artwork_cache_data_source.dart';
+import 'package:vert_music/features/library/metadata/data/metadata_cache_data_source.dart';
+import 'package:vert_music/features/library/metadata/data/metadata_data_source.dart';
+import 'package:vert_music/features/library/metadata/domain/metadata.dart';
+import 'package:vert_music/features/library/metadata/domain/metadata_repository.dart';
+import 'package:vert_music/core/utils/cache.dart';
 import 'package:path/path.dart' as p;
 
 class MetadataRepositoryImpl implements MetadataRepository {

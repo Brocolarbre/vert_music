@@ -1,5 +1,5 @@
-import 'package:music_player/features/library/permission/domain/permission_denied_exception.dart';
-import 'package:music_player/features/library/permission/domain/permission_service.dart';
+import 'package:vert_music/features/library/permission/domain/permission_denied_exception.dart';
+import 'package:vert_music/features/library/permission/domain/permission_service.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class PermissionServiceImpl implements PermissionService {

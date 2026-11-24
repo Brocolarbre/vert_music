@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:music_player/core/utils/file_reader.dart';
-import 'package:music_player/core/utils/file_writer.dart';
-import 'package:music_player/features/tags/domain/tag.dart';
+import 'package:vert_music/core/utils/file_reader.dart';
+import 'package:vert_music/core/utils/file_writer.dart';
+import 'package:vert_music/features/tags/domain/tag.dart';
 
 class TagDataSource {
   Future<Map<String, Tag>> loadTags(String path) async {
