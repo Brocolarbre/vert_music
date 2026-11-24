@@ -7,7 +7,7 @@ import 'package:music_player/features/favorites/presentation/favorites_controlle
 import 'package:music_player/features/library/loader/domain/loader_service.dart';
 import 'package:music_player/features/browser/presentation/pagination/infinite_scroll_handler.dart';
 import 'package:music_player/features/browser/presentation/pagination/track_batch_loader.dart';
-import 'package:music_player/i18n/strings.g.dart';
+import 'package:music_player/localization/localization.g.dart';
 
 class FavoritesPageController extends ChangeNotifier {
   final FavoritesController favoritesController;

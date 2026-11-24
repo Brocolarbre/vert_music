@@ -3,7 +3,7 @@ import 'package:music_player/features/settings/presentation/settings_controller.
 import 'package:music_player/features/settings/domain/theme_mode.dart';
 import 'package:music_player/core/theme/colors.dart';
 import 'package:music_player/core/theme/dimensions.dart';
-import 'package:music_player/i18n/strings.g.dart';
+import 'package:music_player/localization/localization.g.dart';
 import 'package:provider/provider.dart';
 
 class SettingsPage extends StatefulWidget {

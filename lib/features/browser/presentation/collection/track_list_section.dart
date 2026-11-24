@@ -9,7 +9,7 @@ import 'package:music_player/features/browser/presentation/search_page.dart';
 import 'package:music_player/features/browser/presentation/controllers/search_page_controller.dart';
 import 'package:music_player/features/player/domain/track_list.dart';
 import 'package:music_player/core/theme/dimensions.dart';
-import 'package:music_player/i18n/strings.g.dart';
+import 'package:music_player/localization/localization.g.dart';
 import 'package:provider/provider.dart';
 
 class TrackListSection extends StatefulWidget {

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:music_player/features/tags/domain/tag.dart';
 import 'package:music_player/shared/widgets/tag_item.dart';
 import 'package:music_player/core/theme/dimensions.dart';
-import 'package:music_player/i18n/strings.g.dart';
+import 'package:music_player/localization/localization.g.dart';
 
 class TagSelectionView extends StatelessWidget {
   final Set<Tag> tags;

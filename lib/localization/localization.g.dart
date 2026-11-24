@@ -1,12 +1,12 @@
 /// Generated file. Do not edit.
 ///
-/// Source: lib/i18n
+/// Source: lib/localization
 /// To regenerate, run: `dart run slang`
 ///
 /// Locales: 2
 /// Strings: 126 (63 per locale)
 ///
-/// Built on 2026-11-24 at 13:16 UTC
+/// Built on 2026-11-24 at 13:38 UTC
 
 // coverage:ignore-file
 // ignore_for_file: type=lint, unused_import
@@ -18,8 +18,8 @@ import 'package:slang/generated.dart';
 import 'package:slang_flutter/slang_flutter.dart';
 export 'package:slang_flutter/slang_flutter.dart';
 
-import 'strings_fr.g.dart' deferred as l_fr;
-part 'strings_en.g.dart';
+import 'localization_fr.g.dart' deferred as l_fr;
+part 'localization_en.g.dart';
 
 /// Supported locales.
 ///

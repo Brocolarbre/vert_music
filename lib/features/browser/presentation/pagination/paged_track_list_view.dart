@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:music_player/core/theme/dimensions.dart';
 import 'package:music_player/features/browser/presentation/pagination/paged_track_list_controller.dart';
-import 'package:music_player/i18n/strings.g.dart';
+import 'package:music_player/localization/localization.g.dart';
 
 class PagedTrackListView extends StatelessWidget {
   final PagedTrackListController controller;

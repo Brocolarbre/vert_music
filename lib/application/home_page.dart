@@ -12,7 +12,7 @@ import 'package:music_player/features/tags/domain/tag_repository.dart';
 import 'package:music_player/features/tags/presentation/tags_page.dart';
 import 'package:music_player/features/tags/presentation/tags_page_controller.dart';
 import 'package:music_player/features/tracks/presentation/tracks_page.dart';
-import 'package:music_player/i18n/strings.g.dart';
+import 'package:music_player/localization/localization.g.dart';
 import 'package:provider/provider.dart';
 
 class HomePage extends StatelessWidget {

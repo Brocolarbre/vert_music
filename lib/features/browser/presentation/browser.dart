@@ -19,7 +19,7 @@ import 'package:music_player/features/player/domain/track_list.dart';
 import 'package:music_player/features/browser/presentation/permission_denied_view.dart';
 import 'package:music_player/core/theme/colors.dart';
 import 'package:music_player/core/theme/dimensions.dart';
-import 'package:music_player/i18n/strings.g.dart';
+import 'package:music_player/localization/localization.g.dart';
 import 'package:path/path.dart' as p;
 import 'package:provider/provider.dart';
 

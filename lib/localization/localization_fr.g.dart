@@ -5,10 +5,10 @@
 // ignore_for_file: type=lint, unused_import
 // dart format off
 
+import 'localization.g.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 import 'package:slang/generated.dart';
-import 'strings.g.dart';
 
 // Path: <root>
 class TranslationsFr with BaseTranslations<AppLocale, Translations> implements Translations {

@@ -3,7 +3,7 @@ import 'package:music_player/features/browser/domain/track_browser_mode.dart';
 import 'package:music_player/features/browser/domain/track_sorting.dart';
 import 'package:music_player/features/browser/presentation/browser.dart';
 import 'package:music_player/core/theme/dimensions.dart';
-import 'package:music_player/i18n/strings.g.dart';
+import 'package:music_player/localization/localization.g.dart';
 
 class TrackSelector extends StatefulWidget {
   final String path;

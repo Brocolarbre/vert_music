@@ -17,7 +17,7 @@ import 'package:music_player/features/browser/presentation/track_selector.dart';
 import 'package:music_player/shared/widgets/label_editor.dart';
 import 'package:music_player/core/theme/dimensions.dart';
 import 'package:music_player/core/utils/color_converter.dart';
-import 'package:music_player/i18n/strings.g.dart';
+import 'package:music_player/localization/localization.g.dart';
 import 'package:provider/provider.dart';
 
 class PlaylistsPage extends StatelessWidget {

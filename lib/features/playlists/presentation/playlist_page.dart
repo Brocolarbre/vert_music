@@ -8,7 +8,7 @@ import 'package:music_player/features/browser/presentation/pagination/track_batc
 import 'package:music_player/features/browser/presentation/collection/track_list_section.dart';
 import 'package:music_player/features/player/presentation/overlay/player_context_extension.dart';
 import 'package:music_player/core/theme/dimensions.dart';
-import 'package:music_player/i18n/strings.g.dart';
+import 'package:music_player/localization/localization.g.dart';
 import 'package:provider/provider.dart';
 
 class PlaylistPage extends StatefulWidget {

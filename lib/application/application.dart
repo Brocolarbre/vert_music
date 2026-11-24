@@ -17,7 +17,7 @@ import 'package:music_player/features/settings/presentation/settings_controller.
 import 'package:music_player/features/settings/presentation/theme_mode_extension.dart';
 import 'package:music_player/features/dynamic_playlists/domain/dynamic_playlist_repository.dart';
 import 'package:music_player/features/tags/domain/tag_repository.dart';
-import 'package:music_player/i18n/strings.g.dart';
+import 'package:music_player/localization/localization.g.dart';
 import 'package:provider/provider.dart';
 
 class Application extends StatelessWidget {

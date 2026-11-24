@@ -1,0 +1,5 @@
+base_locale: en
+input_file_pattern: .json
+input_directory: lib/localization
+output_directory: lib/localization
+output_file_name: localization.g.dart
