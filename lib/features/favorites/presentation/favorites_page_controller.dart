@@ -77,13 +77,13 @@ class FavoritesPageController extends ChangeNotifier {
   }
 
   void _onFavoritesChanged() {
-    if (_isInitializing) return;
-
     final newFavorites = favoritesController.favorites;
 
     if (setEquals(_knownFavorites, newFavorites)) return;
 
     _knownFavorites = newFavorites;
+
+    if (_isInitializing) return;
 
     unawaited(_reloadFavorites());
   }

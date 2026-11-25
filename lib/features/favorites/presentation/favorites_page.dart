@@ -43,8 +43,8 @@ class _FavoritesPageState extends State<FavoritesPage> with AutomaticKeepAliveCl
                     TrackMenuAction(
                       label: t.removeFromFavorites,
                       icon: Icons.favorite,
-                      onSelected: () {
-                        controller.favoritesController.setFavorite(track.path, false);
+                      onSelected: () async {
+                        await controller.favoritesController.setFavorite(track.path, false);
                       },
                     ),
                   ],

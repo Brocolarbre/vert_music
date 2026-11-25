@@ -30,7 +30,7 @@ class FavoritesController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _favorites = await _favoriteRepository.getFavorites();
+      _favorites = Set<String>.from(await _favoriteRepository.getFavorites());
       _isInitialized = true;
     } catch (error) {
       _error = error;
