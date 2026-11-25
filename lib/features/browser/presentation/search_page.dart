@@ -19,14 +19,12 @@ class _SearchPageState extends State<SearchPage> {
   @override
   void initState() {
     super.initState();
-    
     _textController = TextEditingController();
   }
 
   @override
   void dispose() {
     _textController.dispose();
-
     super.dispose();
   }
 
@@ -40,50 +38,45 @@ class _SearchPageState extends State<SearchPage> {
         title: Text(t.search),
       ),
       body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.all(ApplicationDimensions.spacingMedium),
-                child: TextField(
-                  controller: _textController,
-                  decoration: InputDecoration(
-                    hintText: t.search,
-                    prefixIcon: const Icon(Icons.search),
-                    suffixIcon: _textController.text.isNotEmpty
-                      ? IconButton(
-                          icon: const Icon(Icons.clear),
-                          onPressed: () {
-                            _textController.clear();
-                            _onSearchChanged('');
-                          },
-                        )
-                      : null,
-                    border: const OutlineInputBorder(),
-                  ),
-                  onChanged: _onSearchChanged,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(ApplicationDimensions.spacingMedium),
+              child: TextField(
+                controller: _textController,
+                decoration: InputDecoration(
+                  hintText: t.search,
+                  prefixIcon: const Icon(Icons.search),
+                  suffixIcon: _textController.text.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.clear),
+                        onPressed: () {
+                          _textController.clear();
+                          _onSearchChanged('');
+                        },
+                      )
+                    : null,
+                  border: const OutlineInputBorder(),
                 ),
+                onChanged: _onSearchChanged,
               ),
             ),
-            if (_textController.text.trim().isEmpty)
-              SliverFillRemaining(
-                hasScrollBody: false,
-                child: Center(
-                  child: Text(t.searchHint),
-                ),
-              )
-            else ...[
-              PagedTrackListView(
-                controller: searchPageController.pagedTrackListController,
-                builder: (context) {
-                  return TrackListView(
-                    tracks: searchPageController.tracks,
-                  );
-                },
-                emptyMessage: t.searchEmptyResult,
-                retryButtonText: t.retry,
-              ),
-            ]
+            Expanded(
+              child: _textController.text.trim().isEmpty
+                ? Center(
+                    child: Text(t.searchHint),
+                  )
+                : PagedTrackListView(
+                    controller: searchPageController.pagedTrackListController,
+                    builder: (context) {
+                      return TrackListView(
+                        tracks: searchPageController.tracks,
+                      );
+                    },
+                    emptyMessage: t.searchEmptyResult,
+                    retryButtonText: t.retry,
+                  ),
+            ),
           ],
         ),
       ),
