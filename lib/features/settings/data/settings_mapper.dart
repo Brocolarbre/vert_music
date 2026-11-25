@@ -8,7 +8,7 @@ class SettingsMapper {
     'theme_mode': settings.themeMode.name,
     'language': settings.language.name,
     'load_batch_size': settings.loadBatchSize,
-    'maximum_artwork_size': settings.maximimArtworkSize,
+    'maximum_artwork_size': settings.maximumArtworkSize,
     'playlists_items_per_row': settings.playlistsPageItemsPerRow,
     'collection_list_item_type': settings.collectionListItemType.name,
   };
@@ -17,7 +17,7 @@ class SettingsMapper {
     themeMode: jsonToThemeMode(json['theme_mode'] as String?),
     language: jsonToLanguage(json['language'] as String?),
     loadBatchSize: jsonToLoadBatchSize(json['load_batch_size'] as int?),
-    maximimArtworkSize: jsonToMaximumArtworkSize(json['maximum_artwork_size'] as int?),
+    maximumArtworkSize: jsonToMaximumArtworkSize(json['maximum_artwork_size'] as int?),
     playlistsPageItemsPerRow: jsonToPlaylistsPageItemsPerRow(json['playlists_items_per_row'] as int?),
     collectionListItemType: jsonToCollectionListItemType(json['collection_list_item_type'] as String?),
   );
@@ -41,7 +41,7 @@ class SettingsMapper {
   }
 
   static int jsonToMaximumArtworkSize(int? value) {
-    return value != null && value >= 32 ? value : Settings.defaultMaximimArtworkSize;
+    return value != null && value >= 32 ? value : Settings.defaultMaximumArtworkSize;
   }
 
   static int jsonToPlaylistsPageItemsPerRow(int? value) {

@@ -6,14 +6,14 @@ class Settings {
   static const ApplicationThemeMode defaultThemeMode = ApplicationThemeMode.system;
   static const Language defaultLanguage = Language.system;
   static const int defaultLoadBatchSize = 16;
-  static const int defaultMaximimArtworkSize = 512;
+  static const int defaultMaximumArtworkSize = 512;
   static const int defaultPlaylistsPageItemsPerRow = 3;
   static const CollectionListItemType defaultCollectionListItemType = CollectionListItemType.vertical;
 
   final ApplicationThemeMode themeMode;
   final Language language;
   final int loadBatchSize;
-  final int maximimArtworkSize;
+  final int maximumArtworkSize;
   final int playlistsPageItemsPerRow;
   final CollectionListItemType collectionListItemType;
 
@@ -21,7 +21,7 @@ class Settings {
     required this.themeMode,
     required this.language,
     required this.loadBatchSize,
-    required this.maximimArtworkSize,
+    required this.maximumArtworkSize,
     required this.playlistsPageItemsPerRow,
     required this.collectionListItemType,
   });
@@ -31,7 +31,7 @@ class Settings {
       themeMode: defaultThemeMode,
       language: defaultLanguage,
       loadBatchSize: defaultLoadBatchSize,
-      maximimArtworkSize: defaultMaximimArtworkSize,
+      maximumArtworkSize: defaultMaximumArtworkSize,
       playlistsPageItemsPerRow: defaultPlaylistsPageItemsPerRow,
       collectionListItemType: defaultCollectionListItemType,
     );
@@ -40,7 +40,7 @@ class Settings {
     ApplicationThemeMode? themeMode,
     Language? language,
     int? loadBatchSize,
-    int? maximimArtworkSize,
+    int? maximumArtworkSize,
     int? playlistsPageItemsPerRow,
     CollectionListItemType? collectionListItemType,
   }) {
@@ -48,7 +48,7 @@ class Settings {
       themeMode: themeMode ?? this.themeMode,
       language: language ?? this.language,
       loadBatchSize: loadBatchSize ?? this.loadBatchSize,
-      maximimArtworkSize: maximimArtworkSize ?? this.maximimArtworkSize,
+      maximumArtworkSize: maximumArtworkSize ?? this.maximumArtworkSize,
       playlistsPageItemsPerRow: playlistsPageItemsPerRow ?? this.playlistsPageItemsPerRow,
       collectionListItemType: collectionListItemType ?? this.collectionListItemType,
     );

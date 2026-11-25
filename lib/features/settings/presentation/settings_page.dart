@@ -80,7 +80,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           _buildSettingsListTile(
             widget: DropdownButton<int>(
-              value: settings.maximimArtworkSize,
+              value: settings.maximumArtworkSize,
               items: [32, 64, 128, 256, 512, 1024].map(
                 (size) => DropdownMenuItem<int>(
                   value: size,

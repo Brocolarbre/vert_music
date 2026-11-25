@@ -44,9 +44,9 @@ class SettingsController extends ChangeNotifier {
   }
 
   Future<void> setMaximumArtworkSize(int value) async {
-    if (value == _settings.maximimArtworkSize) return;
+    if (value == _settings.maximumArtworkSize) return;
 
-    _settings = _settings.copyWith(maximimArtworkSize: value);
+    _settings = _settings.copyWith(maximumArtworkSize: value);
     await _save();
   }
 
