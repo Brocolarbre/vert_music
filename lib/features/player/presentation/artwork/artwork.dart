@@ -20,7 +20,6 @@ class Artwork extends StatefulWidget {
 }
 
 class _ArtworkState extends State<Artwork> {
-  static const int _maximumArtworkSize = 600;
   static final ArtworkMemoryCache _memoryCache = ArtworkMemoryCache(capacity: 100);
 
   String? _imagePath;
@@ -105,7 +104,7 @@ class _ArtworkState extends State<Artwork> {
       key: ValueKey('$_imagePath'),
       width: widget.size,
       height: widget.size,
-      cacheWidth: _maximumArtworkSize,
+      cacheWidth: (widget.size * MediaQuery.devicePixelRatioOf(context)).round(),
       fit: BoxFit.cover,
       errorBuilder: (context, error, stackTrace) => _buildPlaceholder(context),
     );
