@@ -1,3 +1,4 @@
+import 'package:vert_music/core/database/application_database.dart';
 import 'package:vert_music/core/platform/music_directory_provider/music_directory_provider.dart';
 import 'package:vert_music/core/platform/music_directory_provider/music_directory_provider_factory.dart';
 import 'package:vert_music/features/library/permission/data/permission_service_impl.dart';
@@ -51,11 +52,13 @@ class DependencyContainer {
     required this.musicDirectoryProvider,
   });
 
-  factory DependencyContainer.create(ApplicationDirectories directories) {
+  static Future<DependencyContainer> create(ApplicationDirectories directories) async {
+    final database = await ApplicationDatabase.open(p.join(directories.support, ApplicationFiles.database));
+    
     final libraryRepository = LibraryRepositoryImpl(cachePath: p.join(directories.cache, ApplicationFiles.libraryRepositoryCache));
     final metadataRepository = MetadataRepositoryImpl(cachePath: p.join(directories.cache, ApplicationFiles.metadataCache), artworkCacheDirectory: p.join(directories.cache, ApplicationFiles.artworkCacheSubdirectory));
     final playlistRepository = PlaylistRepositoryImpl(path: p.join(directories.support, ApplicationFiles.playlists));
-    final favoriteRepository = FavoriteRepositoryImpl(path: p.join(directories.support, ApplicationFiles.favorites));
+    final favoriteRepository = FavoriteRepositoryImpl(database: database);
     final tagRepository = TagRepositoryImpl(tagsPath: p.join(directories.support, ApplicationFiles.tags), tracksTagsPath: p.join(directories.support, ApplicationFiles.tracksTags));
     final dynamicPlaylistRepository = DynamicPlaylistRepositoryImpl(path: p.join(directories.support, ApplicationFiles.dynamicPlaylists));
     final settingsRepository = SettingsRepositoryImpl(path: p.join(directories.support, ApplicationFiles.settings));

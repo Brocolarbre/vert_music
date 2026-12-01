@@ -1,4 +1,6 @@
 abstract final class ApplicationFiles {
+  static const database = 'vert_music.db';
+
   static const tags = 'tags.json';
   static const tracksTags = 'tracks_tags.json';
   static const favorites = 'favorites.json';

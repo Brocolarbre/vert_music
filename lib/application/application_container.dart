@@ -16,7 +16,7 @@ class ApplicationContainer {
 
   static Future<ApplicationContainer> initialize() async {
     final directories = await ApplicationDirectories.load();
-    final dependencies = DependencyContainer.create(directories);
+    final dependencies = await DependencyContainer.create(directories);
     final controllers = await ControllerContainer.create(dependencies);
     final audioHandler = await AudioHandler.initialize(controllers.playerController, dependencies.metadataRepository);
 

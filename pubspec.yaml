@@ -28,6 +28,8 @@ dependencies:
   slang_flutter: ^4.19.0
   flutter_localizations:
     sdk: flutter
+  sqflite: ^2.4.6
+  uuid: ^4.6.0
 
 dev_dependencies:
   flutter_test:
