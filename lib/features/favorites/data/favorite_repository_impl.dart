@@ -1,46 +1,19 @@
+import 'package:sqflite/sqflite.dart';
 import 'package:vert_music/features/favorites/data/favorite_data_source.dart';
 import 'package:vert_music/features/favorites/domain/favorite_repository.dart';
 
 class FavoriteRepositoryImpl implements FavoriteRepository {
-  final String path;
-  final FavoriteDataSource _dataSource = FavoriteDataSource();
+  final FavoriteDataSource _dataSource;
 
-  Set<String> _favorites = {};
-  bool _isLoaded = false;
-
-  FavoriteRepositoryImpl({required this.path});
+  FavoriteRepositoryImpl({required Database database})
+    : _dataSource = FavoriteDataSource(database);
 
   @override
-  Future<Set<String>> getFavorites() async {
-    await _load();
-    return Set.unmodifiable(_favorites);
-  }
+  Future<Set<String>> getFavorites() => _dataSource.getAll();
 
   @override
-  Future<bool> isFavorite(String track) async {
-    await _load();
-    return _favorites.contains(track);
-  }
+  Future<bool> isFavorite(String track) => _dataSource.isFavorite(track);
 
   @override
-  Future<void> setFavorite(String track, bool favorite) async {
-    if (favorite) {
-      _favorites.add(track);
-    } else {
-      _favorites.remove(track);
-    }
-
-    await _save();
-  }
-
-  Future<void> _load() async {
-    if (_isLoaded) return;
-
-    _favorites = await _dataSource.load(path);
-    _isLoaded = true;
-  }
-
-  Future<void> _save() async {
-    await _dataSource.save(path, _favorites);
-  }
+  Future<void> setFavorite(String track, bool favorite) => _dataSource.setFavorite(track, favorite);
 }

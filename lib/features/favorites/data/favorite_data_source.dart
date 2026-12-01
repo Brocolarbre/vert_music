@@ -1,19 +1,47 @@
-import 'dart:convert';
-
-import 'package:vert_music/core/utils/file_reader.dart';
-import 'package:vert_music/core/utils/file_writer.dart';
+import 'package:sqflite/sqflite.dart';
+import 'package:vert_music/core/database/track_ids.dart';
 
 class FavoriteDataSource {
-  Future<Set<String>> load(String path) async {
-    String file = await FileReader.readAsString(path);
-    if (file.isEmpty) return {};
+  final Database _database;
 
-    final List<dynamic> json = jsonDecode(file);
-    return json.map((item) => item as String).toSet();
+  FavoriteDataSource(this._database);
+
+  Future<Set<String>> getAll() async {
+    final rows = await _database.rawQuery('''
+      SELECT t.path
+      FROM favorites f
+      JOIN tracks t ON t.id = f.track_id
+    ''');
+
+    return rows.map((row) => row['path'] as String).toSet();
   }
 
-  Future<void> save(String path, Set<String> favorites) async {
-    final json = favorites.toList();
-    await FileWriter.writeAsString(path, jsonEncode(json));
+  Future<bool> isFavorite(String path) async {
+    final rows = await _database.rawQuery('''
+      SELECT 1
+      FROM favorites f
+      JOIN tracks t ON t.id = f.track_id
+      WHERE t.path = ?
+      LIMIT 1
+    ''', [path]);
+
+    return rows.isNotEmpty;
+  }
+
+  Future<void> setFavorite(String path, bool favorite) async {
+    if (favorite) {
+      final trackId = await TrackIds.getOrCreate(_database, path);
+
+      await _database.insert(
+        'favorites',
+        {'track_id': trackId},
+        conflictAlgorithm: ConflictAlgorithm.ignore,
+      );
+    } else {
+      await _database.rawDelete('''
+        DELETE FROM favorites
+        WHERE track_id IN (SELECT id FROM tracks WHERE path = ?)
+      ''', [path]);
+    }
   }
 }
