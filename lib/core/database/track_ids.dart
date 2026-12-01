@@ -21,4 +21,12 @@ abstract final class TrackIds {
 
     return rows.first['id'] as String;
   }
+
+  static void insertIfAbsent(Batch batch, String path) {
+    batch.insert(
+      'tracks',
+      {'id': _uuid.v4(), 'path': path},
+      conflictAlgorithm: ConflictAlgorithm.ignore,
+    );
+  }
 }

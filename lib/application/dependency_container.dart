@@ -59,7 +59,7 @@ class DependencyContainer {
     final metadataRepository = MetadataRepositoryImpl(cachePath: p.join(directories.cache, ApplicationFiles.metadataCache), artworkCacheDirectory: p.join(directories.cache, ApplicationFiles.artworkCacheSubdirectory));
     final playlistRepository = PlaylistRepositoryImpl(path: p.join(directories.support, ApplicationFiles.playlists));
     final favoriteRepository = FavoriteRepositoryImpl(database: database);
-    final tagRepository = TagRepositoryImpl(tagsPath: p.join(directories.support, ApplicationFiles.tags), tracksTagsPath: p.join(directories.support, ApplicationFiles.tracksTags));
+    final tagRepository = TagRepositoryImpl(database: database);
     final dynamicPlaylistRepository = DynamicPlaylistRepositoryImpl(path: p.join(directories.support, ApplicationFiles.dynamicPlaylists));
     final settingsRepository = SettingsRepositoryImpl(path: p.join(directories.support, ApplicationFiles.settings));
     final loaderService = LoaderServiceImpl(metadataRepository: metadataRepository, tagRepository: tagRepository);

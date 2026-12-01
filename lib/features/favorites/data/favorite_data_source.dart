@@ -4,7 +4,7 @@ import 'package:vert_music/core/database/track_ids.dart';
 class FavoriteDataSource {
   final Database _database;
 
-  FavoriteDataSource(this._database);
+  const FavoriteDataSource(this._database);
 
   Future<Set<String>> getAll() async {
     final rows = await _database.rawQuery('''
