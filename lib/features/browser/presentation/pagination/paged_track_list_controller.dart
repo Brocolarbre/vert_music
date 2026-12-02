@@ -11,6 +11,8 @@ class PagedTrackListController extends ChangeNotifier {
   final MetadataRepository? metadataRepository;
   final int batchSize;
 
+  List<String> _sourcePaths = const [];
+
   TrackBatchLoader? _loader;
   late final InfiniteScrollHandler pagination;
 
@@ -57,7 +59,7 @@ class PagedTrackListController extends ChangeNotifier {
     if (_disposed || _sorting == newSorting) return;
 
     _sorting = newSorting;
-    await load(trackPaths);
+    await load(_sourcePaths);
   }
 
   Future<void> load(Iterable<String> paths, {bool loadUntilScrollable = true}) async {
@@ -66,10 +68,13 @@ class PagedTrackListController extends ChangeNotifier {
     final generation = ++_generation;
     _error = null;
 
+    final sourcePaths = paths.toList();
+    _sourcePaths = sourcePaths;
+
     final List<String> sortedPaths;
 
     try {
-      sortedPaths = await _sortPaths(paths);
+      sortedPaths = await _sortPaths(sourcePaths);
     } catch (error) {
       if (_disposed || generation != _generation) return;
 
@@ -124,16 +129,16 @@ class PagedTrackListController extends ChangeNotifier {
   }
 
   Future<void> refresh() async {
-    await load(trackPaths);
+    await load(_sourcePaths);
   }
 
-  Future<List<String>> _sortPaths(Iterable<String> paths) async {
-    final list = paths.toList();
+  Future<List<String>> _sortPaths(List<String> paths) async {
+    if (_sorting == TrackSorting.custom) return [...paths];
 
-    if (_sorting == null || metadataRepository == null) return list..sort();
+    if (_sorting == null || metadataRepository == null) return [...paths]..sort();
 
     final metadata = await metadataRepository!.getMetadataFor(paths);
-    return TrackSorter.sortPaths(list, metadata, _sorting!);
+    return TrackSorter.sortPaths(paths, metadata, _sorting!);
   }
 
   void _replaceLoader(TrackBatchLoader? loader) {

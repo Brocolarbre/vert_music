@@ -29,10 +29,11 @@
     "openSettings": "Apri impostazioni",
     "userEnabledAccess": "Ho autorizzato l'accesso",
 
-    "sortingAlphabeticalAscending": "Nome (A-Z)",
-    "sortingAlphabeticalDescending": "Nome (Z-A)",
+    "sortingAlphabeticalAscending": "Titolo (A-Z)",
+    "sortingAlphabeticalDescending": "Titolo (Z-A)",
     "sortingDurationAscending": "Durata (crescente)",
     "sortingDurationDescending": "Durata (decrescente)",
+    "sortingCustom": "Ordine personalizzato",
 
     "tracksLoadError": "Impossibile caricare i brani",
     "removeTrackError": "Impossibile rimuovere il brano",

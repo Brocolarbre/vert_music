@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:vert_music/core/platform/music_directory_provider/music_directory_provider.dart';
 import 'package:vert_music/features/browser/domain/collection_view_type.dart';
 import 'package:vert_music/features/browser/domain/track_browser_mode.dart';
+import 'package:vert_music/features/browser/domain/track_sorting.dart';
+import 'package:vert_music/features/browser/presentation/pagination/paged_track_list_controller.dart';
+import 'package:vert_music/features/library/metadata/domain/metadata_repository.dart';
 import 'package:vert_music/features/playlists/domain/playlist.dart';
 import 'package:vert_music/features/playlists/domain/playlist_repository.dart';
 import 'package:vert_music/features/playlists/domain/use_cases/create_playlist_use_case.dart';
@@ -11,7 +14,6 @@ import 'package:vert_music/features/settings/presentation/settings_controller.da
 import 'package:vert_music/features/library/loader/domain/loader_service.dart';
 import 'package:vert_music/features/playlists/presentation/playlist_page.dart';
 import 'package:vert_music/features/browser/presentation/collection/collection_section.dart';
-import 'package:vert_music/features/browser/presentation/pagination/track_batch_loader.dart';
 import 'package:vert_music/features/browser/presentation/item/collection_item_data.dart';
 import 'package:vert_music/features/browser/presentation/track_selector.dart';
 import 'package:vert_music/shared/widgets/label_editor.dart';
@@ -207,11 +209,12 @@ class _PlaylistsPageViewState extends State<_PlaylistsPageView> with AutomaticKe
     await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => ChangeNotifierProvider(
-          create: (_) => TrackBatchLoader(
-            tracksToLoad: playlist.tracks.toList(),
-            batchSize: context.read<SettingsController>().settings.loadBatchSize,
+          create: (_) => PagedTrackListController(
             loaderService: context.read<LoaderService>(),
-          )..loadNextBatch(),
+            batchSize: context.read<SettingsController>().settings.loadBatchSize,
+            metadataRepository: context.read<MetadataRepository>(),
+            sorting: TrackSorting.custom,
+          )..load(playlist.tracks),
           child: PlaylistPage(playlist: playlist),
         ),
       ),

@@ -65,10 +65,11 @@ class TranslationsIt extends Translations with BaseTranslations<AppLocale, Trans
 	@override String get audioAccessPermanentlyDeniedDescription => 'Vert Music ha bisogno di accedere ai file audio per visualizzare i brani.';
 	@override String get openSettings => 'Apri impostazioni';
 	@override String get userEnabledAccess => 'Ho autorizzato l\'accesso';
-	@override String get sortingAlphabeticalAscending => 'Nome (A-Z)';
-	@override String get sortingAlphabeticalDescending => 'Nome (Z-A)';
+	@override String get sortingAlphabeticalAscending => 'Titolo (A-Z)';
+	@override String get sortingAlphabeticalDescending => 'Titolo (Z-A)';
 	@override String get sortingDurationAscending => 'Durata (crescente)';
 	@override String get sortingDurationDescending => 'Durata (decrescente)';
+	@override String get sortingCustom => 'Ordine personalizzato';
 	@override String get tracksLoadError => 'Impossibile caricare i brani';
 	@override String get removeTrackError => 'Impossibile rimuovere il brano';
 	@override String get favoritesLoadError => 'Impossibile caricare i preferiti';
@@ -140,10 +141,11 @@ extension on TranslationsIt {
 			'audioAccessPermanentlyDeniedDescription' => 'Vert Music ha bisogno di accedere ai file audio per visualizzare i brani.',
 			'openSettings' => 'Apri impostazioni',
 			'userEnabledAccess' => 'Ho autorizzato l\'accesso',
-			'sortingAlphabeticalAscending' => 'Nome (A-Z)',
-			'sortingAlphabeticalDescending' => 'Nome (Z-A)',
+			'sortingAlphabeticalAscending' => 'Titolo (A-Z)',
+			'sortingAlphabeticalDescending' => 'Titolo (Z-A)',
 			'sortingDurationAscending' => 'Durata (crescente)',
 			'sortingDurationDescending' => 'Durata (decrescente)',
+			'sortingCustom' => 'Ordine personalizzato',
 			'tracksLoadError' => 'Impossibile caricare i brani',
 			'removeTrackError' => 'Impossibile rimuovere il brano',
 			'favoritesLoadError' => 'Impossibile caricare i preferiti',

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:vert_music/features/browser/domain/track_sorting.dart';
 import 'package:vert_music/features/browser/presentation/item/edit_track_tags_menu_action.dart';
+import 'package:vert_music/features/browser/presentation/pagination/paged_track_list_controller.dart';
+import 'package:vert_music/features/browser/presentation/pagination/paged_track_list_view.dart';
 import 'package:vert_music/features/playlists/domain/playlist.dart';
 import 'package:vert_music/features/playlists/domain/playlist_repository.dart';
 import 'package:vert_music/features/browser/presentation/item/track_menu_action.dart';
@@ -26,47 +29,21 @@ class PlaylistPage extends StatefulWidget {
 class _PlaylistPageState extends State<PlaylistPage> {
   late Playlist _playlist;
 
-  late final InfiniteScrollHandler _pagination;
-  bool _paginationInitialized = false;
-
   @override
   void initState() {
     super.initState();
     _playlist = widget.playlist;
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-
-    if (_paginationInitialized) return;
-    _paginationInitialized = true;
-
-    final loader = context.read<TrackBatchLoader>();
-
-    _pagination = InfiniteScrollHandler(
-      isLoading: () => loader.isLoading,
-      hasMore: () => loader.hasMore,
-      error: () => loader.error,
-      loadNextBatch: loader.loadNextBatch,
-    );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        _pagination.loadUntilScrollable();
-      }
+      if (!mounted) return;
+
+      context.read<PagedTrackListController>().pagination.loadUntilScrollable();
     });
   }
 
   @override
-  void dispose() {
-    _pagination.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final loader = context.watch<TrackBatchLoader>();
+    final controller = context.read<PagedTrackListController>();
     final t = Translations.of(context);
     
     return Scaffold(
@@ -74,61 +51,28 @@ class _PlaylistPageState extends State<PlaylistPage> {
         title: Text(_playlist.name),
       ),
       body: SafeArea(
-        child: CustomScrollView(
-          controller: _pagination.scrollController,
-          slivers: [
-            TrackListSection(
-              trackPaths: loader.tracksToLoad.toSet(),
-              tracks: loader.tracks,
-              onTrackTap: (track, tracks) async => await context.openTrackPlayer(tracks, initialTrackPath: track.path),
-              menuBuilder: (track) => [
-                EditTrackTagsMenuAction.build(context: context, track: track),
-                TrackMenuAction(
-                  label: t.removeFromPlaylist,
-                  icon: Icons.remove_circle_outline,
-                  onSelected: () {
-                    _removeTrackFromPlaylist(track.path);
-                  },
-                ),
-              ],
-            ),
-            if (loader.error != null)
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.all(ApplicationDimensions.spacingMedium),
-                  child: Column(
-                    children: [
-                      Text(t.tracksLoadError),
-                      const SizedBox(height: ApplicationDimensions.spacingSmall),
-                      FilledButton(
-                        onPressed: loader.isLoading
-                          ? null
-                          : loader.loadNextBatch,
-                        child: Text(t.retry),
-                      ),
-                    ],
-                  ),
-                ),
-              )
-            else if (loader.isLoading)
-              const SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.all(ApplicationDimensions.spacingMedium),
-                  child: Center(
-                    child: CircularProgressIndicator(),
-                  ),
-                ),
-              )
-            else if (loader.tracks.isEmpty && !loader.hasMore)
-              SliverToBoxAdapter(
-                child: Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(ApplicationDimensions.spacingLarge),
-                    child: Text(t.playlistEmpty),
-                  ),
-                ),
+        child: PagedTrackListView(
+          controller: controller,
+          emptyMessage: t.playlistEmpty,
+          retryButtonText: t.retry,
+          builder: (context) => TrackListSection(
+            trackPaths: controller.trackPaths.toSet(),
+            tracks: controller.tracks,
+            sorting: controller.sorting,
+            onSortingChanged: controller.setSorting,
+            availableSortings: TrackSorting.values,
+            onTrackTap: (track, tracks) async => await context.openTrackPlayer(tracks, initialTrackPath: track.path),
+            menuBuilder: (track) => [
+              EditTrackTagsMenuAction.build(context: context, track: track),
+              TrackMenuAction(
+                label: t.removeFromPlaylist,
+                icon: Icons.remove_circle_outline,
+                onSelected: () {
+                  _removeTrackFromPlaylist(track.path);
+                },
               ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -136,6 +80,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
 
   Future<void> _removeTrackFromPlaylist(String trackPath) async {
     final playlistsRepository = context.read<PlaylistRepository>();
+    final controller = context.read<PagedTrackListController>();
 
     try {
       await playlistsRepository.removeTrackFromPlaylist(trackPath, _playlist.name);
@@ -150,13 +95,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
         _playlist = updatedPlaylist;
       });
 
-      final loader = context.read<TrackBatchLoader>();
-      loader.replaceTracksToLoad(updatedPlaylist.tracks.toList()..sort());
-
-      await loader.loadNextBatch();
-      if (!mounted) return;
-
-      await _pagination.loadUntilScrollable();
+      await controller.load(updatedPlaylist.tracks);
     } catch (error) {
       if (!mounted) return;
 

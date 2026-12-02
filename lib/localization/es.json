@@ -29,10 +29,11 @@
     "openSettings": "Abrir ajustes",
     "userEnabledAccess": "He permitido el acceso",
 
-    "sortingAlphabeticalAscending": "Nombre (A-Z)",
-    "sortingAlphabeticalDescending": "Nombre (Z-A)",
+    "sortingAlphabeticalAscending": "Título (A-Z)",
+    "sortingAlphabeticalDescending": "Título (Z-A)",
     "sortingDurationAscending": "Duración (ascendente)",
     "sortingDurationDescending": "Duración (descendente)",
+    "sortingCustom": "Orden personalizado",
 
     "tracksLoadError": "No se pudieron cargar las canciones",
     "removeTrackError": "No se pudo eliminar la canción",

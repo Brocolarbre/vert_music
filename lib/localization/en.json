@@ -29,10 +29,11 @@
     "openSettings": "Open settings",
     "userEnabledAccess": "I have enabled access",
 
-    "sortingAlphabeticalAscending": "Name (A-Z)",
-    "sortingAlphabeticalDescending": "Name (Z-A)",
+    "sortingAlphabeticalAscending": "Title (A-Z)",
+    "sortingAlphabeticalDescending": "Title (Z-A)",
     "sortingDurationAscending": "Duration (Increasing)",
     "sortingDurationDescending": "Duration (Decreasing)",
+    "sortingCustom": "Custom order",
 
     "tracksLoadError": "Couldn't load tracks",
     "removeTrackError": "Couldn't remove track",

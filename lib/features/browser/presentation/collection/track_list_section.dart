@@ -23,6 +23,7 @@ class TrackListSection extends StatelessWidget {
   final ValueChanged<String>? onSelectionChanged;
   final TrackMenuBuilder? menuBuilder;
 
+  final List<TrackSorting> availableSortings;
   final TrackSorting sorting;
   final ValueChanged<TrackSorting>? onSortingChanged;
 
@@ -35,6 +36,12 @@ class TrackListSection extends StatelessWidget {
     this.onTrackTap,
     this.onSelectionChanged,
     this.menuBuilder,
+    this.availableSortings = const [
+      TrackSorting.alphabeticalAscending,
+      TrackSorting.alphabeticalDescending,
+      TrackSorting.durationAscending,
+      TrackSorting.durationDescending,
+    ],
     this.sorting = TrackSorting.alphabeticalAscending,
     this.onSortingChanged,
   });
@@ -43,6 +50,14 @@ class TrackListSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final t = Translations.of(context);
+
+    final sortingLabels = {
+      TrackSorting.alphabeticalAscending: t.sortingAlphabeticalAscending,
+      TrackSorting.alphabeticalDescending: t.sortingAlphabeticalDescending,
+      TrackSorting.durationAscending: t.sortingDurationAscending,
+      TrackSorting.durationDescending: t.sortingDurationDescending,
+      TrackSorting.custom: t.sortingCustom,
+    };
 
     return SliverMainAxisGroup(
       slivers: [
@@ -88,13 +103,12 @@ class TrackListSection extends StatelessWidget {
                             switch (sorting) {
                               TrackSorting.alphabeticalAscending || TrackSorting.alphabeticalDescending => Icons.sort_by_alpha,
                               TrackSorting.durationAscending || TrackSorting.durationDescending => Icons.timer,
+                              TrackSorting.custom => Icons.swap_vert,
                             },
                           ),
                           itemBuilder: (context) => [
-                            _sortingItem(TrackSorting.alphabeticalAscending, t.sortingAlphabeticalAscending),
-                            _sortingItem(TrackSorting.alphabeticalDescending, t.sortingAlphabeticalDescending),
-                            _sortingItem(TrackSorting.durationAscending, t.sortingDurationAscending),
-                            _sortingItem(TrackSorting.durationDescending, t.sortingDurationDescending),
+                            for (final option in availableSortings)
+                              _sortingItem(option, sortingLabels[option]!),
                           ],
                         ),
                     ],

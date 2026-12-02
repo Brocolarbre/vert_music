@@ -29,10 +29,11 @@
     "openSettings": "Ouvrir les paramètres",
     "userEnabledAccess": "J'ai autorisé l'accès",
 
-    "sortingAlphabeticalAscending": "Nom (A-Z)",
-    "sortingAlphabeticalDescending": "Nom (Z-A)",
-    "sortingDurationAscending": "Duée (croissante)",
+    "sortingAlphabeticalAscending": "Titre (A-Z)",
+    "sortingAlphabeticalDescending": "Titre (Z-A)",
+    "sortingDurationAscending": "Durée (croissante)",
     "sortingDurationDescending": "Durée (décroissante)",
+    "sortingCustom": "Ordre personnalisé",
 
     "tracksLoadError": "Impossible de charger les pistes",
     "removeTrackError": "Impossible de retirer la piste",

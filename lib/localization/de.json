@@ -29,10 +29,11 @@
     "openSettings": "Einstellungen öffnen",
     "userEnabledAccess": "Ich habe den Zugriff erlaubt",
 
-    "sortingAlphabeticalAscending": "Name (A-Z)",
-    "sortingAlphabeticalDescending": "Name (Z-A)",
+    "sortingAlphabeticalAscending": "Titel (A-Z)",
+    "sortingAlphabeticalDescending": "Titel (Z-A)",
     "sortingDurationAscending": "Dauer (aufsteigend)",
     "sortingDurationDescending": "Dauer (absteigend)",
+    "sortingCustom": "Eigene Reihenfolge",
 
     "tracksLoadError": "Titel konnten nicht geladen werden",
     "removeTrackError": "Titel konnte nicht entfernt werden",

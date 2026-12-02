@@ -112,17 +112,20 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// en: 'I have enabled access'
 	String get userEnabledAccess => 'I have enabled access';
 
-	/// en: 'Name (A-Z)'
-	String get sortingAlphabeticalAscending => 'Name (A-Z)';
+	/// en: 'Title (A-Z)'
+	String get sortingAlphabeticalAscending => 'Title (A-Z)';
 
-	/// en: 'Name (Z-A)'
-	String get sortingAlphabeticalDescending => 'Name (Z-A)';
+	/// en: 'Title (Z-A)'
+	String get sortingAlphabeticalDescending => 'Title (Z-A)';
 
 	/// en: 'Duration (Increasing)'
 	String get sortingDurationAscending => 'Duration (Increasing)';
 
 	/// en: 'Duration (Decreasing)'
 	String get sortingDurationDescending => 'Duration (Decreasing)';
+
+	/// en: 'Custom order'
+	String get sortingCustom => 'Custom order';
 
 	/// en: 'Couldn't load tracks'
 	String get tracksLoadError => 'Couldn\'t load tracks';
@@ -272,10 +275,11 @@ extension on Translations {
 			'audioAccessPermanentlyDeniedDescription' => 'Vert Music needs access to audio files to display tracks.',
 			'openSettings' => 'Open settings',
 			'userEnabledAccess' => 'I have enabled access',
-			'sortingAlphabeticalAscending' => 'Name (A-Z)',
-			'sortingAlphabeticalDescending' => 'Name (Z-A)',
+			'sortingAlphabeticalAscending' => 'Title (A-Z)',
+			'sortingAlphabeticalDescending' => 'Title (Z-A)',
 			'sortingDurationAscending' => 'Duration (Increasing)',
 			'sortingDurationDescending' => 'Duration (Decreasing)',
+			'sortingCustom' => 'Custom order',
 			'tracksLoadError' => 'Couldn\'t load tracks',
 			'removeTrackError' => 'Couldn\'t remove track',
 			'favoritesLoadError' => 'Couldn\'t load favorites',
