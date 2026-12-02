@@ -60,7 +60,7 @@ class DependencyContainer {
     final playlistRepository = PlaylistRepositoryImpl(database: database);
     final favoriteRepository = FavoriteRepositoryImpl(database: database);
     final tagRepository = TagRepositoryImpl(database: database);
-    final dynamicPlaylistRepository = DynamicPlaylistRepositoryImpl(path: p.join(directories.support, ApplicationFiles.dynamicPlaylists));
+    final dynamicPlaylistRepository = DynamicPlaylistRepositoryImpl(database: database);
     final settingsRepository = SettingsRepositoryImpl(path: p.join(directories.support, ApplicationFiles.settings));
     final loaderService = LoaderServiceImpl(metadataRepository: metadataRepository, tagRepository: tagRepository);
     final playerService = PlayerServiceImpl();
