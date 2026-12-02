@@ -1,11 +1,9 @@
 import 'package:sqflite/sqflite.dart';
-import 'package:uuid/uuid.dart';
+import 'package:vert_music/core/database/id_generator.dart';
 import 'package:vert_music/core/database/track_ids.dart';
 import 'package:vert_music/features/tags/domain/tag.dart';
 
 class TagDataSource {
-  static const Uuid _uuid = Uuid();
-
   static const String _linkSql = '''
     INSERT OR IGNORE INTO track_tags (track_id, tag_id)
     SELECT t.id, g.id
@@ -76,7 +74,7 @@ class TagDataSource {
 
       if (updated == 0) {
         transaction.insert('tags', {
-          'id': _uuid.v4(),
+          'id': IdGenerator.generate(),
           'name': tag.name,
           'color': tag.color,
         });

@@ -1,13 +1,11 @@
 import 'package:sqflite/sqflite.dart';
-import 'package:uuid/uuid.dart';
+import 'package:vert_music/core/database/id_generator.dart';
 
 abstract final class TrackIds {
-  static const Uuid _uuid = Uuid();
-
   static Future<String> getOrCreate(DatabaseExecutor database, String path) async {
     await database.insert(
       'tracks',
-      {'id': _uuid.v4(), 'path': path},
+      {'id': IdGenerator.generate(), 'path': path},
       conflictAlgorithm: ConflictAlgorithm.ignore,
     );
 
@@ -25,7 +23,7 @@ abstract final class TrackIds {
   static void insertIfAbsent(Batch batch, String path) {
     batch.insert(
       'tracks',
-      {'id': _uuid.v4(), 'path': path},
+      {'id': IdGenerator.generate(), 'path': path},
       conflictAlgorithm: ConflictAlgorithm.ignore,
     );
   }

@@ -23,6 +23,6 @@ class EditPlaylistUseCase {
       throw ArgumentError('A playlist with this name already exists.');
     }
 
-    await repository.editPlaylist(playlist, newPlaylist);
+    await repository.editPlaylist(playlist, newPlaylist.copyWith(name: trimmedName));
   }
 }

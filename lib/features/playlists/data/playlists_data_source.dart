@@ -1,21 +1,136 @@
-import 'dart:convert';
-
-import 'package:vert_music/core/utils/file_reader.dart';
-import 'package:vert_music/core/utils/file_writer.dart';
-import 'package:vert_music/features/playlists/data/playlist_mapper.dart';
+import 'package:sqflite/sqflite.dart';
+import 'package:vert_music/core/database/id_generator.dart';
+import 'package:vert_music/core/database/track_ids.dart';
 import 'package:vert_music/features/playlists/domain/playlist.dart';
 
 class PlaylistsDataSource {
-  Future<Set<Playlist>> load(String path) async {
-    String file = await FileReader.readAsString(path);
-    if (file.isEmpty) return {};
+  final Database _database;
 
-    final List<dynamic> json = jsonDecode(file);
-    return json.map((item) => PlaylistMapper.fromJson(item as Map<String, dynamic>)).toSet();
+  const PlaylistsDataSource(this._database);
+
+  Future<Set<Playlist>> getPlaylists() async {
+    final rows = await _database.rawQuery('''
+      SELECT p.name, p.color, t.path
+      FROM playlists p
+      LEFT JOIN playlist_tracks pt ON pt.playlist_id = p.id
+      LEFT JOIN tracks t ON t.id = pt.track_id
+      ORDER BY p.rowid, pt.position
+    ''');
+
+    final colors = <String, String>{};
+    final tracks = <String, Set<String>>{};
+
+    for (final row in rows) {
+      final name = row['name'] as String;
+      colors[name] = row['color'] as String;
+
+      final playlistTracks = tracks.putIfAbsent(name, () => <String>{});
+
+      final path = row['path'] as String?;
+      if (path != null) playlistTracks.add(path);
+    }
+
+    return {
+      for (final name in colors.keys)
+        Playlist(name: name, color: colors[name]!, tracks: tracks[name]!),
+    };
   }
 
-  Future<void> save(String path, Set<Playlist> playlists) async {
-    final json = playlists.map((playlist) => PlaylistMapper.toJson(playlist)).toList();
-    await FileWriter.writeAsString(path, jsonEncode(json));
+  Future<void> createPlaylist(Playlist playlist) async {
+    await _database.transaction((transaction) async {
+      final playlistId = IdGenerator.generate();
+
+      await transaction.insert('playlists', {
+        'id': playlistId,
+        'name': playlist.name,
+        'color': playlist.color,
+      });
+
+      await _insertTracks(transaction, playlistId, playlist.tracks);
+    });
+  }
+
+  Future<void> removePlaylists(Set<String> names) async {
+    if (names.isEmpty) return;
+
+    final batch = _database.batch();
+
+    for (final name in names) {
+      batch.delete('playlists', where: 'name = ?', whereArgs: [name]);
+    }
+
+    await batch.commit(noResult: true);
+  }
+
+  Future<void> editPlaylist(String oldName, Playlist newPlaylist) async {
+    await _database.transaction((transaction) async {
+      final playlistId = await _getPlaylistId(transaction, oldName);
+
+      await transaction.update(
+        'playlists',
+        {'name': newPlaylist.name, 'color': newPlaylist.color},
+        where: 'id = ?',
+        whereArgs: [playlistId],
+      );
+
+      await transaction.delete(
+        'playlist_tracks',
+        where: 'playlist_id = ?',
+        whereArgs: [playlistId],
+      );
+
+      await _insertTracks(transaction, playlistId, newPlaylist.tracks);
+    });
+  }
+
+  Future<void> addTrackToPlaylist(String trackPath, String playlistName) async {
+    await _database.transaction((transaction) async {
+      final playlistId = await _getPlaylistId(transaction, playlistName);
+      final trackId = await TrackIds.getOrCreate(transaction, trackPath);
+
+      await transaction.rawInsert('''
+        INSERT OR IGNORE INTO playlist_tracks (playlist_id, track_id, position)
+        SELECT ?, ?, COALESCE(MAX(position), -1) + 1
+        FROM playlist_tracks
+        WHERE playlist_id = ?
+      ''', [playlistId, trackId, playlistId]);
+    });
+  }
+
+  Future<void> removeTrackFromPlaylist(String trackPath, String playlistName) async {
+    await _database.rawDelete('''
+      DELETE FROM playlist_tracks
+      WHERE playlist_id = (SELECT id FROM playlists WHERE name = ?)
+      AND track_id = (SELECT id FROM tracks WHERE path = ?)
+    ''', [playlistName, trackPath]);
+  }
+
+  Future<String> _getPlaylistId(DatabaseExecutor database, String name) async {
+    final rows = await database.query(
+      'playlists',
+      columns: ['id'],
+      where: 'name = ?',
+      whereArgs: [name],
+      limit: 1,
+    );
+
+    if (rows.isEmpty) throw StateError('Playlist not found: $name');
+
+    return rows.first['id'] as String;
+  }
+
+  Future<void> _insertTracks(Transaction transaction, String playlistId, Set<String> paths) async {
+    final batch = transaction.batch();
+    var position = 0;
+
+    for (final path in paths) {
+      TrackIds.insertIfAbsent(batch, path);
+      batch.rawInsert('''
+        INSERT INTO playlist_tracks (playlist_id, track_id, position)
+        SELECT ?, id, ? FROM tracks WHERE path = ?
+      ''', [playlistId, position++, path]);
+    }
+
+    await batch.commit(noResult: true);
   }
 }
