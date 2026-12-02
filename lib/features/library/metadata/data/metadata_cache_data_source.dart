@@ -1,34 +1,35 @@
-import 'dart:convert';
-import 'dart:io';
-
-import 'package:vert_music/core/utils/file_writer.dart';
+import 'package:sqflite/sqflite.dart';
+import 'package:vert_music/core/database/track_ids.dart';
 import 'package:vert_music/features/library/metadata/data/metadata_mapper.dart';
 import 'package:vert_music/features/library/metadata/domain/metadata.dart';
 
 class MetadataCacheDataSource {
-  Future<Map<String, Metadata>> load(String path) async {
-    final file = File(path);
-    if (!await file.exists()) return {};
+  final Database _database;
 
-    final json = await file.readAsString();
-    if (json.isEmpty) return {};
+  const MetadataCacheDataSource(this._database);
 
-    final decoded = jsonDecode(json) as Map<String, dynamic>;
-    final result = <String, Metadata>{};
+  Future<Metadata?> get(String trackPath) async {
+    final rows = await _database.rawQuery('''
+      SELECT m.title, m.artist, m.duration, m.image_path
+      FROM metadata m
+      JOIN tracks t ON t.id = m.track_id
+      WHERE t.path = ?
+    ''', [trackPath]);
 
-    for (final entry in decoded.entries) {
-      result[entry.key] = MetadataMapper.fromJson(Map<String, dynamic>.from(entry.value as Map));
-    }
+    if (rows.isEmpty) return null;
 
-    return result;
+    return MetadataMapper.fromRow(rows.first);
   }
 
-  Future<void> save(String path, Map<String, Metadata> metadata) async {
-    final json = <String, dynamic>{
-      for (final entry in metadata.entries)
-        entry.key: MetadataMapper.toJson(entry.value),
-    };
+  Future<void> save(String trackPath, Metadata metadata) async {
+    await _database.transaction((transaction) async {
+      final trackId = await TrackIds.getOrCreate(transaction, trackPath);
 
-    await FileWriter.writeAsString(path, jsonEncode(json));
+      await transaction.insert(
+        'metadata',
+        MetadataMapper.toRow(trackId, metadata),
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+    });
   }
 }

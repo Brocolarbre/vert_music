@@ -56,7 +56,7 @@ class DependencyContainer {
     final database = await ApplicationDatabase.open(p.join(directories.support, ApplicationFiles.database));
     
     final libraryRepository = LibraryRepositoryImpl(cachePath: p.join(directories.cache, ApplicationFiles.libraryRepositoryCache));
-    final metadataRepository = MetadataRepositoryImpl(cachePath: p.join(directories.cache, ApplicationFiles.metadataCache), artworkCacheDirectory: p.join(directories.cache, ApplicationFiles.artworkCacheSubdirectory));
+    final metadataRepository = MetadataRepositoryImpl(database: database, artworkCacheDirectory: p.join(directories.cache, ApplicationFiles.artworkCacheSubdirectory));
     final playlistRepository = PlaylistRepositoryImpl(database: database);
     final favoriteRepository = FavoriteRepositoryImpl(database: database);
     final tagRepository = TagRepositoryImpl(database: database);

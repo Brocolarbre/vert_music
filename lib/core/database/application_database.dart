@@ -1,18 +1,24 @@
 import 'package:sqflite/sqflite.dart';
 
 abstract final class ApplicationDatabase {
-  static const int _version = 1;
+  static const int _version = 2;
 
   static Future<Database> open(String path) {
     return openDatabase(
       path,
       version: _version,
       onConfigure: (database) => database.execute('PRAGMA foreign_keys = ON'),
-      onCreate: _onCreate,
+      onCreate: (database, version) => _migrate(database, 0, version),
+      onUpgrade: _migrate,
     );
   }
 
-  static Future<void> _onCreate(Database database, int version) async {
+  static Future<void> _migrate(Database database, int oldVersion, int newVersion) async {
+    if (oldVersion < 1) await _createVersion1(database);
+    if (oldVersion < 2) await _createVersion2(database);
+  }
+
+  static Future<void> _createVersion1(Database database) async {
     await database.execute('''
       CREATE TABLE tracks (
         id TEXT PRIMARY KEY,
@@ -75,6 +81,18 @@ abstract final class ApplicationDatabase {
         dynamic_playlist_id TEXT NOT NULL REFERENCES dynamic_playlists(id) ON DELETE CASCADE,
         tag_id TEXT NOT NULL REFERENCES tags(id) ON DELETE CASCADE,
         PRIMARY KEY (dynamic_playlist_id, tag_id)
+      )
+    ''');
+  }
+
+  static Future<void> _createVersion2(Database database) async {
+    await database.execute('''
+      CREATE TABLE metadata (
+        track_id TEXT PRIMARY KEY REFERENCES tracks(id) ON DELETE CASCADE,
+        title TEXT NOT NULL,
+        artist TEXT,
+        duration INTEGER NOT NULL,
+        image_path TEXT
       )
     ''');
   }

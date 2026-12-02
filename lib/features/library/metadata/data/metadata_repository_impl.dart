@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:sqflite/sqflite.dart';
 import 'package:vert_music/features/library/metadata/data/artwork_cache_data_source.dart';
 import 'package:vert_music/features/library/metadata/data/metadata_cache_data_source.dart';
 import 'package:vert_music/features/library/metadata/data/metadata_data_source.dart';
@@ -12,61 +13,42 @@ import 'package:vert_music/core/utils/cache.dart';
 import 'package:path/path.dart' as p;
 
 class MetadataRepositoryImpl implements MetadataRepository {
-  static const Duration _saveDebounce = Duration(milliseconds: 400);
-
-  final String cachePath;
   final String artworkCacheDirectory;
 
   final MetadataDataSource _dataSource = MetadataDataSource();
-  final MetadataCacheDataSource _persistentDataSource = MetadataCacheDataSource();
-  late final ArtworkCacheDataSource _artworkPersistentDataSource = ArtworkCacheDataSource();
+  final MetadataCacheDataSource _persistentDataSource;
+  final ArtworkCacheDataSource _artworkPersistentDataSource = ArtworkCacheDataSource();
   final Cache<String, Metadata> _cache = Cache();
 
   final Map<String, Future<String?>> _pendingArtworkLoads = {};
 
-  Future<void>? _initialization;
-  Future<void> _pendingWrites = Future.value();
-
-  Timer? _saveTimer;
-  bool _isSaveScheduled = false;
-
   MetadataRepositoryImpl({
-    required this.cachePath,
+    required Database database,
     required this.artworkCacheDirectory,
-  });
+  }) : _persistentDataSource = MetadataCacheDataSource(database);
 
   @override
   Future<Metadata> getMetadata(String track) async {
-    await _initialize();
-
     final cached = _cache.get(track);
-    if (cached != null) {
-      return cached;
-    }
+    if (cached != null) return cached;
+
+    final stored = await _persistentDataSource.get(track);
+    if (stored != null) return _remember(track, stored);
 
     final metadata = await _dataSource.loadMetadata(track);
 
-    final existing = _cache.get(track);
-    if (existing != null) {
-      return existing;
-    }
+    final result = _remember(track, metadata);
+    unawaited(_persist(track, result));
 
-    _cache.set(track, metadata);
-    _scheduleCacheSave();
-
-    return metadata;
+    return result;
   }
 
   @override
   Future<String?> getArtworkPath(String track) async {
-    await _initialize();
-
     final existingRequest = _pendingArtworkLoads[track];
-
     if (existingRequest != null) return existingRequest;
 
     final future = _loadArtwork(track);
-
     _pendingArtworkLoads[track] = future;
 
     try {
@@ -89,31 +71,17 @@ class MetadataRepositoryImpl implements MetadataRepository {
     return file.path;
   }
 
-  Future<void> flushCache() async {
-    _saveTimer?.cancel();
-    _saveTimer = null;
-
-    if (_isSaveScheduled) {
-      _enqueueCacheSave();
-    }
-
-    await _pendingWrites;
-  }
-
   Future<String?> _loadArtwork(String path) async {
     var metadata = await getMetadata(path);
     final cachedPath = metadata.imagePath;
 
     if (cachedPath != null) {
       final cachedFile = File(cachedPath);
-
-      if (await cachedFile.exists()) {
-        return cachedPath;
-      }
+      if (await cachedFile.exists()) return cachedPath;
 
       metadata = metadata.copyWith(imagePath: null);
       _cache.set(path, metadata);
-      _scheduleCacheSave();
+      unawaited(_persist(path, metadata));
     }
 
     final artworkCachePath = await _artworkPersistentDataSource.getCachedArtworkPath(artworkCacheDirectory, path);
@@ -125,19 +93,12 @@ class MetadataRepositoryImpl implements MetadataRepository {
 
     try {
       final bytes = await _dataSource.loadArtwork(path);
-
-      if (bytes == null || bytes.isEmpty) {
-        return null;
-      }
+      if (bytes == null || bytes.isEmpty) return null;
 
       final imagePath = await _artworkPersistentDataSource.save(artworkCacheDirectory, path, bytes);
-
-      if (imagePath == null) {
-        return null;
-      }
+      if (imagePath == null) return null;
 
       _updateMetadataArtworkPath(path, metadata, imagePath);
-
       return imagePath;
     } catch (error, stackTrace) {
       debugPrint('Failed to load artwork for "$path": $error');
@@ -147,47 +108,27 @@ class MetadataRepositoryImpl implements MetadataRepository {
     }
   }
 
-  Metadata _updateMetadataArtworkPath(String path, Metadata metadata, String imagePath) {
+  void _updateMetadataArtworkPath(String path, Metadata metadata, String imagePath) {
     final updatedMetadata = metadata.copyWith(imagePath: imagePath);
 
     _cache.set(path, updatedMetadata);
-    _scheduleCacheSave();
-
-    return updatedMetadata;
+    unawaited(_persist(path, updatedMetadata));
   }
 
-  Future<void> _initialize() {
-    return _initialization ??= _loadPersistentCache();
+  Metadata _remember(String track, Metadata metadata) {
+    final existing = _cache.get(track);
+    if (existing != null) return existing;
+
+    _cache.set(track, metadata);
+    return metadata;
   }
 
-  Future<void> _loadPersistentCache() async {
-    final metadata = await _persistentDataSource.load(cachePath);
-
-    for (final entry in metadata.entries) {
-      _cache.set(entry.key, entry.value);
-    }
-  }
-
-  void _scheduleCacheSave() {
-    _isSaveScheduled = true;
-
-    _saveTimer?.cancel();
-    _saveTimer = Timer(_saveDebounce, () {
-      _saveTimer = null;
-      _enqueueCacheSave();
-    });
-  }
-
-  void _enqueueCacheSave() {
-    if (!_isSaveScheduled) return;
-
-    _isSaveScheduled = false;
-
-    final snapshot = Map<String, Metadata>.from(_cache.data());
-
-    _pendingWrites = _pendingWrites.catchError((error, stackTrace) {
-      debugPrint('Failed to save cache at "$cachePath": $error');
+  Future<void> _persist(String track, Metadata metadata) async {
+    try {
+      await _persistentDataSource.save(track, metadata);
+    } catch (error, stackTrace) {
+      debugPrint('Failed to save metadata for "$track": $error');
       debugPrintStack(stackTrace: stackTrace);
-    }).then((_) => _persistentDataSource.save(cachePath, snapshot));
+    }
   }
 }
