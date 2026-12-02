@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:vert_music/features/browser/domain/track_browser_mode.dart';
+import 'package:vert_music/features/browser/domain/track_sorting.dart';
 import 'package:vert_music/features/browser/presentation/pagination/paged_track_list_controller.dart';
+import 'package:vert_music/features/library/metadata/domain/metadata_repository.dart';
 import 'package:vert_music/features/library/permission/domain/permission_service.dart';
 import 'package:vert_music/features/settings/presentation/settings_controller.dart';
 import 'package:vert_music/features/library/loader/domain/track.dart';
@@ -32,12 +34,15 @@ class BrowserController extends ChangeNotifier {
   BrowserController({
     required this.permissionService,
     required LoaderService loaderService,
+    required MetadataRepository metadataRepository,
     required this.libraryRepository,
     required SettingsController settingsController,
     required this.mode,
   }) {
     pagedTrackListController = PagedTrackListController(
       loaderService: loaderService,
+      metadataRepository: metadataRepository,
+      sorting: TrackSorting.alphabeticalAscending,
       batchSize: settingsController.settings.loadBatchSize,
     );
 
@@ -49,6 +54,7 @@ class BrowserController extends ChangeNotifier {
   List<LibraryDirectory> get directories => List.unmodifiable(_directories);
   List<String> get trackPaths => List.unmodifiable(_trackPaths);
   List<Track> get tracks => pagedTrackListController.tracks;
+  TrackSorting get sorting => pagedTrackListController.sorting;
   bool get isLoading => _isLoading || pagedTrackListController.isLoading;
   bool get hasMore => pagedTrackListController.hasMore;
   Object? get error => _error ?? pagedTrackListController.error;
@@ -70,6 +76,8 @@ class BrowserController extends ChangeNotifier {
 
     super.dispose();
   }
+
+  Future<void> setSorting(TrackSorting sorting) => pagedTrackListController.setSorting(sorting);
 
   Future<void> open(String path) async {
     if (_path == path && _error == null) return;

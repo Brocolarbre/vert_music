@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:vert_music/features/browser/domain/collection_view_type.dart';
 import 'package:vert_music/features/browser/domain/track_browser_mode.dart';
 import 'package:vert_music/features/browser/presentation/item/edit_track_tags_menu_action.dart';
+import 'package:vert_music/features/library/metadata/domain/metadata_repository.dart';
 import 'package:vert_music/features/library/permission/domain/permission_service.dart';
 import 'package:vert_music/features/settings/presentation/settings_controller.dart';
 import 'package:vert_music/features/settings/domain/collection_list_item_type.dart';
@@ -10,7 +11,6 @@ import 'package:vert_music/features/library/loader/domain/loader_service.dart';
 import 'package:vert_music/features/library/library/domain/library_directory.dart';
 import 'package:vert_music/features/library/library/domain/library_repository.dart';
 import 'package:vert_music/features/browser/domain/collection_sorting.dart';
-import 'package:vert_music/features/browser/domain/track_sorting.dart';
 import 'package:vert_music/features/browser/presentation/collection/collection_section.dart';
 import 'package:vert_music/features/browser/presentation/controllers/browser_controller.dart';
 import 'package:vert_music/features/browser/presentation/item/collection_item_data.dart';
@@ -52,6 +52,7 @@ class Browser extends StatelessWidget {
         permissionService: context.read<PermissionService>(),
         libraryRepository: context.read<LibraryRepository>(),
         loaderService: context.read<LoaderService>(),
+        metadataRepository: context.read<MetadataRepository>(),
         settingsController: context.read<SettingsController>(),
         mode: mode,
       )..open(path),
@@ -243,7 +244,8 @@ class _BrowserViewState extends State<_BrowserView> {
       menuBuilder: (track) => [
         EditTrackTagsMenuAction.build(context: context, track: track),
       ],
-      initialSorting: TrackSorting.alphabeticalAscending,
+      sorting: controller.sorting,
+      onSortingChanged: controller.setSorting,
     );
   }
 

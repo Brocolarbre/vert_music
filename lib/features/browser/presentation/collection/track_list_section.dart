@@ -12,7 +12,7 @@ import 'package:vert_music/core/theme/dimensions.dart';
 import 'package:vert_music/localization/localization.g.dart';
 import 'package:provider/provider.dart';
 
-class TrackListSection extends StatefulWidget {
+class TrackListSection extends StatelessWidget {
   final Set<String> trackPaths;
   final List<Track> tracks;
 
@@ -22,7 +22,9 @@ class TrackListSection extends StatefulWidget {
   final Function(Track track, TrackList tracks)? onTrackTap;
   final ValueChanged<String>? onSelectionChanged;
   final TrackMenuBuilder? menuBuilder;
-  final TrackSorting initialSorting;
+
+  final TrackSorting sorting;
+  final ValueChanged<TrackSorting>? onSortingChanged;
 
   const TrackListSection({
     super.key,
@@ -33,37 +35,9 @@ class TrackListSection extends StatefulWidget {
     this.onTrackTap,
     this.onSelectionChanged,
     this.menuBuilder,
-    this.initialSorting = TrackSorting.alphabeticalAscending,
+    this.sorting = TrackSorting.alphabeticalAscending,
+    this.onSortingChanged,
   });
-
-  @override
-  State<TrackListSection> createState() => _TrackListSectionState();
-}
-
-class _TrackListSectionState extends State<TrackListSection> {
-  late TrackSorting _sorting;
-  late List<Track> _sortedTracks;
-
-  @override
-  void initState() {
-    super.initState();
-
-    _sorting = widget.initialSorting;
-    
-    _updateSortedTracks();
-  }
-
-  @override
-  void didUpdateWidget(covariant TrackListSection oldWidget) {
-    super.didUpdateWidget(oldWidget);
-
-    if (oldWidget.initialSorting != widget.initialSorting) {
-      _sorting = widget.initialSorting;
-      _updateSortedTracks();
-    } else if (oldWidget.tracks != widget.tracks) {
-      _updateSortedTracks();
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +46,7 @@ class _TrackListSectionState extends State<TrackListSection> {
 
     return SliverMainAxisGroup(
       slivers: [
-        if (_sortedTracks.isNotEmpty)
+        if (tracks.isNotEmpty)
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.only(
@@ -95,7 +69,7 @@ class _TrackListSectionState extends State<TrackListSection> {
                             MaterialPageRoute(
                               builder: (_) => ChangeNotifierProvider(
                                 create: (_) => SearchPageController(
-                                  trackPaths: widget.trackPaths,
+                                  trackPaths: trackPaths,
                                   loaderService: context.read<LoaderService>(),
                                   settingsController: context.read<SettingsController>(),
                                 ),
@@ -106,27 +80,23 @@ class _TrackListSectionState extends State<TrackListSection> {
                         },
                         icon: const Icon(Icons.search),
                       ),
-                      PopupMenuButton<TrackSorting>(
-                        initialValue: _sorting,
-                        onSelected: (sorting) {
-                          setState(() {
-                            _sorting = sorting;
-                            _updateSortedTracks();
-                          });
-                        },
-                        icon: Icon(
-                          switch (_sorting) {
-                            TrackSorting.alphabeticalAscending || TrackSorting.alphabeticalDescending => Icons.sort_by_alpha,
-                            TrackSorting.durationAscending || TrackSorting.durationDescending => Icons.timer,
-                          },
+                      if (onSortingChanged != null)
+                        PopupMenuButton<TrackSorting>(
+                          initialValue: sorting,
+                          onSelected: onSortingChanged,
+                          icon: Icon(
+                            switch (sorting) {
+                              TrackSorting.alphabeticalAscending || TrackSorting.alphabeticalDescending => Icons.sort_by_alpha,
+                              TrackSorting.durationAscending || TrackSorting.durationDescending => Icons.timer,
+                            },
+                          ),
+                          itemBuilder: (context) => [
+                            _sortingItem(TrackSorting.alphabeticalAscending, t.sortingAlphabeticalAscending),
+                            _sortingItem(TrackSorting.alphabeticalDescending, t.sortingAlphabeticalDescending),
+                            _sortingItem(TrackSorting.durationAscending, t.sortingDurationAscending),
+                            _sortingItem(TrackSorting.durationDescending, t.sortingDurationDescending),
+                          ],
                         ),
-                        itemBuilder: (context) => [
-                          _sortingItem(TrackSorting.alphabeticalAscending, t.sortingAlphabeticalAscending),
-                          _sortingItem(TrackSorting.alphabeticalDescending, t.sortingAlphabeticalDescending),
-                          _sortingItem(TrackSorting.durationAscending, t.sortingDurationAscending),
-                          _sortingItem(TrackSorting.durationDescending, t.sortingDurationDescending),
-                        ],
-                      ),
                     ],
                   ),
                 ],
@@ -134,31 +104,27 @@ class _TrackListSectionState extends State<TrackListSection> {
             ),
           ),
         TrackListView(
-          tracks: _sortedTracks,
-          isSelectionEnabled: widget.isSelectionEnabled,
-          selectedTrackPaths: widget.selectedTrackPaths,
-          onTrackTap: widget.onTrackTap,
-          onSelectionChanged: widget.onSelectionChanged,
-          menuBuilder: widget.menuBuilder,
+          tracks: tracks,
+          isSelectionEnabled: isSelectionEnabled,
+          selectedTrackPaths: selectedTrackPaths,
+          onTrackTap: onTrackTap,
+          onSelectionChanged: onSelectionChanged,
+          menuBuilder: menuBuilder,
         ),
       ],
     );
   }
 
-  PopupMenuItem<TrackSorting> _sortingItem(TrackSorting sorting, String label) {
+  PopupMenuItem<TrackSorting> _sortingItem(TrackSorting trackSorting, String label) {
     return PopupMenuItem(
-      value: sorting,
+      value: trackSorting,
       child: Row(
         children: [
           Expanded(child: Text(label)),
-          if (_sorting == sorting)
+          if (trackSorting == sorting)
             const Icon(Icons.check, size: ApplicationDimensions.iconSmall),
         ],
       ),
     );
-  }
-
-  void _updateSortedTracks() {
-    _sortedTracks = TrackSorter.sortTracks(widget.tracks, _sorting);
   }
 }

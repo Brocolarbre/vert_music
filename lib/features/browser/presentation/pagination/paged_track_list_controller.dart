@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:vert_music/features/browser/domain/track_sorting.dart';
 import 'package:vert_music/features/browser/presentation/pagination/infinite_scroll_handler.dart';
 import 'package:vert_music/features/browser/presentation/pagination/track_batch_loader.dart';
 import 'package:vert_music/features/library/loader/domain/loader_service.dart';
 import 'package:vert_music/features/library/loader/domain/track.dart';
+import 'package:vert_music/features/library/metadata/domain/metadata_repository.dart';
 
 class PagedTrackListController extends ChangeNotifier {
   final LoaderService loaderService;
+  final MetadataRepository? metadataRepository;
   final int batchSize;
 
   TrackBatchLoader? _loader;
   late final InfiniteScrollHandler pagination;
 
+  TrackSorting? _sorting;
   int _generation = 0;
   bool _disposed = false;
   Object? _error;
@@ -18,6 +22,8 @@ class PagedTrackListController extends ChangeNotifier {
   PagedTrackListController({
     required this.loaderService,
     required this.batchSize,
+    this.metadataRepository,
+    this._sorting
   }) {
     pagination = InfiniteScrollHandler(
       isLoading: () => isLoading,
@@ -34,6 +40,7 @@ class PagedTrackListController extends ChangeNotifier {
   bool get hasMore => _loader?.hasMore ?? false;
   Object? get error => _error ?? _loader?.error;
   bool get isEmpty => trackPaths.isEmpty;
+  TrackSorting get sorting => _sorting ?? TrackSorting.alphabeticalAscending;
 
   @override
   void dispose() {
@@ -46,13 +53,32 @@ class PagedTrackListController extends ChangeNotifier {
     super.dispose();
   }
 
+  Future<void> setSorting(TrackSorting newSorting) async {
+    if (_disposed || _sorting == newSorting) return;
+
+    _sorting = newSorting;
+    await load(trackPaths);
+  }
+
   Future<void> load(Iterable<String> paths, {bool loadUntilScrollable = true}) async {
     if (_disposed) return;
 
     final generation = ++_generation;
     _error = null;
 
-    final sortedPaths = paths.toList()..sort();
+    final List<String> sortedPaths;
+
+    try {
+      sortedPaths = await _sortPaths(paths);
+    } catch (error) {
+      if (_disposed || generation != _generation) return;
+
+      _error = error;
+      notifyListeners();
+      return;
+    }
+
+    if (_disposed || generation != _generation) return;
 
     if (sortedPaths.isEmpty) {
       _replaceLoader(null);
@@ -71,7 +97,6 @@ class PagedTrackListController extends ChangeNotifier {
 
     try {
       await loader.loadNextBatch();
-
       if (_disposed || generation != _generation) return;
 
       if (loadUntilScrollable) {
@@ -79,7 +104,6 @@ class PagedTrackListController extends ChangeNotifier {
       }
     } catch (error) {
       if (_disposed || generation != _generation) return;
-
       _error = error;
     }
 
@@ -101,6 +125,15 @@ class PagedTrackListController extends ChangeNotifier {
 
   Future<void> refresh() async {
     await load(trackPaths);
+  }
+
+  Future<List<String>> _sortPaths(Iterable<String> paths) async {
+    final list = paths.toList();
+
+    if (_sorting == null || metadataRepository == null) return list..sort();
+
+    final metadata = await metadataRepository!.getMetadataFor(paths);
+    return TrackSorter.sortPaths(list, metadata, _sorting!);
   }
 
   void _replaceLoader(TrackBatchLoader? loader) {

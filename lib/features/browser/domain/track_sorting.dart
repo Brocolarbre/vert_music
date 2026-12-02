@@ -1,4 +1,4 @@
-import 'package:vert_music/features/library/loader/domain/track.dart';
+import 'package:vert_music/features/library/metadata/domain/metadata.dart';
 
 enum TrackSorting {
   alphabeticalAscending,
@@ -8,24 +8,20 @@ enum TrackSorting {
 }
 
 class TrackSorter {
-  static List<Track> sortTracks(List<Track> tracks, TrackSorting trackSorting) {
-    final sortedTracks = [...tracks];
+  static List<String> sortPaths(Iterable<String> paths, Map<String, Metadata> metadata, TrackSorting sorting) {
+    int byTitle(String a, String b) => metadata[a]!.title.compareTo(metadata[b]!.title);
+    int byDuration(String a, String b) => metadata[a]!.duration.compareTo(metadata[b]!.duration);
 
-    switch (trackSorting) {
-      case TrackSorting.alphabeticalAscending:
-        sortedTracks.sort((a, b) => a.metadata.title.compareTo(b.metadata.title));
-        break;
-      case TrackSorting.alphabeticalDescending:
-        sortedTracks.sort((a, b) => b.metadata.title.compareTo(a.metadata.title));
-        break;
-      case TrackSorting.durationAscending:
-        sortedTracks.sort((a, b) => a.metadata.duration.compareTo(b.metadata.duration));
-        break;
-      case TrackSorting.durationDescending:
-        sortedTracks.sort((a, b) => b.metadata.duration.compareTo(a.metadata.duration));
-        break;
-    }
+    final int Function(String, String) compare = switch (sorting) {
+      TrackSorting.alphabeticalAscending => byTitle,
+      TrackSorting.alphabeticalDescending => (a, b) => byTitle(b, a),
+      TrackSorting.durationAscending => byDuration,
+      TrackSorting.durationDescending => (a, b) => byDuration(b, a),
+    };
 
-    return sortedTracks;
+    return paths.toList()..sort((a, b) {
+      final result = compare(a, b);
+      return result != 0 ? result : a.compareTo(b);
+    });
   }
 }

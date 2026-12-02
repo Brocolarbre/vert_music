@@ -8,6 +8,18 @@ class MetadataCacheDataSource {
 
   const MetadataCacheDataSource(this._database);
 
+  Future<Map<String, Metadata>> getAll() async {
+    final rows = await _database.rawQuery('''
+      SELECT t.path, m.title, m.artist, m.duration, m.image_path
+      FROM metadata m
+      JOIN tracks t ON t.id = m.track_id
+    ''');
+
+    return {
+      for (final row in rows) row['path'] as String: MetadataMapper.fromRow(row),
+    };
+  }
+
   Future<Metadata?> get(String trackPath) async {
     final rows = await _database.rawQuery('''
       SELECT m.title, m.artist, m.duration, m.image_path

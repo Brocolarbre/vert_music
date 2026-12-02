@@ -4,6 +4,7 @@ import 'package:vert_music/features/favorites/presentation/favorites_page.dart';
 import 'package:vert_music/features/favorites/presentation/favorites_page_controller.dart';
 import 'package:vert_music/features/folders/presentation/folders_page.dart';
 import 'package:vert_music/features/library/loader/domain/loader_service.dart';
+import 'package:vert_music/features/library/metadata/domain/metadata_repository.dart';
 import 'package:vert_music/features/playlists/presentation/playlists_page.dart';
 import 'package:vert_music/features/settings/presentation/settings_controller.dart';
 import 'package:vert_music/features/settings/presentation/settings_page.dart';
@@ -69,7 +70,7 @@ class HomePage extends StatelessWidget {
               child: TagsPage(),
             ),
             ChangeNotifierProvider(
-              create: (context) => FavoritesPageController(favoritesController: context.read<FavoritesController>(), settingsController: context.read<SettingsController>(), loaderService: context.read<LoaderService>())..initialize(),
+              create: (context) => FavoritesPageController(favoritesController: context.read<FavoritesController>(), settingsController: context.read<SettingsController>(), loaderService: context.read<LoaderService>(), metadataRepository: context.read<MetadataRepository>())..initialize(),
               child: FavoritesPage(),
             ),
           ],

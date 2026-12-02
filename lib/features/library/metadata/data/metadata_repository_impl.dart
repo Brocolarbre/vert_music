@@ -13,6 +13,8 @@ import 'package:vert_music/core/utils/cache.dart';
 import 'package:path/path.dart' as p;
 
 class MetadataRepositoryImpl implements MetadataRepository {
+  static const int _fileReadConcurrency = 16;
+
   final String artworkCacheDirectory;
 
   final MetadataDataSource _dataSource = MetadataDataSource();
@@ -26,6 +28,48 @@ class MetadataRepositoryImpl implements MetadataRepository {
     required Database database,
     required this.artworkCacheDirectory,
   }) : _persistentDataSource = MetadataCacheDataSource(database);
+
+  @override
+  Future<Map<String, Metadata>> getMetadataFor(Iterable<String> tracks) async {
+    final result = <String, Metadata>{};
+    final missing = <String>[];
+
+    for (final track in tracks) {
+      final cached = _cache.get(track);
+
+      if (cached != null) {
+        result[track] = cached;
+      } else {
+        missing.add(track);
+      }
+    }
+
+    if (missing.isEmpty) return result;
+
+    final stored = await _persistentDataSource.getAll();
+    final unknown = <String>[];
+
+    for (final track in missing) {
+      final metadata = stored[track];
+
+      if (metadata != null) {
+        result[track] = _remember(track, metadata);
+      } else {
+        unknown.add(track);
+      }
+    }
+
+    for (var i = 0; i < unknown.length; i += _fileReadConcurrency) {
+      final group = unknown.skip(i).take(_fileReadConcurrency).toList();
+      final loaded = await Future.wait(group.map(getMetadata));
+
+      for (var j = 0; j < group.length; j++) {
+        result[group[j]] = loaded[j];
+      }
+    }
+
+    return result;
+  }
 
   @override
   Future<Metadata> getMetadata(String track) async {

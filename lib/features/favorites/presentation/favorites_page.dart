@@ -48,6 +48,8 @@ class _FavoritesPageState extends State<FavoritesPage> with AutomaticKeepAliveCl
                       },
                     ),
                   ],
+                  sorting: pagedTrackListController.sorting,
+                  onSortingChanged: pagedTrackListController.setSorting,
                 );
               },
               emptyMessage: t.favoritesEmpty,
