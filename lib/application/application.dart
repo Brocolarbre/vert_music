@@ -5,6 +5,7 @@ import 'package:vert_music/application/dependency_container.dart';
 import 'package:vert_music/application/shell.dart';
 import 'package:vert_music/core/platform/music_directory_provider/music_directory_provider.dart';
 import 'package:vert_music/core/theme/theme.dart';
+import 'package:vert_music/features/browser/domain/track_sorting_repository.dart';
 import 'package:vert_music/features/favorites/domain/favorite_repository.dart';
 import 'package:vert_music/features/library/library/domain/library_repository.dart';
 import 'package:vert_music/features/library/loader/domain/loader_service.dart';
@@ -40,6 +41,7 @@ class Application extends StatelessWidget {
         Provider<FavoriteRepository>.value(value: dependencies.favoriteRepository),
         Provider<TagRepository>.value(value: dependencies.tagRepository),
         Provider<DynamicPlaylistRepository>.value(value: dependencies.dynamicPlaylistRepository),
+        Provider<TrackSortingRepository>.value(value: dependencies.trackSortingRepository),
         Provider<SettingsRepository>.value(value: dependencies.settingsRepository),
         Provider<LoaderService>.value(value: dependencies.loaderService),
         Provider<PermissionService>.value(value: dependencies.permissionService),

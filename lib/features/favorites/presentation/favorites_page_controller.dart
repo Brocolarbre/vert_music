@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:vert_music/features/browser/domain/track_sorting.dart';
+import 'package:vert_music/features/browser/domain/track_sorting_repository.dart';
+import 'package:vert_music/features/browser/domain/track_sorting_storage.dart';
 import 'package:vert_music/features/browser/presentation/pagination/paged_track_list_controller.dart';
 import 'package:vert_music/features/library/metadata/domain/metadata_repository.dart';
 import 'package:vert_music/features/settings/presentation/settings_controller.dart';
@@ -26,10 +28,12 @@ class FavoritesPageController extends ChangeNotifier {
     required SettingsController settingsController,
     required LoaderService loaderService,
     required MetadataRepository metadataRepository,
+    required TrackSortingRepository trackSortingRepository,
   }) {
     pagedTrackListController = PagedTrackListController(
       loaderService: loaderService,
       metadataRepository: metadataRepository,
+      sortingStorage: TrackSortingStorage.screen(trackSortingRepository, 'favorites'),
       sorting: TrackSorting.alphabeticalAscending,
       batchSize: settingsController.settings.loadBatchSize,
     );

@@ -1,7 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 
 abstract final class ApplicationDatabase {
-  static const int _version = 2;
+  static const int _version = 3;
 
   static Future<Database> open(String path) {
     return openDatabase(
@@ -16,6 +16,7 @@ abstract final class ApplicationDatabase {
   static Future<void> _migrate(Database database, int oldVersion, int newVersion) async {
     if (oldVersion < 1) await _createVersion1(database);
     if (oldVersion < 2) await _createVersion2(database);
+    if (oldVersion < 3) await _createVersion3(database);
   }
 
   static Future<void> _createVersion1(Database database) async {
@@ -93,6 +94,17 @@ abstract final class ApplicationDatabase {
         artist TEXT,
         duration INTEGER NOT NULL,
         image_path TEXT
+      )
+    ''');
+  }
+
+  static Future<void> _createVersion3(Database database) async {
+    await database.execute("ALTER TABLE playlists ADD COLUMN sort_mode TEXT NOT NULL DEFAULT 'custom'");
+
+    await database.execute('''
+      CREATE TABLE screen_sorting (
+        screen TEXT PRIMARY KEY,
+        sort_mode TEXT NOT NULL
       )
     ''');
   }

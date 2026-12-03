@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:vert_music/features/browser/domain/track_sorting.dart';
+import 'package:vert_music/features/browser/domain/track_sorting_storage.dart';
 import 'package:vert_music/features/browser/presentation/pagination/infinite_scroll_handler.dart';
 import 'package:vert_music/features/browser/presentation/pagination/track_batch_loader.dart';
 import 'package:vert_music/features/library/loader/domain/loader_service.dart';
@@ -16,6 +19,9 @@ class PagedTrackListController extends ChangeNotifier {
   TrackBatchLoader? _loader;
   late final InfiniteScrollHandler pagination;
 
+  final TrackSortingStorage? sortingStorage;
+  Future<void>? _restoringSorting;
+
   TrackSorting? _sorting;
   int _generation = 0;
   bool _disposed = false;
@@ -26,7 +32,8 @@ class PagedTrackListController extends ChangeNotifier {
     required this.loaderService,
     required this.batchSize,
     this.metadataRepository,
-    this._sorting
+    this.sortingStorage,
+    this._sorting,
   }) {
     pagination = InfiniteScrollHandler(
       isLoading: () => isLoading,
@@ -61,6 +68,8 @@ class PagedTrackListController extends ChangeNotifier {
     if (_disposed || _sorting == newSorting) return;
 
     _sorting = newSorting;
+    unawaited(_saveSorting(newSorting));
+
     await load(_sourcePaths);
   }
 
@@ -79,6 +88,7 @@ class PagedTrackListController extends ChangeNotifier {
     final List<String> sortedPaths;
 
     try {
+      await (_restoringSorting ??= _restoreSorting());
       sortedPaths = await _sortPaths(sourcePaths);
     } catch (error) {
       if (_disposed || generation != _generation) return;
@@ -172,6 +182,31 @@ class PagedTrackListController extends ChangeNotifier {
   void _onLoaderChanged() {
     if (!_disposed) {
       notifyListeners();
+    }
+  }
+
+  Future<void> _restoreSorting() async {
+    final storage = sortingStorage;
+    if (storage == null) return;
+
+    try {
+      final stored = await storage.read();
+      if (stored != null) _sorting = stored;
+    } catch (error, stackTrace) {
+      debugPrint('Failed to read the saved sorting: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
+  }
+
+  Future<void> _saveSorting(TrackSorting sorting) async {
+    final storage = sortingStorage;
+    if (storage == null) return;
+
+    try {
+      await storage.write(sorting);
+    } catch (error, stackTrace) {
+      debugPrint('Failed to save the sorting: $error');
+      debugPrintStack(stackTrace: stackTrace);
     }
   }
 }

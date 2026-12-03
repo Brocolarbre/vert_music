@@ -3,6 +3,8 @@ import 'package:vert_music/core/platform/music_directory_provider/music_director
 import 'package:vert_music/features/browser/domain/collection_view_type.dart';
 import 'package:vert_music/features/browser/domain/track_browser_mode.dart';
 import 'package:vert_music/features/browser/domain/track_sorting.dart';
+import 'package:vert_music/features/browser/domain/track_sorting_repository.dart';
+import 'package:vert_music/features/browser/domain/track_sorting_storage.dart';
 import 'package:vert_music/features/browser/presentation/pagination/paged_track_list_controller.dart';
 import 'package:vert_music/features/library/metadata/domain/metadata_repository.dart';
 import 'package:vert_music/features/playlists/domain/playlist.dart';
@@ -213,6 +215,7 @@ class _PlaylistsPageViewState extends State<_PlaylistsPageView> with AutomaticKe
             loaderService: context.read<LoaderService>(),
             batchSize: context.read<SettingsController>().settings.loadBatchSize,
             metadataRepository: context.read<MetadataRepository>(),
+            sortingStorage: TrackSortingStorage.playlist(context.read<TrackSortingRepository>(), playlist.name),
             sorting: TrackSorting.custom,
           )..load(playlist.tracks),
           child: PlaylistPage(playlist: playlist),

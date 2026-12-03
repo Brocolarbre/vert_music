@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:vert_music/features/browser/domain/collection_view_type.dart';
 import 'package:vert_music/features/browser/domain/track_browser_mode.dart';
+import 'package:vert_music/features/browser/domain/track_sorting_repository.dart';
 import 'package:vert_music/features/browser/presentation/item/edit_track_tags_menu_action.dart';
 import 'package:vert_music/features/library/metadata/domain/metadata_repository.dart';
 import 'package:vert_music/features/library/permission/domain/permission_service.dart';
@@ -50,9 +51,10 @@ class Browser extends StatelessWidget {
     return ChangeNotifierProvider(
       create: (_) => BrowserController(
         permissionService: context.read<PermissionService>(),
-        libraryRepository: context.read<LibraryRepository>(),
         loaderService: context.read<LoaderService>(),
         metadataRepository: context.read<MetadataRepository>(),
+        trackSortingRepository: context.read<TrackSortingRepository>(),
+        libraryRepository: context.read<LibraryRepository>(),
         settingsController: context.read<SettingsController>(),
         mode: mode,
       )..open(path),

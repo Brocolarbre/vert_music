@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:vert_music/core/platform/music_directory_provider/music_directory_provider.dart';
 import 'package:vert_music/features/browser/domain/track_sorting.dart';
+import 'package:vert_music/features/browser/domain/track_sorting_repository.dart';
 import 'package:vert_music/features/library/library/domain/library_directory.dart';
 import 'package:vert_music/features/library/library/domain/library_repository.dart';
 import 'package:vert_music/features/library/loader/domain/loader_service.dart';
@@ -25,6 +26,7 @@ class DynamicPlaylistsController extends ChangeNotifier {
   final TagRepository _tagRepository;
   final DynamicPlaylistRepository _dynamicPlaylistRepository;
   final MetadataRepository _metadataRepository;
+  final TrackSortingRepository _trackSortingRepository;
   final SettingsController _settingsController;
   final MusicDirectoryProvider _musicDirectoryProvider;
 
@@ -46,6 +48,7 @@ class DynamicPlaylistsController extends ChangeNotifier {
     required this._tagRepository,
     required this._dynamicPlaylistRepository,
     required this._metadataRepository,
+    required this._trackSortingRepository,
     required this._settingsController,
     required this._musicDirectoryProvider,
     required this._createDynamicPlaylistUseCase,
@@ -96,6 +99,7 @@ class DynamicPlaylistsController extends ChangeNotifier {
       final tagFilteringController = TagFilteringController(
         loaderService: _loaderService,
         metadataRepository: _metadataRepository,
+        trackSortingRepository: _trackSortingRepository,
         settingsController: _settingsController,
         trackPaths: trackDirectories.allTracks,
         tracksTags: tracksTags,

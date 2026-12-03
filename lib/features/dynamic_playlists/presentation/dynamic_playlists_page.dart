@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:vert_music/core/platform/music_directory_provider/music_directory_provider.dart';
+import 'package:vert_music/features/browser/domain/track_sorting_repository.dart';
 import 'package:vert_music/features/browser/presentation/collection/track_list_section.dart';
 import 'package:vert_music/features/browser/presentation/pagination/paged_track_list_view.dart';
 import 'package:vert_music/features/library/library/domain/library_repository.dart';
@@ -37,6 +38,7 @@ class DynamicPlaylistsPage extends StatelessWidget {
         tagRepository: context.read<TagRepository>(),
         dynamicPlaylistRepository: dynamicPlaylistRepository,
         metadataRepository: context.read<MetadataRepository>(),
+        trackSortingRepository: context.read<TrackSortingRepository>(),
         settingsController: context.read<SettingsController>(),
         musicDirectoryProvider: context.read<MusicDirectoryProvider>(),
         createDynamicPlaylistUseCase: CreateDynamicPlaylistUseCase(dynamicPlaylistRepository),

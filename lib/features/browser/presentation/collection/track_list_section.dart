@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vert_music/features/browser/domain/track_sorting_repository.dart';
 import 'package:vert_music/features/library/metadata/domain/metadata_repository.dart';
 import 'package:vert_music/features/settings/presentation/settings_controller.dart';
 import 'package:vert_music/features/library/loader/domain/track.dart';
@@ -94,6 +95,7 @@ class TrackListSection extends StatelessWidget {
                                     trackPaths: trackPaths,
                                     loaderService: context.read<LoaderService>(),
                                     metadataRepository: context.read<MetadataRepository>(),
+                                    trackSortingRepository: context.read<TrackSortingRepository>(),
                                     settingsController: context.read<SettingsController>(),
                                   ),
                                   child: const SearchPage(),

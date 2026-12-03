@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vert_music/features/browser/domain/track_sorting_repository.dart';
 import 'package:vert_music/features/favorites/presentation/favorites_controller.dart';
 import 'package:vert_music/features/favorites/presentation/favorites_page.dart';
 import 'package:vert_music/features/favorites/presentation/favorites_page_controller.dart';
@@ -70,7 +71,13 @@ class HomePage extends StatelessWidget {
               child: TagsPage(),
             ),
             ChangeNotifierProvider(
-              create: (context) => FavoritesPageController(favoritesController: context.read<FavoritesController>(), settingsController: context.read<SettingsController>(), loaderService: context.read<LoaderService>(), metadataRepository: context.read<MetadataRepository>())..initialize(),
+              create: (context) => FavoritesPageController(
+                  favoritesController: context.read<FavoritesController>(),
+                  settingsController: context.read<SettingsController>(),
+                  loaderService: context.read<LoaderService>(),
+                  metadataRepository: context.read<MetadataRepository>(),
+                  trackSortingRepository: context.read<TrackSortingRepository>(),
+                )..initialize(),
               child: FavoritesPage(),
             ),
           ],

@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:vert_music/features/browser/domain/track_browser_mode.dart';
 import 'package:vert_music/features/browser/domain/track_sorting.dart';
+import 'package:vert_music/features/browser/domain/track_sorting_repository.dart';
+import 'package:vert_music/features/browser/domain/track_sorting_storage.dart';
 import 'package:vert_music/features/browser/presentation/pagination/paged_track_list_controller.dart';
 import 'package:vert_music/features/library/metadata/domain/metadata_repository.dart';
 import 'package:vert_music/features/library/permission/domain/permission_service.dart';
@@ -35,15 +37,17 @@ class BrowserController extends ChangeNotifier {
     required this.permissionService,
     required LoaderService loaderService,
     required MetadataRepository metadataRepository,
+    required TrackSortingRepository trackSortingRepository,
     required this.libraryRepository,
     required SettingsController settingsController,
     required this.mode,
   }) {
     pagedTrackListController = PagedTrackListController(
       loaderService: loaderService,
-      metadataRepository: metadataRepository,
-      sorting: TrackSorting.alphabeticalAscending,
       batchSize: settingsController.settings.loadBatchSize,
+      metadataRepository: metadataRepository,
+      sortingStorage: TrackSortingStorage.screen(trackSortingRepository, mode.name),
+      sorting: TrackSorting.alphabeticalAscending,
     );
 
     pagedTrackListController.addListener(_onPagedTrackListChanged);

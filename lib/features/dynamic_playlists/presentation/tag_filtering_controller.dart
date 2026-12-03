@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:vert_music/features/browser/domain/track_sorting.dart';
+import 'package:vert_music/features/browser/domain/track_sorting_repository.dart';
+import 'package:vert_music/features/browser/domain/track_sorting_storage.dart';
 import 'package:vert_music/features/browser/presentation/pagination/paged_track_list_controller.dart';
 import 'package:vert_music/features/library/metadata/domain/metadata_repository.dart';
 import 'package:vert_music/features/settings/presentation/settings_controller.dart';
@@ -19,6 +21,7 @@ class TagFilteringController extends ChangeNotifier {
   TagFilteringController({
     required LoaderService loaderService,
     required MetadataRepository metadataRepository,
+    required TrackSortingRepository trackSortingRepository,
     required SettingsController settingsController,
     required Set<String> trackPaths,
     required Map<String, Set<Tag>> tracksTags,
@@ -28,6 +31,7 @@ class TagFilteringController extends ChangeNotifier {
       pagedTrackListController = PagedTrackListController(
       loaderService: loaderService,
       metadataRepository: metadataRepository,
+      sortingStorage: TrackSortingStorage.screen(trackSortingRepository, 'dynamic_playlists'),
       sorting: TrackSorting.alphabeticalAscending,
       batchSize: settingsController.settings.loadBatchSize,
     );

@@ -1,6 +1,8 @@
 import 'package:vert_music/core/database/application_database.dart';
 import 'package:vert_music/core/platform/music_directory_provider/music_directory_provider.dart';
 import 'package:vert_music/core/platform/music_directory_provider/music_directory_provider_factory.dart';
+import 'package:vert_music/features/browser/data/track_sorting_repository_impl.dart';
+import 'package:vert_music/features/browser/domain/track_sorting_repository.dart';
 import 'package:vert_music/features/library/permission/data/permission_service_impl.dart';
 import 'package:vert_music/features/library/permission/domain/permission_service.dart';
 import 'package:vert_music/features/playlists/data/playlist_repository_impl.dart';
@@ -32,6 +34,7 @@ class DependencyContainer {
   final FavoriteRepository favoriteRepository;
   final TagRepository tagRepository;
   final DynamicPlaylistRepository dynamicPlaylistRepository;
+  final TrackSortingRepository trackSortingRepository;
   final SettingsRepository settingsRepository;
   final LoaderService loaderService;
   final PlayerService playerService;
@@ -45,6 +48,7 @@ class DependencyContainer {
     required this.favoriteRepository,
     required this.tagRepository,
     required this.dynamicPlaylistRepository,
+    required this.trackSortingRepository,
     required this.settingsRepository,
     required this.loaderService,
     required this.playerService,
@@ -61,6 +65,7 @@ class DependencyContainer {
     final favoriteRepository = FavoriteRepositoryImpl(database: database);
     final tagRepository = TagRepositoryImpl(database: database);
     final dynamicPlaylistRepository = DynamicPlaylistRepositoryImpl(database: database);
+    final trackSortingRepository = TrackSortingRepositoryImpl(database: database);
     final settingsRepository = SettingsRepositoryImpl(path: p.join(directories.support, ApplicationFiles.settings));
     final loaderService = LoaderServiceImpl(metadataRepository: metadataRepository, tagRepository: tagRepository);
     final playerService = PlayerServiceImpl();
@@ -73,6 +78,7 @@ class DependencyContainer {
       playlistRepository: playlistRepository,
       tagRepository: tagRepository,
       dynamicPlaylistRepository: dynamicPlaylistRepository,
+      trackSortingRepository: trackSortingRepository,
       favoriteRepository: favoriteRepository,
       loaderService: loaderService,
       playerService: playerService,
