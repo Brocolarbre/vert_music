@@ -105,6 +105,21 @@ class PlaylistsDataSource {
     ''', [playlistName, trackPath]);
   }
 
+  Future<void> setPlaylistOrder(String playlistName, List<String> orderedPaths) async {
+    final batch = _database.batch();
+
+    for (var position = 0; position < orderedPaths.length; position++) {
+      batch.rawUpdate('''
+        UPDATE playlist_tracks
+        SET position = ?
+        WHERE playlist_id = (SELECT id FROM playlists WHERE name = ?)
+        AND track_id = (SELECT id from tracks WHERE path = ?)
+      ''', [position, playlistName, orderedPaths[position]]);
+    }
+
+    await batch.commit(noResult: true);
+  }
+
   Future<String> _getPlaylistId(DatabaseExecutor database, String name) async {
     final rows = await database.query(
       'playlists',

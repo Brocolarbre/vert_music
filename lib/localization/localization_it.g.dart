@@ -76,6 +76,7 @@ class TranslationsIt extends Translations with BaseTranslations<AppLocale, Trans
 	@override String get favoritesEmpty => 'Nessun brano preferito trovato';
 	@override String get removeFromFavorites => 'Rimuovi dai preferiti';
 	@override String get playlistsLoadError => 'Impossibile caricare le playlist';
+	@override String get playlistReorderError => 'Impossibile riordinare la playlist';
 	@override String get playlistsEmpty => 'Nessuna playlist trovata';
 	@override String get playlistEmpty => 'Questa playlist è vuota';
 	@override String get playlistNameHint => 'Nome della playlist';
@@ -152,6 +153,7 @@ extension on TranslationsIt {
 			'favoritesEmpty' => 'Nessun brano preferito trovato',
 			'removeFromFavorites' => 'Rimuovi dai preferiti',
 			'playlistsLoadError' => 'Impossibile caricare le playlist',
+			'playlistReorderError' => 'Impossibile riordinare la playlist',
 			'playlistsEmpty' => 'Nessuna playlist trovata',
 			'playlistEmpty' => 'Questa playlist è vuota',
 			'playlistNameHint' => 'Nome della playlist',

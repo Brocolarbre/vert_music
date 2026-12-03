@@ -43,6 +43,7 @@
     "removeFromFavorites": "Remove from favorites",
 
     "playlistsLoadError": "Couldn't load playlists",
+    "playlistReorderError": "Couldn't reorder playlist",
     "playlistsEmpty": "No playlists found",
     "playlistEmpty": "This playlist is empty",
     "playlistNameHint": "Playlist name",

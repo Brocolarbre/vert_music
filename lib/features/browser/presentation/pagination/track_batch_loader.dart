@@ -70,6 +70,22 @@ class TrackBatchLoader extends ChangeNotifier {
     }
   }
 
+  void moveTrack(int oldIndex, int newIndex) {
+    if (_disposed || oldIndex == newIndex) return;
+    if (oldIndex < 0 || oldIndex >= _tracks.length) return;
+    if (newIndex < 0 || newIndex >= _tracks.length) return;
+
+    final track = _tracks.removeAt(oldIndex);
+    _tracks.insert(newIndex, track);
+
+    final paths = [..._tracksToLoad];
+    final path = paths.removeAt(oldIndex);
+    paths.insert(newIndex, path);
+    _tracksToLoad = List.unmodifiable(paths);
+
+    notifyListeners();
+  }
+
   void replaceTracksToLoad(List<String> tracks) {
     if (_disposed) return;
 

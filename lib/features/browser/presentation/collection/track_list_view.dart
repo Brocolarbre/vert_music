@@ -14,6 +14,8 @@ class TrackListView extends StatelessWidget {
   final ValueChanged<String>? onSelectionChanged;
   final TrackMenuBuilder? menuBuilder;
 
+  final void Function(int oldIndex, int newIndex)? onReorder;
+
   const TrackListView({
     super.key,
     required this.tracks,
@@ -22,25 +24,45 @@ class TrackListView extends StatelessWidget {
     this.onTrackTap,
     this.onSelectionChanged,
     this.menuBuilder,
+    this.onReorder,
   });
 
   @override
   Widget build(BuildContext context) {
+    final reorder = onReorder;
+
+    if (reorder != null) {
+      return SliverReorderableList(
+        itemCount: tracks.length,
+        itemBuilder: (context, index) => _buildItem(context, index, reorderable: true),
+        onReorderItem: (oldIndex, newIndex) => reorder(oldIndex, newIndex),
+        proxyDecorator: (child, index, animation) => Material(
+          elevation: 4,
+          color: Theme.of(context).colorScheme.surface,
+          child: child,
+        ),
+      );
+    }
+
     return SliverList(
       delegate: SliverChildBuilderDelegate(
-        (context, index) {
-          final track = tracks[index];
-
-          return TrackItem(
-            track: track,
-            isSelected: isSelectionEnabled && selectedTrackPaths.contains(track.path),
-            onSelectionToggle: isSelectionEnabled ? () => onSelectionChanged?.call(track.path) : null,
-            onTap: () => onTrackTap?.call(track, TrackList(tracks)),
-            menuActions: menuBuilder?.call(track) ?? const [],
-          );
-        },
+        (context, index) => _buildItem(context, index),
         childCount: tracks.length,
       ),
+    );
+  }
+
+  Widget _buildItem(BuildContext context, int index, {bool reorderable = false}) {
+    final track = tracks[index];
+
+    return TrackItem(
+      key: ValueKey(track.path),
+      track: track,
+      isSelected: isSelectionEnabled && selectedTrackPaths.contains(track.path),
+      onSelectionToggle: isSelectionEnabled ? () => onSelectionChanged?.call(track.path) : null,
+      onTap: () => onTrackTap?.call(track, TrackList(tracks)),
+      reorderIndex: reorderable ? index : null,
+      menuActions: menuBuilder?.call(track) ?? const [],
     );
   }
 }

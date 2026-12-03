@@ -28,4 +28,7 @@ class PlaylistRepositoryImpl implements PlaylistRepository {
 
   @override
   Future<void> removeTrackFromPlaylist(String track, String playlist) => _dataSource.removeTrackFromPlaylist(track, playlist);
+
+  @override
+  Future<void> reorderPlaylist(String playlist, List<String> orderedTracks) => _dataSource.setPlaylistOrder(playlist, orderedTracks);
 }

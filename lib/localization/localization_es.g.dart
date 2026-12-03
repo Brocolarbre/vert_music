@@ -76,6 +76,7 @@ class TranslationsEs extends Translations with BaseTranslations<AppLocale, Trans
 	@override String get favoritesEmpty => 'No se encontraron canciones favoritas';
 	@override String get removeFromFavorites => 'Eliminar de favoritos';
 	@override String get playlistsLoadError => 'No se pudieron cargar las listas de reproducción';
+	@override String get playlistReorderError => 'No se pudo reordenar la lista de reproducción';
 	@override String get playlistsEmpty => 'No se encontraron listas de reproducción';
 	@override String get playlistEmpty => 'Esta lista de reproducción está vacía';
 	@override String get playlistNameHint => 'Nombre de la lista de reproducción';
@@ -152,6 +153,7 @@ extension on TranslationsEs {
 			'favoritesEmpty' => 'No se encontraron canciones favoritas',
 			'removeFromFavorites' => 'Eliminar de favoritos',
 			'playlistsLoadError' => 'No se pudieron cargar las listas de reproducción',
+			'playlistReorderError' => 'No se pudo reordenar la lista de reproducción',
 			'playlistsEmpty' => 'No se encontraron listas de reproducción',
 			'playlistEmpty' => 'Esta lista de reproducción está vacía',
 			'playlistNameHint' => 'Nombre de la lista de reproducción',

@@ -145,6 +145,9 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// en: 'Couldn't load playlists'
 	String get playlistsLoadError => 'Couldn\'t load playlists';
 
+	/// en: 'Couldn't reorder playlist'
+	String get playlistReorderError => 'Couldn\'t reorder playlist';
+
 	/// en: 'No playlists found'
 	String get playlistsEmpty => 'No playlists found';
 
@@ -286,6 +289,7 @@ extension on Translations {
 			'favoritesEmpty' => 'No favorite tracks found',
 			'removeFromFavorites' => 'Remove from favorites',
 			'playlistsLoadError' => 'Couldn\'t load playlists',
+			'playlistReorderError' => 'Couldn\'t reorder playlist',
 			'playlistsEmpty' => 'No playlists found',
 			'playlistEmpty' => 'This playlist is empty',
 			'playlistNameHint' => 'Playlist name',

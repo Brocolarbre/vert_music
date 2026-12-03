@@ -76,6 +76,7 @@ class TranslationsDe extends Translations with BaseTranslations<AppLocale, Trans
 	@override String get favoritesEmpty => 'Keine Lieblingstitel gefunden';
 	@override String get removeFromFavorites => 'Aus Favoriten entfernen';
 	@override String get playlistsLoadError => 'Wiedergabelisten konnten nicht geladen werden';
+	@override String get playlistReorderError => 'Wiedergabeliste konnte nicht neu sortiert werden';
 	@override String get playlistsEmpty => 'Keine Wiedergabelisten gefunden';
 	@override String get playlistEmpty => 'Diese Wiedergabeliste ist leer';
 	@override String get playlistNameHint => 'Name der Wiedergabeliste';
@@ -152,6 +153,7 @@ extension on TranslationsDe {
 			'favoritesEmpty' => 'Keine Lieblingstitel gefunden',
 			'removeFromFavorites' => 'Aus Favoriten entfernen',
 			'playlistsLoadError' => 'Wiedergabelisten konnten nicht geladen werden',
+			'playlistReorderError' => 'Wiedergabeliste konnte nicht neu sortiert werden',
 			'playlistsEmpty' => 'Keine Wiedergabelisten gefunden',
 			'playlistEmpty' => 'Diese Wiedergabeliste ist leer',
 			'playlistNameHint' => 'Name der Wiedergabeliste',

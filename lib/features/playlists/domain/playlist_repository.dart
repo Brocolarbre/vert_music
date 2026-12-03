@@ -10,4 +10,5 @@ abstract class PlaylistRepository {
 
   Future<void> addTrackToPlaylist(String track, String playlist);
   Future<void> removeTrackFromPlaylist(String track, String playlist);
+  Future<void> reorderPlaylist(String playlist, List<String> orderedTracks);
 }

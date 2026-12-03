@@ -43,6 +43,7 @@
     "removeFromFavorites": "Eliminar de favoritos",
 
     "playlistsLoadError": "No se pudieron cargar las listas de reproducción",
+    "playlistReorderError": "No se pudo reordenar la lista de reproducción",
     "playlistsEmpty": "No se encontraron listas de reproducción",
     "playlistEmpty": "Esta lista de reproducción está vacía",
     "playlistNameHint": "Nombre de la lista de reproducción",

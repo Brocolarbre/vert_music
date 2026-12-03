@@ -132,13 +132,25 @@ class PagedTrackListController extends ChangeNotifier {
     await load(_sourcePaths);
   }
 
+  void moveTrack(int oldIndex, int newIndex) {
+    final loader = _loader;
+
+    if (_disposed || loader == null || _sorting != TrackSorting.custom) return;
+
+    loader.moveTrack(oldIndex, newIndex);
+    _sourcePaths = List.of(loader.tracksToLoad);
+  }
+
   Future<List<String>> _sortPaths(List<String> paths) async {
-    if (_sorting == TrackSorting.custom) return [...paths];
+    final sorting = _sorting;
+    final repository = metadataRepository;
 
-    if (_sorting == null || metadataRepository == null) return [...paths]..sort();
+    if (sorting == TrackSorting.custom) return [...paths];
 
-    final metadata = await metadataRepository!.getMetadataFor(paths);
-    return TrackSorter.sortPaths(paths, metadata, _sorting!);
+    if (sorting == null || repository == null) return [...paths]..sort();
+
+    final metadata = await repository.getMetadataFor(paths);
+    return TrackSorter.sortPaths(paths, metadata, sorting);
   }
 
   void _replaceLoader(TrackBatchLoader? loader) {

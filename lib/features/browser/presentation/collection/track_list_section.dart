@@ -27,6 +27,8 @@ class TrackListSection extends StatelessWidget {
   final TrackSorting sorting;
   final ValueChanged<TrackSorting>? onSortingChanged;
 
+  final void Function(int oldIndex, int newIndex)? onReorder;
+
   const TrackListSection({
     super.key,
     required this.trackPaths,
@@ -44,6 +46,7 @@ class TrackListSection extends StatelessWidget {
     ],
     this.sorting = TrackSorting.alphabeticalAscending,
     this.onSortingChanged,
+    this.onReorder,
   });
 
   @override
@@ -123,6 +126,7 @@ class TrackListSection extends StatelessWidget {
           selectedTrackPaths: selectedTrackPaths,
           onTrackTap: onTrackTap,
           onSelectionChanged: onSelectionChanged,
+          onReorder: onReorder,
           menuBuilder: menuBuilder,
         ),
       ],

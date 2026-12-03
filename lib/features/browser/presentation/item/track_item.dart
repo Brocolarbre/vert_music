@@ -10,6 +10,7 @@ class TrackItem extends StatelessWidget {
   final VoidCallback onTap;
   final bool isSelected;
   final VoidCallback? onSelectionToggle;
+  final int? reorderIndex;
   final List<TrackMenuAction> menuActions;
 
   const TrackItem({
@@ -18,6 +19,7 @@ class TrackItem extends StatelessWidget {
     required this.onTap,
     this.isSelected = false,
     this.onSelectionToggle,
+    this.reorderIndex,
     this.menuActions = const [],
   });
   
@@ -25,6 +27,8 @@ class TrackItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isSelectionMode = onSelectionToggle != null;
+
+    final dragIndex = reorderIndex;
 
     return InkWell(
       onTap: isSelectionMode ? onSelectionToggle : onTap,
@@ -36,7 +40,16 @@ class TrackItem extends StatelessWidget {
             child: Center(
               child: isSelectionMode
                 ? Checkbox(value: isSelected, onChanged: (_) => onSelectionToggle!())
-                : Text('-'),
+                : dragIndex != null
+                  ? ReorderableDragStartListener(
+                      index: dragIndex,
+                      child: Icon(
+                        Icons.drag_handle,
+                        size: ApplicationDimensions.iconSmall,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    )
+                  : Text('-'),
             ),
           ),
           Expanded(

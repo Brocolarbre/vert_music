@@ -6,11 +6,8 @@ import 'package:vert_music/features/browser/presentation/pagination/paged_track_
 import 'package:vert_music/features/playlists/domain/playlist.dart';
 import 'package:vert_music/features/playlists/domain/playlist_repository.dart';
 import 'package:vert_music/features/browser/presentation/item/track_menu_action.dart';
-import 'package:vert_music/features/browser/presentation/pagination/infinite_scroll_handler.dart';
-import 'package:vert_music/features/browser/presentation/pagination/track_batch_loader.dart';
 import 'package:vert_music/features/browser/presentation/collection/track_list_section.dart';
 import 'package:vert_music/features/player/presentation/overlay/player_context_extension.dart';
-import 'package:vert_music/core/theme/dimensions.dart';
 import 'package:vert_music/localization/localization.g.dart';
 import 'package:provider/provider.dart';
 
@@ -62,6 +59,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
             onSortingChanged: controller.setSorting,
             availableSortings: TrackSorting.values,
             onTrackTap: (track, tracks) async => await context.openTrackPlayer(tracks, initialTrackPath: track.path),
+            onReorder: controller.sorting == TrackSorting.custom ? _onReorder : null,
             menuBuilder: (track) => [
               EditTrackTagsMenuAction.build(context: context, track: track),
               TrackMenuAction(
@@ -78,28 +76,45 @@ class _PlaylistPageState extends State<PlaylistPage> {
     );
   }
 
-  Future<void> _removeTrackFromPlaylist(String trackPath) async {
-    final playlistsRepository = context.read<PlaylistRepository>();
+  Future<void> _onReorder(int oldIndex, int newIndex) async {
     final controller = context.read<PagedTrackListController>();
 
+    controller.moveTrack(oldIndex, newIndex);
+
     try {
-      await playlistsRepository.removeTrackFromPlaylist(trackPath, _playlist.name);
+      await context.read<PlaylistRepository>().reorderPlaylist(_playlist.name, controller.trackPaths);
+    } catch (error) {
       if (!mounted) return;
 
-      final updatedPlaylists = await playlistsRepository.getPlaylists();
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.playlistReorderError)));
+
+      await _reloadPlaylist();
+    }
+  }
+
+  Future<void> _removeTrackFromPlaylist(String trackPath) async {
+    try {
+      await context.read<PlaylistRepository>().removeTrackFromPlaylist(trackPath, _playlist.name);
       if (!mounted) return;
 
-      final updatedPlaylist = updatedPlaylists.firstWhere((playlist) => playlist.name == _playlist.name);
-
-      setState(() {
-        _playlist = updatedPlaylist;
-      });
-
-      await controller.load(updatedPlaylist.tracks);
+      await _reloadPlaylist();
     } catch (error) {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.removeTrackError)));
     }
+  }
+
+  Future<void> _reloadPlaylist() async {
+    final playlists = await context.read<PlaylistRepository>().getPlaylists();
+    if (!mounted) return;
+
+    final updatedPlaylist = playlists.firstWhere((playlist) => playlist.name == _playlist.name);
+
+    setState(() {
+      _playlist = updatedPlaylist;
+    });
+
+    await context.read<PagedTrackListController>().load(updatedPlaylist.tracks);
   }
 }

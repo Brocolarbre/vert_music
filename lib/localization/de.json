@@ -43,6 +43,7 @@
     "removeFromFavorites": "Aus Favoriten entfernen",
 
     "playlistsLoadError": "Wiedergabelisten konnten nicht geladen werden",
+    "playlistReorderError": "Wiedergabeliste konnte nicht neu sortiert werden",
     "playlistsEmpty": "Keine Wiedergabelisten gefunden",
     "playlistEmpty": "Diese Wiedergabeliste ist leer",
     "playlistNameHint": "Name der Wiedergabeliste",

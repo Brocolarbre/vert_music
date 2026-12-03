@@ -43,6 +43,7 @@
     "removeFromFavorites": "Rimuovi dai preferiti",
 
     "playlistsLoadError": "Impossibile caricare le playlist",
+    "playlistReorderError": "Impossibile riordinare la playlist",
     "playlistsEmpty": "Nessuna playlist trovata",
     "playlistEmpty": "Questa playlist è vuota",
     "playlistNameHint": "Nome della playlist",

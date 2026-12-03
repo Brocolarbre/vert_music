@@ -43,6 +43,7 @@
     "removeFromFavorites": "Retirer des favoris",
 
     "playlistsLoadError": "Impossible de charger les listes de lecture",
+    "playlistReorderError": "Impossible de réordonner la liste de lecture",
     "playlistsEmpty": "Aucune liste de lecture",
     "playlistEmpty": "Cette liste de lecture est vide",
     "playlistNameHint": "Nom de la liste de lecture",

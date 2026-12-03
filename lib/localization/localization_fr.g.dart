@@ -76,6 +76,7 @@ class TranslationsFr extends Translations with BaseTranslations<AppLocale, Trans
 	@override String get favoritesEmpty => 'Aucune piste favorite';
 	@override String get removeFromFavorites => 'Retirer des favoris';
 	@override String get playlistsLoadError => 'Impossible de charger les listes de lecture';
+	@override String get playlistReorderError => 'Impossible de réordonner la liste de lecture';
 	@override String get playlistsEmpty => 'Aucune liste de lecture';
 	@override String get playlistEmpty => 'Cette liste de lecture est vide';
 	@override String get playlistNameHint => 'Nom de la liste de lecture';
@@ -152,6 +153,7 @@ extension on TranslationsFr {
 			'favoritesEmpty' => 'Aucune piste favorite',
 			'removeFromFavorites' => 'Retirer des favoris',
 			'playlistsLoadError' => 'Impossible de charger les listes de lecture',
+			'playlistReorderError' => 'Impossible de réordonner la liste de lecture',
 			'playlistsEmpty' => 'Aucune liste de lecture',
 			'playlistEmpty' => 'Cette liste de lecture est vide',
 			'playlistNameHint' => 'Nom de la liste de lecture',
