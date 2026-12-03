@@ -21,7 +21,7 @@ class ControllerContainer {
     final settingsController = SettingsController(dependencies.settingsRepository);
     final favoritesController = FavoritesController(dependencies.favoriteRepository);
     final playerOverlayController = PlayerOverlayController();
-    final playerController = PlayerController(dependencies.playerService, favoritesController);
+    final playerController = PlayerController(dependencies.playerService, favoritesController, dependencies.loaderService);
 
     await settingsController.loadSettings();
     await favoritesController.initialize();

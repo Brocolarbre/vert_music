@@ -122,6 +122,7 @@ class TrackListSection extends StatelessWidget {
           ),
         TrackListView(
           tracks: tracks,
+          queuePaths: trackPaths,
           isSelectionEnabled: isSelectionEnabled,
           selectedTrackPaths: selectedTrackPaths,
           onTrackTap: onTrackTap,

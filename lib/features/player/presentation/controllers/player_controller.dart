@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:vert_music/features/favorites/presentation/favorites_controller.dart';
+import 'package:vert_music/features/library/loader/domain/loader_service.dart';
 import 'package:vert_music/features/library/loader/domain/track.dart';
 import 'package:vert_music/features/player/domain/track_list.dart';
 import 'package:vert_music/features/player/domain/player_service.dart';
@@ -9,9 +10,12 @@ import 'package:vert_music/features/player/domain/player_service.dart';
 class PlayerController extends ChangeNotifier {
   final PlayerService _playerService;
   final FavoritesController _favoritesController;
+  final LoaderService _loaderService;
 
   TrackList _trackList = TrackList([]);
   int _currentIndex = -1;
+  Track? _currentTrack;
+  int _trackRequestId = 0;
 
   final ValueNotifier<Duration> position = ValueNotifier(Duration.zero);
 
@@ -35,7 +39,7 @@ class PlayerController extends ChangeNotifier {
 
   PlayerProcessingState _processingState = PlayerProcessingState.idle;
 
-  PlayerController(this._playerService, this._favoritesController) {
+  PlayerController(this._playerService, this._favoritesController, this._loaderService) {
     _positionSubscription = _playerService.positionStream.listen((value) {
       if (_isSeeking) return;
 
@@ -71,6 +75,8 @@ class PlayerController extends ChangeNotifier {
       position.value = Duration.zero;
 
       notifyListeners();
+
+      unawaited(_loadCurrentTrack());
     });
 
     _playingSubscription = _playerService.playingStream.listen((playing) {
@@ -91,11 +97,12 @@ class PlayerController extends ChangeNotifier {
 
   TrackList get trackList => _trackList;
   int get currentIndex => _currentIndex;
+  Track? get currentTrack => _currentTrack;
   int get playbackProgress => position.value.inMilliseconds;
   bool get isPlaying => _isPlaying;
   bool get isSeeking => _isSeeking;
 
-  Track? get currentTrack {
+  String? get currentTrackPath {
     if (_currentIndex < 0 || _currentIndex >= _trackList.length) {
       return null;
     }
@@ -103,14 +110,14 @@ class PlayerController extends ChangeNotifier {
     return _trackList[_currentIndex];
   }
 
-  Track? get previousTrack {
+  String? get previousTrackPath {
     if (_trackList.isEmpty) return null;
 
     final index = (_currentIndex - 1 + _trackList.length) % _trackList.length;
     return _trackList[index];
   }
 
-  Track? get nextTrack {
+  String? get nextTrackPath {
     if (_trackList.isEmpty) return null;
 
     final index = (_currentIndex + 1) % _trackList.length;
@@ -144,6 +151,8 @@ class PlayerController extends ChangeNotifier {
 
     if (trackList.isEmpty) {
       _currentIndex = -1;
+      _currentTrack = null;
+      _trackRequestId++;
       position.value = Duration.zero;
       _duration = Duration.zero;
       _bufferedPosition = Duration.zero;
@@ -153,7 +162,7 @@ class PlayerController extends ChangeNotifier {
       return;
     }
 
-    final initialIndex = initialTrackPath == null ? 0 : trackList.tracks.indexWhere((track) => track.path == initialTrackPath);
+    final initialIndex = initialTrackPath == null ? 0 : trackList.paths.indexOf(initialTrackPath);
     if (initialIndex < 0 || initialIndex >= trackList.length) {
       throw ArgumentError('Selected track does not belong to this track list.');
     }
@@ -164,13 +173,12 @@ class PlayerController extends ChangeNotifier {
     _duration = Duration.zero;
     _bufferedPosition = Duration.zero;
 
-    notifyListeners();    
-
-    await _playerService.setQueue(trackList.tracks, initialIndex: initialIndex);
+    await _loadCurrentTrack(force: true);
+    await _playerService.setQueue(trackList.paths, initialIndex: initialIndex);
   }
 
   Future<void> play() async {
-    if (currentTrack == null) return;
+    if (currentTrackPath == null) return;
 
     await _playerService.play();
   }
@@ -187,6 +195,9 @@ class PlayerController extends ChangeNotifier {
 
     _duration = Duration.zero;
     _bufferedPosition = Duration.zero;
+
+    _currentTrack = null;
+    _trackRequestId++;
 
     notifyListeners();
   }
@@ -215,18 +226,24 @@ class PlayerController extends ChangeNotifier {
   }
 
   Future<void> playNextTrack() async {
-    if (currentTrack == null) return;
+    if (currentTrackPath == null) return;
 
     await _playerService.seekToNext();
   }
 
   Future<void> playPreviousTrack() async {
-    if (currentTrack == null) return;
+    if (currentTrackPath == null) return;
 
     if (position.value >= const Duration(seconds: 5)) {
       await seek(Duration.zero);
       return;
     }
+
+    await _playerService.seekToPrevious();
+  }
+
+  Future<void> skipToPreviousTrack() async {
+    if (currentTrackPath == null) return;
 
     await _playerService.seekToPrevious();
   }
@@ -248,11 +265,38 @@ class PlayerController extends ChangeNotifier {
   }
 
   Future<void> toggleFavorite() async {
-    final track = currentTrack;
+    final path = currentTrackPath;
 
-    if (track == null) return;
+    if (path == null) return;
 
-    await _favoritesController.toggleFavorite(track.path);
+    await _favoritesController.toggleFavorite(path);
+
+    notifyListeners();
+  }
+
+  Future<void> _loadCurrentTrack({bool force = false}) async {
+    final path = currentTrackPath;
+
+    if (path == null) {
+      _trackRequestId++;
+      _currentTrack = null;
+      notifyListeners();
+      return;
+    }
+
+    if (!force && _currentTrack?.path == path) return;
+
+    final requestId = ++_trackRequestId;
+
+    try {
+      final tracks = await _loaderService.loadTracks({path});
+      if (requestId != _trackRequestId) return;
+
+      _currentTrack = tracks.single;
+    } catch (error, stackTrace) {
+      debugPrint('Failed to load track "$path": $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
 
     notifyListeners();
   }

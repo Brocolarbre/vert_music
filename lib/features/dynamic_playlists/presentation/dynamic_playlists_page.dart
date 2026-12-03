@@ -316,6 +316,7 @@ class _DynamicPlaylistsPageViewState extends State<_DynamicPlaylistsPageView> wi
                         builder: (context) {
                           return TrackListView(
                             tracks: dynamicPlaylistsController.tracks,
+                            queuePaths: dynamicPlaylistsController.tagFilteringController!.pagedTrackListController.trackPaths,
                             onTrackTap: (track, tracks) async => await context.openTrackPlayer(tracks, initialTrackPath: track.path),
                           );
                         },

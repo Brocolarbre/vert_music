@@ -6,6 +6,7 @@ import 'package:vert_music/features/player/domain/track_list.dart';
 
 class TrackListView extends StatelessWidget {
   final List<Track> tracks;
+  final Iterable<String>? queuePaths;
 
   final bool isSelectionEnabled;
   final Set<String> selectedTrackPaths;
@@ -19,6 +20,7 @@ class TrackListView extends StatelessWidget {
   const TrackListView({
     super.key,
     required this.tracks,
+    this.queuePaths,
     this.isSelectionEnabled = false,
     this.selectedTrackPaths = const {},
     this.onTrackTap,
@@ -60,7 +62,7 @@ class TrackListView extends StatelessWidget {
       track: track,
       isSelected: isSelectionEnabled && selectedTrackPaths.contains(track.path),
       onSelectionToggle: isSelectionEnabled ? () => onSelectionChanged?.call(track.path) : null,
-      onTap: () => onTrackTap?.call(track, TrackList(tracks)),
+      onTap: () => onTrackTap?.call(track, TrackList(queuePaths ?? tracks.map((item) => item.path))),
       reorderIndex: reorderable ? index : null,
       menuActions: menuBuilder?.call(track) ?? const [],
     );

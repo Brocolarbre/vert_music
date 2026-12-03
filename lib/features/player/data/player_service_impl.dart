@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:just_audio/just_audio.dart';
-import 'package:vert_music/features/library/loader/domain/track.dart';
 import 'package:vert_music/features/player/domain/player_service.dart';
 
 class PlayerServiceImpl implements PlayerService {
@@ -29,18 +28,18 @@ class PlayerServiceImpl implements PlayerService {
   Stream<PlayerException> get errorStream => player.errorStream;
 
   @override
-  Future<void> setQueue(List<Track> tracks, {int initialIndex = 0}) async {
-    if (tracks.isEmpty) {
+  Future<void> setQueue(List<String> paths, {int initialIndex = 0}) async {
+    if (paths.isEmpty) {
       await stop();
       return;
     }
 
-    if (initialIndex < 0 || initialIndex >= tracks.length) {
-      throw RangeError.index(initialIndex, tracks);
+    if (initialIndex < 0 || initialIndex >= paths.length) {
+      throw RangeError.index(initialIndex, paths);
     }
 
-    final sources = tracks.map((track) {
-      return AudioSource.file(track.path, tag: track.path);
+    final sources = paths.map((path) {
+      return AudioSource.file(path, tag: path);
     }).toList();
 
     await player.setAudioSources(

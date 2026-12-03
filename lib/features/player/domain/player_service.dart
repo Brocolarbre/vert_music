@@ -1,5 +1,3 @@
-import 'package:vert_music/features/library/loader/domain/track.dart';
-
 enum PlayerProcessingState {
   idle,
   loading,
@@ -25,7 +23,7 @@ abstract class PlayerService {
 
   Stream<Exception> get errorStream;
 
-  Future<void> setQueue(List<Track> tracks, {int initialIndex = 0});
+  Future<void> setQueue(List<String> paths, {int initialIndex = 0});
 
   Future<void> play();
   Future<void> pause();

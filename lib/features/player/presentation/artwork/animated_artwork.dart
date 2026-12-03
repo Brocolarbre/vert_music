@@ -48,6 +48,7 @@ class AnimatedArtwork extends StatelessWidget {
           onNext: onNext,
           onPrevious: onPrevious,
           size: rect.width,
+          decodeSize: fullRect.width,
           borderRadius: borderRadius,
           enabled: swipeEnabled,
           adjacentCardsOpacity: adjacentCardsOpacity,

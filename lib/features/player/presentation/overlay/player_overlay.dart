@@ -52,16 +52,20 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
     final currentTrack = context.select<PlayerController, Track?>(
       (player) => player.currentTrack,
     );
+
+    final currentTrackPath = context.select<PlayerController, String?>(
+      (player) => player.currentTrackPath,
+    );
     
-    final previousTrack = context.select<PlayerController, Track?>(
-      (player) => player.previousTrack,
+    final previousTrackPath = context.select<PlayerController, String?>(
+      (player) => player.previousTrackPath,
     );
 
-    final nextTrack = context.select<PlayerController, Track?>(
-      (player) => player.nextTrack,
+    final nextTrackPath = context.select<PlayerController, String?>(
+      (player) => player.nextTrackPath,
     );
 
-    if (currentTrack == null || previousTrack == null || nextTrack == null) {
+    if (currentTrack == null || currentTrackPath == null || previousTrackPath == null || nextTrackPath == null) {
       return const SizedBox.shrink();
     }
         
@@ -121,11 +125,11 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
                                       progress: progress,
                                       miniRect: miniRect,
                                       fullRect: fullRect,
-                                      track: currentTrack.path,
-                                      previousTrack: previousTrack.path,
-                                      nextTrack: nextTrack.path,
+                                      track: currentTrackPath,
+                                      previousTrack: previousTrackPath,
+                                      nextTrack: nextTrackPath,
                                       onNext: playerController.playNextTrack,
-                                      onPrevious: playerController.playPreviousTrack,
+                                      onPrevious: playerController.skipToPreviousTrack,
                                       swipeEnabled: _animationController.isCompleted,
                                     ),
                                   ],

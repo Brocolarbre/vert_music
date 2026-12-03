@@ -8,11 +8,13 @@ import 'package:provider/provider.dart';
 class Artwork extends StatefulWidget {
   final String track;
   final double size;
+  final double? decodeSize;
 
   const Artwork({
     super.key,
     required this.track,
     required this.size,
+    this.decodeSize,
   });
 
   @override
@@ -104,8 +106,10 @@ class _ArtworkState extends State<Artwork> {
       key: ValueKey('$_imagePath'),
       width: widget.size,
       height: widget.size,
-      cacheWidth: (widget.size * MediaQuery.devicePixelRatioOf(context)).round(),
+      cacheWidth: ((widget.decodeSize ?? widget.size) * MediaQuery.devicePixelRatioOf(context)).round(),
       fit: BoxFit.cover,
+      gaplessPlayback: true,
+      filterQuality: FilterQuality.medium,
       errorBuilder: (context, error, stackTrace) => _buildPlaceholder(context),
     );
   }

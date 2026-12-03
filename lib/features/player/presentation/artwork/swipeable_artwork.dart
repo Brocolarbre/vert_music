@@ -9,6 +9,7 @@ class SwipeableArtwork extends StatefulWidget {
   final VoidCallback onPrevious;
   final double borderRadius;
   final double size;
+  final double? decodeSize;
   final bool enabled;
   final double adjacentCardsOpacity;
 
@@ -21,6 +22,7 @@ class SwipeableArtwork extends StatefulWidget {
     required this.onPrevious,
     required this.borderRadius,
     required this.size,
+    this.decodeSize,
     this.enabled = true,
     this.adjacentCardsOpacity = 1.0,
   });
@@ -31,6 +33,8 @@ class SwipeableArtwork extends StatefulWidget {
 
 class _SwipeableArtworkState extends State<SwipeableArtwork> with SingleTickerProviderStateMixin {
   static const double _swipeThreshold = 0.5;
+  static const Duration _swipeDuration = Duration(milliseconds: 350);
+  static const Duration _trackChangeTimeout = Duration(milliseconds: 200);
 
   late final AnimationController _controller;
   late final Animation<double> _offsetAnimation;
@@ -40,6 +44,7 @@ class _SwipeableArtworkState extends State<SwipeableArtwork> with SingleTickerPr
   double _targetOffset = 0.0;
 
   bool _isAnimating = false;
+  int _swipeId = 0;
 
   @override
   void initState() {
@@ -47,7 +52,7 @@ class _SwipeableArtworkState extends State<SwipeableArtwork> with SingleTickerPr
 
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 350),
+      duration: _swipeDuration,
     );
     
     _offsetAnimation = CurvedAnimation(
@@ -86,6 +91,10 @@ class _SwipeableArtworkState extends State<SwipeableArtwork> with SingleTickerPr
   @override
   Widget build(BuildContext context) {
     final cardSpacing = widget.size * 2.0;
+    final usedKeys = <String>{};
+    final currentTrackKey = _uniqueKey(widget.track, usedKeys);
+    final previousTrackKey = _uniqueKey(widget.previousTrack, usedKeys);
+    final nextTrackKey = _uniqueKey(widget.nextTrack, usedKeys);
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -108,9 +117,9 @@ class _SwipeableArtworkState extends State<SwipeableArtwork> with SingleTickerPr
                   clipBehavior: Clip.none,
                   alignment: Alignment.center,
                   children: [
-                    _buildArtwork(track: widget.previousTrack, offset: -cardSpacing + animatedOffset, opacity: widget.adjacentCardsOpacity),
-                    _buildArtwork(track: widget.nextTrack, offset: cardSpacing + animatedOffset, opacity: widget.adjacentCardsOpacity),
-                    _buildArtwork(track: widget.track, offset: animatedOffset),
+                    _buildArtwork(key: previousTrackKey, track: widget.previousTrack, offset: -cardSpacing + animatedOffset, opacity: widget.adjacentCardsOpacity),
+                    _buildArtwork(key: nextTrackKey, track: widget.nextTrack, offset: cardSpacing + animatedOffset, opacity: widget.adjacentCardsOpacity),
+                    _buildArtwork(key: currentTrackKey, track: widget.track, offset: animatedOffset),
                   ],
                 ),
               ],
@@ -121,9 +130,9 @@ class _SwipeableArtworkState extends State<SwipeableArtwork> with SingleTickerPr
     );
   }
 
-  Widget _buildArtwork({required String track, required double offset, double opacity = 1.0}) {
+  Widget _buildArtwork({required Key key, required String track, required double offset, double opacity = 1.0}) {
     return Transform.translate(
-      key: ValueKey(track),
+      key: key,
       offset: Offset(offset, 0.0),
       child: Opacity(
         opacity: opacity,
@@ -137,6 +146,7 @@ class _SwipeableArtworkState extends State<SwipeableArtwork> with SingleTickerPr
             child: Artwork(
               track: track,
               size: widget.size,
+              decodeSize: widget.decodeSize,
             ),
           ),
         ),
@@ -145,6 +155,7 @@ class _SwipeableArtworkState extends State<SwipeableArtwork> with SingleTickerPr
   }
 
   void _handleDragStart(DragStartDetails details) {
+    _swipeId++;
     _controller.stop();
 
     _isAnimating = false;
@@ -176,19 +187,13 @@ class _SwipeableArtworkState extends State<SwipeableArtwork> with SingleTickerPr
     }
 
     if (direction == 0) {
-      _animateTo(0);
+      _animateTo(0.0);
       return;
     }
 
     _animateTo(
       direction * cardSpacing,
-      onCompleted: () {
-        if (direction < 0) {
-          widget.onNext();
-        } else {
-          widget.onPrevious();
-        }
-      },
+      onCompleted: () => _commitSwipe(direction),
     );
   }
 
@@ -210,5 +215,44 @@ class _SwipeableArtworkState extends State<SwipeableArtwork> with SingleTickerPr
 
       onCompleted?.call();
     });
+  }
+
+  Future<void> _commitSwipe(int direction) async {
+    final swipeId = ++_swipeId;
+    final trackBeforeSwipe = widget.track;
+
+    if (direction < 0) {
+      widget.onNext();
+    } else {
+      widget.onPrevious();
+    }
+
+    await Future<void>.delayed(_trackChangeTimeout);
+
+    if (!mounted || swipeId != _swipeId || widget.track != trackBeforeSwipe) return;
+
+    final centeredTrack = direction < 0 ? widget.nextTrack : widget.previousTrack;
+
+    if (centeredTrack == widget.track) {
+      setState(() {
+        _dragOffset = 0.0;
+        _startOffset = 0.0;
+        _targetOffset = 0.0;
+        _isAnimating = false;
+      });
+    } else {
+      _animateTo(0.0);
+    }
+  }
+
+  Key _uniqueKey(String track, Set<String> usedKeys) {
+    var id = track;
+    var suffix = 1;
+
+    while (!usedKeys.add(id)) {
+      id = '$track#${suffix++}';
+    }
+
+    return ValueKey(id);
   }
 }

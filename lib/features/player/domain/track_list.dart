@@ -1,12 +1,9 @@
-import 'package:vert_music/features/library/loader/domain/track.dart';
-
 class TrackList {
-  final List<Track> tracks;
+  final List<String> paths;
 
-  TrackList(List<Track> tracks)
-    : tracks = List.unmodifiable(tracks);
+  TrackList(Iterable<String> paths) : paths = List.unmodifiable(paths);
 
-  bool get isEmpty => tracks.isEmpty;
-  int get length => tracks.length;
-  Track operator [](int index) => tracks[index];
+  bool get isEmpty => paths.isEmpty;
+  int get length => paths.length;
+  String operator [](int index) => paths[index];
 }
