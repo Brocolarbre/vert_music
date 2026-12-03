@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:vert_music/core/platform/music_directory_provider/music_directory_provider.dart';
+import 'package:vert_music/features/browser/domain/track_sorting.dart';
 import 'package:vert_music/features/library/library/domain/library_directory.dart';
 import 'package:vert_music/features/library/library/domain/library_repository.dart';
 import 'package:vert_music/features/library/loader/domain/loader_service.dart';
 import 'package:vert_music/features/library/loader/domain/track.dart';
+import 'package:vert_music/features/library/metadata/domain/metadata_repository.dart';
 import 'package:vert_music/features/library/permission/domain/permission_service.dart';
 import 'package:vert_music/features/settings/presentation/settings_controller.dart';
 import 'package:vert_music/features/dynamic_playlists/domain/tag_filter.dart';
@@ -22,6 +24,7 @@ class DynamicPlaylistsController extends ChangeNotifier {
   final LibraryRepository _libraryRepository;
   final TagRepository _tagRepository;
   final DynamicPlaylistRepository _dynamicPlaylistRepository;
+  final MetadataRepository _metadataRepository;
   final SettingsController _settingsController;
   final MusicDirectoryProvider _musicDirectoryProvider;
 
@@ -42,6 +45,7 @@ class DynamicPlaylistsController extends ChangeNotifier {
     required this._libraryRepository,
     required this._tagRepository,
     required this._dynamicPlaylistRepository,
+    required this._metadataRepository,
     required this._settingsController,
     required this._musicDirectoryProvider,
     required this._createDynamicPlaylistUseCase,
@@ -58,6 +62,8 @@ class DynamicPlaylistsController extends ChangeNotifier {
 
   List<Track> get tracks => _tagFilteringController?.tracks ?? const [];
   List<String> get matchingPaths => _tagFilteringController?.matchingPaths ?? const [];
+
+  TrackSorting get sorting => _tagFilteringController?.sorting ?? TrackSorting.alphabeticalAscending;
 
   @override
   void dispose() {
@@ -89,6 +95,7 @@ class DynamicPlaylistsController extends ChangeNotifier {
 
       final tagFilteringController = TagFilteringController(
         loaderService: _loaderService,
+        metadataRepository: _metadataRepository,
         settingsController: _settingsController,
         trackPaths: trackDirectories.allTracks,
         tracksTags: tracksTags,
@@ -104,6 +111,10 @@ class DynamicPlaylistsController extends ChangeNotifier {
       _isLoading = false;
       notifyListeners();
     }
+  }
+
+  Future<void> setSorting(TrackSorting sorting) async {
+    await _tagFilteringController?.setSorting(sorting);
   }
 
   void _replaceFilteringController(TagFilteringController controller) {

@@ -40,6 +40,9 @@ class PagedTrackListView extends StatelessWidget {
             ),
           );
         }
+        if (controller.isPreparing && controller.isEmpty) {
+          return const Center(child: CircularProgressIndicator());
+        }
         if (controller.isEmpty) {
           return Center(
             child: Text(emptyMessage),

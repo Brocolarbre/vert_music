@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:vert_music/features/browser/domain/track_sorting.dart';
 import 'package:vert_music/features/browser/presentation/pagination/paged_track_list_controller.dart';
+import 'package:vert_music/features/library/metadata/domain/metadata_repository.dart';
 import 'package:vert_music/features/settings/presentation/settings_controller.dart';
 import 'package:vert_music/features/library/loader/domain/track.dart';
 import 'package:vert_music/features/library/loader/domain/loader_service.dart';
@@ -20,11 +22,14 @@ class SearchPageController extends ChangeNotifier {
 
   SearchPageController({
     required LoaderService loaderService,
+    required MetadataRepository metadataRepository,
     required SettingsController settingsController,
     required Set<String> trackPaths,
   }) : allTrackPaths = Set.unmodifiable(trackPaths) {
     pagedTrackListController = PagedTrackListController(
       loaderService: loaderService,
+      metadataRepository: metadataRepository,
+      sorting: TrackSorting.alphabeticalAscending,
       batchSize: settingsController.settings.loadBatchSize,
     );
   }
@@ -34,6 +39,7 @@ class SearchPageController extends ChangeNotifier {
   bool get hasMore => pagedTrackListController.hasMore;
   Object? get error => pagedTrackListController.error;
   bool get hasResults => _matchingPaths.isNotEmpty;
+  TrackSorting get sorting => pagedTrackListController.sorting;
 
   @override
   void dispose() {
@@ -64,6 +70,8 @@ class SearchPageController extends ChangeNotifier {
 
     notifyListeners();
   }
+
+  Future<void> setSorting(TrackSorting sorting) => pagedTrackListController.setSorting(sorting);
 
   Future<void> _performSearch(String query) async {
     if (_disposed) return;

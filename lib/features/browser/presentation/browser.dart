@@ -12,7 +12,7 @@ import 'package:vert_music/features/library/library/domain/library_directory.dar
 import 'package:vert_music/features/library/library/domain/library_repository.dart';
 import 'package:vert_music/features/browser/domain/collection_sorting.dart';
 import 'package:vert_music/features/browser/presentation/collection/collection_section.dart';
-import 'package:vert_music/features/browser/presentation/controllers/browser_controller.dart';
+import 'package:vert_music/features/browser/presentation/browser_controller.dart';
 import 'package:vert_music/features/browser/presentation/item/collection_item_data.dart';
 import 'package:vert_music/features/browser/presentation/collection/track_list_section.dart';
 import 'package:vert_music/features/player/domain/track_list.dart';

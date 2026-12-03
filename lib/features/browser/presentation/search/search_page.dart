@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:vert_music/features/browser/presentation/collection/track_list_section.dart';
 import 'package:vert_music/features/browser/presentation/collection/track_list_view.dart';
 import 'package:vert_music/features/browser/presentation/pagination/paged_track_list_view.dart';
-import 'package:vert_music/features/browser/presentation/controllers/search_page_controller.dart';
+import 'package:vert_music/features/browser/presentation/search/search_page_controller.dart';
 import 'package:vert_music/core/theme/dimensions.dart';
+import 'package:vert_music/features/player/presentation/overlay/player_context_extension.dart';
 import 'package:vert_music/localization/localization.g.dart';
 import 'package:provider/provider.dart';
 
@@ -69,6 +71,16 @@ class _SearchPageState extends State<SearchPage> {
                 : PagedTrackListView(
                     controller: searchPageController.pagedTrackListController,
                     builder: (context) {
+                      final pagedController = searchPageController.pagedTrackListController;
+
+                      return TrackListSection(
+                        trackPaths: pagedController.trackPaths.toSet(),
+                        tracks: pagedController.tracks,
+                        sorting: searchPageController.sorting,
+                        onSortingChanged: searchPageController.setSorting,
+                        showSearchButton: false,
+                        onTrackTap: (track, tracks) async => await context.openTrackPlayer(tracks, initialTrackPath: track.path),
+                      );
                       return TrackListView(
                         tracks: searchPageController.tracks,
                       );

@@ -19,6 +19,7 @@ class PagedTrackListController extends ChangeNotifier {
   TrackSorting? _sorting;
   int _generation = 0;
   bool _disposed = false;
+  bool _isPreparing = false;
   Object? _error;
   
   PagedTrackListController({
@@ -40,6 +41,7 @@ class PagedTrackListController extends ChangeNotifier {
   List<String> get trackPaths => _loader?.tracksToLoad ?? const [];
   bool get isLoading => _loader?.isLoading ?? false;
   bool get hasMore => _loader?.hasMore ?? false;
+  bool get isPreparing => _isPreparing;
   Object? get error => _error ?? _loader?.error;
   bool get isEmpty => trackPaths.isEmpty;
   TrackSorting get sorting => _sorting ?? TrackSorting.alphabeticalAscending;
@@ -71,6 +73,9 @@ class PagedTrackListController extends ChangeNotifier {
     final sourcePaths = paths.toList();
     _sourcePaths = sourcePaths;
 
+    _isPreparing = true;
+    notifyListeners();
+
     final List<String> sortedPaths;
 
     try {
@@ -78,12 +83,15 @@ class PagedTrackListController extends ChangeNotifier {
     } catch (error) {
       if (_disposed || generation != _generation) return;
 
+      _isPreparing = false;
       _error = error;
       notifyListeners();
       return;
     }
 
     if (_disposed || generation != _generation) return;
+
+    _isPreparing = false;
 
     if (sortedPaths.isEmpty) {
       _replaceLoader(null);

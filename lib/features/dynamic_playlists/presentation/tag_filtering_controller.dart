@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:vert_music/features/browser/domain/track_sorting.dart';
 import 'package:vert_music/features/browser/presentation/pagination/paged_track_list_controller.dart';
+import 'package:vert_music/features/library/metadata/domain/metadata_repository.dart';
 import 'package:vert_music/features/settings/presentation/settings_controller.dart';
 import 'package:vert_music/features/dynamic_playlists/domain/tag_filter.dart';
 import 'package:vert_music/features/library/loader/domain/track.dart';
@@ -16,6 +18,7 @@ class TagFilteringController extends ChangeNotifier {
 
   TagFilteringController({
     required LoaderService loaderService,
+    required MetadataRepository metadataRepository,
     required SettingsController settingsController,
     required Set<String> trackPaths,
     required Map<String, Set<Tag>> tracksTags,
@@ -24,6 +27,8 @@ class TagFilteringController extends ChangeNotifier {
     tracksTags = Map.unmodifiable(tracksTags.map((path, tags) => MapEntry(path, Set<Tag>.unmodifiable(tags)))) {
       pagedTrackListController = PagedTrackListController(
       loaderService: loaderService,
+      metadataRepository: metadataRepository,
+      sorting: TrackSorting.alphabeticalAscending,
       batchSize: settingsController.settings.loadBatchSize,
     );
 
@@ -32,6 +37,7 @@ class TagFilteringController extends ChangeNotifier {
 
   List<Track> get tracks => pagedTrackListController.tracks;
   List<String> get matchingPaths => pagedTrackListController.trackPaths;
+  TrackSorting get sorting => pagedTrackListController.sorting;
 
   @override
   void dispose() {
@@ -54,6 +60,8 @@ class TagFilteringController extends ChangeNotifier {
 
     await pagedTrackListController.load(matchingPaths);
   }
+
+  Future<void> setSorting(TrackSorting sorting) => pagedTrackListController.setSorting(sorting);
 
   void _onPagedTrackListChanged() {
     if (_disposed) return;

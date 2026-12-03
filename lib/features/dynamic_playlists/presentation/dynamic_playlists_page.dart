@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:vert_music/core/platform/music_directory_provider/music_directory_provider.dart';
+import 'package:vert_music/features/browser/presentation/collection/track_list_section.dart';
 import 'package:vert_music/features/browser/presentation/pagination/paged_track_list_view.dart';
 import 'package:vert_music/features/library/library/domain/library_repository.dart';
 import 'package:vert_music/features/library/loader/domain/loader_service.dart';
+import 'package:vert_music/features/library/metadata/domain/metadata_repository.dart';
 import 'package:vert_music/features/library/permission/domain/permission_service.dart';
 import 'package:vert_music/features/settings/presentation/settings_controller.dart';
 import 'package:vert_music/features/dynamic_playlists/domain/tag_filter.dart';
@@ -35,6 +37,7 @@ class DynamicPlaylistsPage extends StatelessWidget {
         libraryRepository: context.read<LibraryRepository>(),
         tagRepository: context.read<TagRepository>(),
         dynamicPlaylistRepository: dynamicPlaylistRepository,
+        metadataRepository: context.read<MetadataRepository>(),
         settingsController: context.read<SettingsController>(),
         musicDirectoryProvider: context.read<MusicDirectoryProvider>(),
         createDynamicPlaylistUseCase: CreateDynamicPlaylistUseCase(dynamicPlaylistRepository),
@@ -314,9 +317,11 @@ class _DynamicPlaylistsPageViewState extends State<_DynamicPlaylistsPageView> wi
                     : PagedTrackListView(
                         controller: dynamicPlaylistsController.tagFilteringController!.pagedTrackListController,
                         builder: (context) {
-                          return TrackListView(
+                          return TrackListSection(
+                            trackPaths: dynamicPlaylistsController.matchingPaths.toSet(),
                             tracks: dynamicPlaylistsController.tracks,
-                            queuePaths: dynamicPlaylistsController.tagFilteringController!.pagedTrackListController.trackPaths,
+                            sorting: dynamicPlaylistsController.sorting,
+                            onSortingChanged: dynamicPlaylistsController.setSorting,
                             onTrackTap: (track, tracks) async => await context.openTrackPlayer(tracks, initialTrackPath: track.path),
                           );
                         },

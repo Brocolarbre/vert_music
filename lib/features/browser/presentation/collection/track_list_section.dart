@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:vert_music/features/library/metadata/domain/metadata_repository.dart';
 import 'package:vert_music/features/settings/presentation/settings_controller.dart';
 import 'package:vert_music/features/library/loader/domain/track.dart';
 import 'package:vert_music/features/library/loader/domain/loader_service.dart';
 import 'package:vert_music/features/browser/presentation/item/track_menu_action.dart';
 import 'package:vert_music/features/browser/domain/track_sorting.dart';
 import 'package:vert_music/features/browser/presentation/collection/track_list_view.dart';
-import 'package:vert_music/features/browser/presentation/search_page.dart';
-import 'package:vert_music/features/browser/presentation/controllers/search_page_controller.dart';
+import 'package:vert_music/features/browser/presentation/search/search_page.dart';
+import 'package:vert_music/features/browser/presentation/search/search_page_controller.dart';
 import 'package:vert_music/features/player/domain/track_list.dart';
 import 'package:vert_music/core/theme/dimensions.dart';
 import 'package:vert_music/localization/localization.g.dart';
@@ -16,6 +17,7 @@ class TrackListSection extends StatelessWidget {
   final Set<String> trackPaths;
   final List<Track> tracks;
 
+  final bool showSearchButton;
   final bool isSelectionEnabled;
   final Set<String> selectedTrackPaths;
   
@@ -33,6 +35,7 @@ class TrackListSection extends StatelessWidget {
     super.key,
     required this.trackPaths,
     required this.tracks,
+    this.showSearchButton = true,
     this.isSelectionEnabled = false,
     this.selectedTrackPaths = const {},
     this.onTrackTap,
@@ -81,23 +84,25 @@ class TrackListSection extends StatelessWidget {
                   ),
                   Row(
                     children: [
-                      IconButton(
-                        onPressed: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => ChangeNotifierProvider(
-                                create: (_) => SearchPageController(
-                                  trackPaths: trackPaths,
-                                  loaderService: context.read<LoaderService>(),
-                                  settingsController: context.read<SettingsController>(),
+                      if (showSearchButton)
+                        IconButton(
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => ChangeNotifierProvider(
+                                  create: (_) => SearchPageController(
+                                    trackPaths: trackPaths,
+                                    loaderService: context.read<LoaderService>(),
+                                    metadataRepository: context.read<MetadataRepository>(),
+                                    settingsController: context.read<SettingsController>(),
+                                  ),
+                                  child: const SearchPage(),
                                 ),
-                                child: const SearchPage(),
                               ),
-                            ),
-                          );
-                        },
-                        icon: const Icon(Icons.search),
-                      ),
+                            );
+                          },
+                          icon: const Icon(Icons.search),
+                        ),
                       if (onSortingChanged != null)
                         PopupMenuButton<TrackSorting>(
                           initialValue: sorting,
