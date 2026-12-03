@@ -13,7 +13,6 @@ import 'package:vert_music/features/dynamic_playlists/domain/dynamic_playlist_re
 import 'package:vert_music/features/dynamic_playlists/domain/use_cases/create_dynamic_playlist_use_case.dart';
 import 'package:vert_music/features/dynamic_playlists/domain/use_cases/edit_dynamic_playlist_use_case.dart';
 import 'package:vert_music/features/dynamic_playlists/presentation/dynamic_playlists_controller.dart';
-import 'package:vert_music/features/browser/presentation/collection/track_list_view.dart';
 import 'package:vert_music/features/player/presentation/overlay/player_context_extension.dart';
 import 'package:vert_music/features/tags/domain/tag_repository.dart';
 import 'package:vert_music/shared/widgets/label_editor.dart';

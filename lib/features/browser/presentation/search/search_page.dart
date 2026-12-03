@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:vert_music/features/browser/presentation/collection/track_list_section.dart';
-import 'package:vert_music/features/browser/presentation/collection/track_list_view.dart';
 import 'package:vert_music/features/browser/presentation/pagination/paged_track_list_view.dart';
 import 'package:vert_music/features/browser/presentation/search/search_page_controller.dart';
 import 'package:vert_music/core/theme/dimensions.dart';
@@ -80,9 +79,6 @@ class _SearchPageState extends State<SearchPage> {
                         onSortingChanged: searchPageController.setSorting,
                         showSearchButton: false,
                         onTrackTap: (track, tracks) async => await context.openTrackPlayer(tracks, initialTrackPath: track.path),
-                      );
-                      return TrackListView(
-                        tracks: searchPageController.tracks,
                       );
                     },
                     emptyMessage: t.searchEmptyResult,
