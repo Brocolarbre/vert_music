@@ -11,13 +11,8 @@ import 'package:path/path.dart' as p;
 class ArtworkCacheDataSource {
   static const int _maximumArtworkSize = 600;
 
-  String hashTrackPath(String trackPath) {
-    final hash = md5.convert(utf8.encode(trackPath)).toString();
-    return '$hash.jpg';
-  }
-
   Future<String?> getCachedArtworkPath(String cacheDirectory, String trackPath) async {
-    final path = p.join(cacheDirectory, hashTrackPath(trackPath));
+    final path = p.join(cacheDirectory, _hashTrackPath(trackPath));
     final file = File(path);
     
     if (!await file.exists()) return null;
@@ -38,9 +33,22 @@ class ArtworkCacheDataSource {
 
     final encoded = img.encodeJpg(resized, quality: 85);
 
-    final path = p.join(cacheDirectory, hashTrackPath(trackPath));
+    final path = p.join(cacheDirectory, _hashTrackPath(trackPath));
     await FileWriter.writeAsBytes(path, encoded);
 
     return path;
+  }
+
+  Future<void> delete(String cacheDirectory, String trackPath) async {
+    final file = File(p.join(cacheDirectory, _hashTrackPath(trackPath)));
+
+    if (await file.exists()) {
+      await file.delete();
+    }
+  }
+
+  String _hashTrackPath(String trackPath) {
+    final hash = md5.convert(utf8.encode(trackPath)).toString();
+    return '$hash.jpg';
   }
 }

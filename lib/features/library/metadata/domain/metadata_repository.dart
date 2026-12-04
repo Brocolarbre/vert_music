@@ -5,4 +5,5 @@ abstract class MetadataRepository {
   Future<Metadata> getMetadata(String track);
   Future<String?> getArtworkPath(String track);
   Future<String> getPlaceholderArtworkPath();
+  Future<void> invalidate(Iterable<String> tracks);
 }

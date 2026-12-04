@@ -18,34 +18,36 @@ class LibraryRepositoryCacheDataSource {
   }
 
   Future<Map<String, LibraryDirectory>> readAll() async {
-    final directoryRows = await _database.rawQuery('SELECT id, path, parent_id FROM directories ORDER BY path');
-    final trackRows = await _database.rawQuery('SELECT path, directory_id FROM tracks WHERE directory_id IS NOT NULL ORDER BY path');
+    return _database.transaction((transaction) async {
+      final directoryRows = await transaction.rawQuery('SELECT id, path, parent_id FROM directories ORDER BY path');
+      final trackRows = await transaction.rawQuery('SELECT path, directory_id FROM tracks WHERE directory_id IS NOT NULL ORDER BY path');
 
-    final tracksByDirectory = <String, Set<String>>{};
-    for (final row in trackRows) {
-      tracksByDirectory.putIfAbsent(row['directory_id'] as String, () => <String>{}).add(row['path'] as String);
-    }
-
-    final byId = <String, LibraryDirectory>{};
-    for (final row in directoryRows) {
-      final id = row['id'] as String;
-      byId[id] = LibraryDirectory(
-        path: row['path'] as String,
-        tracks: tracksByDirectory[id] ?? <String>{},
-        directories: <LibraryDirectory>{},
-      );
-    }
-
-    for (final row in directoryRows) {
-      final parentId = row['parent_id'] as String?;
-      if (parentId != null) {
-        byId[parentId]?.directories.add(byId[row['id'] as String]!);
+      final tracksByDirectory = <String, Set<String>>{};
+      for (final row in trackRows) {
+        tracksByDirectory.putIfAbsent(row['directory_id'] as String, () => <String>{}).add(row['path'] as String);
       }
-    }
 
-    return {
-      for (final directory in byId.values) directory.path: directory,
-    };
+      final byId = <String, LibraryDirectory>{};
+      for (final row in directoryRows) {
+        final id = row['id'] as String;
+        byId[id] = LibraryDirectory(
+          path: row['path'] as String,
+          tracks: tracksByDirectory[id] ?? <String>{},
+          directories: <LibraryDirectory>{},
+        );
+      }
+
+      for (final row in directoryRows) {
+        final parentId = row['parent_id'] as String?;
+        if (parentId != null) {
+          byId[parentId]?.directories.add(byId[row['id'] as String]!);
+        }
+      }
+
+      return {
+        for (final directory in byId.values) directory.path: directory,
+      };
+    });
   }
 
   Future<LibraryChanges> apply(LibrarySnapshot snapshot) {

@@ -44,4 +44,14 @@ class MetadataCacheDataSource {
       );
     });
   }
+
+  Future<void> delete(Iterable<String> trackPaths) async {
+    final batch = _database.batch();
+
+    for (final path in trackPaths) {
+      batch.rawDelete('DELETE FROM metadata WHERE track_id = (SELECT id from tracks WHERE path = ?)', [path]);
+    }
+
+    await batch.commit(noResult: true);
+  }
 }

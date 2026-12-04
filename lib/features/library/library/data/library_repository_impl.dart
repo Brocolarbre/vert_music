@@ -8,22 +8,34 @@ import 'package:vert_music/features/library/library/data/library_scanner.dart';
 import 'package:vert_music/features/library/library/domain/library_changes.dart';
 import 'package:vert_music/features/library/library/domain/library_directory.dart';
 import 'package:vert_music/features/library/library/domain/library_repository.dart';
+import 'package:vert_music/features/library/metadata/domain/metadata_repository.dart';
+import 'package:path/path.dart' as p;
 
 class LibraryRepositoryImpl implements LibraryRepository {
   final MusicDirectoryProvider _musicDirectoryProvider;
+  final MetadataRepository _metadataRepository;
   final LibraryScanner _libraryScanner = LibraryScanner();
   final LibraryRepositoryCacheDataSource _persistentDataSource;
 
+  final StreamController<LibraryChanges> _changes = StreamController<LibraryChanges>.broadcast();
+
   Future<Map<String, LibraryDirectory>>? _loading;
   Future<LibraryChanges>? _pendingSynchronization;
+  bool _hasSynchronized = false;
 
   LibraryRepositoryImpl({
-    required this._musicDirectoryProvider,
     required Database database,
+    required this._musicDirectoryProvider,
+    required this._metadataRepository,
   }) : _persistentDataSource = LibraryRepositoryCacheDataSource(database);
 
   @override
+  Stream<LibraryChanges> get changes => _changes.stream;
+
+  @override
   Future<LibraryChanges> synchronize() {
+    _hasSynchronized = true;
+
     return _pendingSynchronization ??= _synchronize().whenComplete(() => _pendingSynchronization = null);
   }
 
@@ -40,7 +52,18 @@ class LibraryRepositoryImpl implements LibraryRepository {
     final changes = await _persistentDataSource.apply(snapshot);
 
     if (!changes.isEmpty) {
+      final renamed = changes.moved.entries.where((entry) => p.basenameWithoutExtension(entry.key) != p.basenameWithoutExtension(entry.value));
+      final stale = <String>{
+        ...changes.modified,
+        for (final entry in renamed) ...[entry.key, entry.value],
+      };
+
+      if (stale.isNotEmpty) {
+        await _metadataRepository.invalidate(stale);
+      }
+
       _loading = null;
+      _changes.add(changes);
     }
 
     return changes;
@@ -63,7 +86,7 @@ class LibraryRepositoryImpl implements LibraryRepository {
   Future<Map<String, LibraryDirectory>> _load() async {
     if (!await _persistentDataSource.hasData()) {
       await synchronize();
-    } else {
+    } else if (!_hasSynchronized) {
       unawaited(_synchronizeInBackground());
     }
 

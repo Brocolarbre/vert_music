@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:vert_music/features/browser/domain/track_browser_mode.dart';
 import 'package:vert_music/features/browser/domain/track_sorting.dart';
 import 'package:vert_music/features/browser/domain/track_sorting_repository.dart';
 import 'package:vert_music/features/browser/domain/track_sorting_storage.dart';
 import 'package:vert_music/features/browser/presentation/pagination/paged_track_list_controller.dart';
+import 'package:vert_music/features/library/library/domain/library_changes.dart';
 import 'package:vert_music/features/library/metadata/domain/metadata_repository.dart';
 import 'package:vert_music/features/library/permission/domain/permission_service.dart';
 import 'package:vert_music/features/settings/presentation/settings_controller.dart';
@@ -32,6 +35,7 @@ class BrowserController extends ChangeNotifier {
   Set<LibraryDirectory> _directories = {};
   Set<String> _trackPaths = {};
 
+  StreamSubscription<LibraryChanges>? _librarySubscription;
 
   BrowserController({
     required this.permissionService,
@@ -51,6 +55,7 @@ class BrowserController extends ChangeNotifier {
     );
 
     pagedTrackListController.addListener(_onPagedTrackListChanged);
+    _librarySubscription = libraryRepository.changes.listen(_onLibraryChanged);
   }
 
   String? get path => _path;
@@ -77,6 +82,8 @@ class BrowserController extends ChangeNotifier {
 
     pagedTrackListController.removeListener(_onPagedTrackListChanged);
     pagedTrackListController.dispose();
+
+    _librarySubscription?.cancel();
 
     super.dispose();
   }
@@ -164,6 +171,47 @@ class BrowserController extends ChangeNotifier {
   void _onPagedTrackListChanged() {
     if (!_disposed) {
       notifyListeners();
+    }
+  }
+
+  Future<void> _onLibraryChanged(LibraryChanges changes) async {
+    final currentPath = _path;
+
+    if (_disposed || _isLoading || currentPath == null) return;
+
+    final token = _generationToken;
+
+    try {
+      final directory = await libraryRepository.getDirectories(currentPath);
+      if (_disposed || token != _generationToken) return;
+
+      final paths = switch (mode) {
+        BrowserMode.tracks => directory.allTracks,
+        BrowserMode.folders => directory.tracks,
+      };
+
+      final pathsChanged = !setEquals(paths, _trackPaths);
+      final contentChanged = changes.modified.any(_trackPaths.contains);
+
+      _directories = directory.directories;
+      _trackPaths = paths;
+      notifyListeners();
+
+      if (pathsChanged || contentChanged) {
+        await pagedTrackListController.load(paths);
+      }
+    } catch (error, stackTrace) {
+      debugPrint('Failed to refresh after a library change: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
+  }
+
+  Future<void> synchronizeLibrary() async {
+    try {
+      await libraryRepository.synchronize();
+    } catch (error, stackTrace) {
+      debugPrint('Failed to synchronize the library: $error');
+      debugPrintStack(stackTrace: stackTrace);
     }
   }
 }

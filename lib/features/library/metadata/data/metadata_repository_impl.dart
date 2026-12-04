@@ -115,6 +115,21 @@ class MetadataRepositoryImpl implements MetadataRepository {
     return file.path;
   }
 
+  @override
+  Future<void> invalidate(Iterable<String> tracks) async {
+    final paths = tracks.toList();
+
+    for (final track in paths) {
+      _cache.invalidate(track);
+    }
+
+    await _persistentDataSource.delete(paths);
+
+    for (final track in paths) {
+      await _artworkPersistentDataSource.delete(artworkCacheDirectory, track);
+    }
+  }
+
   Future<String?> _loadArtwork(String path) async {
     var metadata = await getMetadata(path);
     final cachedPath = metadata.imagePath;

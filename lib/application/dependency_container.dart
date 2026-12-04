@@ -29,8 +29,8 @@ import 'package:path/path.dart' as p;
 
 class DependencyContainer {
   final MusicDirectoryProvider musicDirectoryProvider;
-  final LibraryRepository libraryRepository;
   final MetadataRepository metadataRepository;
+  final LibraryRepository libraryRepository;
   final PlaylistRepository playlistRepository;
   final FavoriteRepository favoriteRepository;
   final TagRepository tagRepository;
@@ -43,8 +43,8 @@ class DependencyContainer {
 
   DependencyContainer._({
     required this.musicDirectoryProvider,
-    required this.libraryRepository,
     required this.metadataRepository,
+    required this.libraryRepository,
     required this.playlistRepository,
     required this.favoriteRepository,
     required this.tagRepository,
@@ -60,8 +60,8 @@ class DependencyContainer {
     final database = await ApplicationDatabase.open(p.join(directories.support, ApplicationFiles.database));
     
     final musicDirectoryProvider = MusicDirectoryProviderFactory.create();
-    final libraryRepository = LibraryRepositoryImpl(musicDirectoryProvider: musicDirectoryProvider, database: database);
     final metadataRepository = MetadataRepositoryImpl(database: database, artworkCacheDirectory: p.join(directories.cache, ApplicationFiles.artworkCacheSubdirectory));
+    final libraryRepository = LibraryRepositoryImpl(database: database, musicDirectoryProvider: musicDirectoryProvider, metadataRepository: metadataRepository);
     final playlistRepository = PlaylistRepositoryImpl(database: database);
     final favoriteRepository = FavoriteRepositoryImpl(database: database);
     final tagRepository = TagRepositoryImpl(database: database);
@@ -74,8 +74,8 @@ class DependencyContainer {
 
     return DependencyContainer._(
       musicDirectoryProvider: musicDirectoryProvider,
-      libraryRepository: libraryRepository,
       metadataRepository: metadataRepository,
+      libraryRepository: libraryRepository,
       playlistRepository: playlistRepository,
       tagRepository: tagRepository,
       dynamicPlaylistRepository: dynamicPlaylistRepository,

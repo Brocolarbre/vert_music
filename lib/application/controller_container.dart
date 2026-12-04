@@ -19,7 +19,7 @@ class ControllerContainer {
 
   static Future<ControllerContainer> create(DependencyContainer dependencies) async {
     final settingsController = SettingsController(dependencies.settingsRepository);
-    final favoritesController = FavoritesController(dependencies.favoriteRepository);
+    final favoritesController = FavoritesController(dependencies.favoriteRepository, dependencies.libraryRepository);
     final playerOverlayController = PlayerOverlayController();
     final playerController = PlayerController(dependencies.playerService, favoritesController, dependencies.loaderService);
 

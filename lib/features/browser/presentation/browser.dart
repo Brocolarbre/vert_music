@@ -142,27 +142,31 @@ class _BrowserViewState extends State<_BrowserView> {
 
         browserController.goBack();
       },
-      child: CustomScrollView(
-        controller: browserController.pagedTrackListController.pagination.scrollController,
-        slivers: [
-          if (widget.mode == BrowserMode.folders)
-            _buildPath(browserController),
-          
-          if (widget.mode == BrowserMode.folders)
-            _buildFolders(browserController),
-      
-          _buildTracks(browserController),
-      
-          if (browserController.isLoading)
-            const SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.all(ApplicationDimensions.spacingMedium),
-                child: Center(
-                  child: CircularProgressIndicator(),
+      child: RefreshIndicator(
+        onRefresh: browserController.synchronizeLibrary,
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          controller: browserController.pagedTrackListController.pagination.scrollController,
+          slivers: [
+            if (widget.mode == BrowserMode.folders)
+              _buildPath(browserController),
+            
+            if (widget.mode == BrowserMode.folders)
+              _buildFolders(browserController),
+        
+            _buildTracks(browserController),
+        
+            if (browserController.isLoading)
+              const SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.all(ApplicationDimensions.spacingMedium),
+                  child: Center(
+                    child: CircularProgressIndicator(),
+                  ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
