@@ -1,82 +1,81 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+import 'package:sqflite/sqflite.dart';
+import 'package:vert_music/core/platform/music_directory_provider/music_directory_provider.dart';
 import 'package:vert_music/features/library/library/data/library_repository_cache_data_source.dart';
-import 'package:vert_music/features/library/library/data/library_repository_data_source.dart';
+import 'package:vert_music/features/library/library/data/library_scanner.dart';
+import 'package:vert_music/features/library/library/domain/library_changes.dart';
 import 'package:vert_music/features/library/library/domain/library_directory.dart';
 import 'package:vert_music/features/library/library/domain/library_repository.dart';
-import 'package:vert_music/core/utils/cache.dart';
 
 class LibraryRepositoryImpl implements LibraryRepository {
-  static const Duration _saveDebounce = Duration(milliseconds: 400);
+  final MusicDirectoryProvider _musicDirectoryProvider;
+  final LibraryScanner _libraryScanner = LibraryScanner();
+  final LibraryRepositoryCacheDataSource _persistentDataSource;
 
-  final String cachePath;
+  Future<Map<String, LibraryDirectory>>? _loading;
+  Future<LibraryChanges>? _pendingSynchronization;
 
-  final LibraryRepositoryDataSource _dataSource = LibraryRepositoryDataSource();
-  final LibraryRepositoryCacheDataSource _persistentDataSource = LibraryRepositoryCacheDataSource();
-  final Cache<String, LibraryDirectory> _cache = Cache();
+  LibraryRepositoryImpl({
+    required this._musicDirectoryProvider,
+    required Database database,
+  }) : _persistentDataSource = LibraryRepositoryCacheDataSource(database);
 
-  Future<void>? _initialization;
-  Future<void> _pendingWrites = Future.value();
-
-  Timer? _saveTimer;
-  bool _isSaveScheduled = false;
-
-  LibraryRepositoryImpl({required this.cachePath});
+  @override
+  Future<LibraryChanges> synchronize() {
+    return _pendingSynchronization ??= _synchronize().whenComplete(() => _pendingSynchronization = null);
+  }
 
   @override
   Future<LibraryDirectory> getDirectories(String path) async {
-    await _initialize();
-    
-    final cached = _cache.get(path);
-    if (cached != null) {
-      return cached;
+    final directories = await _directoriesByPath();
+    return directories[path] ?? LibraryDirectory(path: path, tracks: {}, directories: {});
+  }
+
+  Future<LibraryChanges> _synchronize() async {
+    final snapshot = await _libraryScanner.scanLibrary(_musicDirectoryProvider.getMusicDirectory());
+    if (!snapshot.rootExists) return const LibraryChanges();
+
+    final changes = await _persistentDataSource.apply(snapshot);
+
+    if (!changes.isEmpty) {
+      _loading = null;
     }
 
-    final directories = await _dataSource.findDirectories(path);
-    _cache.set(directories.path, directories);
-
-    _scheduleCacheSave();
-
-    return directories;
+    return changes;
   }
 
-  Future<void> _initialize() {
-    return _initialization ??= _loadPersistentCache();
-  }
+  Future<Map<String, LibraryDirectory>> _directoriesByPath() async {
+    final loading = _loading ??= _load();
 
-  Future<void> _loadPersistentCache() async {
-    final directories = await _persistentDataSource.load(cachePath);
+    try {
+      final directories = await loading;
+      if (directories.isEmpty && identical(_loading, loading)) _loading = null;
 
-    for (final directory in directories.values) {
-      _restoreCache(directory);
-    }
-  }
-
-  void _restoreCache(LibraryDirectory directory) {
-    _cache.set(directory.path, directory);
-
-    for (final subdirectory in directory.directories) {
-      _restoreCache(subdirectory);
+      return directories;
+    } catch (_) {
+      if (identical(_loading, loading)) _loading = null;
+      rethrow;
     }
   }
 
-  void _scheduleCacheSave() {
-    _isSaveScheduled = true;
+  Future<Map<String, LibraryDirectory>> _load() async {
+    if (!await _persistentDataSource.hasData()) {
+      await synchronize();
+    } else {
+      unawaited(_synchronizeInBackground());
+    }
 
-    _saveTimer?.cancel();
-    _saveTimer = Timer(_saveDebounce, () {
-      _saveTimer = null;
-      _enqueueCacheSave();
-    });
+    return _persistentDataSource.readAll();
   }
 
-  void _enqueueCacheSave() {
-    if (!_isSaveScheduled) return;
-
-    _isSaveScheduled = false;
-
-    final snapshot = Map<String, LibraryDirectory>.from(_cache.data());
-
-    _pendingWrites = _pendingWrites.then((_) => _persistentDataSource.save(cachePath, snapshot));
+  Future<void> _synchronizeInBackground() async {
+    try {
+      await synchronize();
+    } catch (error, stackTrace) {
+      debugPrint('Failed to synchronize the library: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
   }
 }

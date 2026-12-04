@@ -1,7 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 
 abstract final class ApplicationDatabase {
-  static const int _version = 3;
+  static const int _version = 4;
 
   static Future<Database> open(String path) {
     return openDatabase(
@@ -17,6 +17,7 @@ abstract final class ApplicationDatabase {
     if (oldVersion < 1) await _createVersion1(database);
     if (oldVersion < 2) await _createVersion2(database);
     if (oldVersion < 3) await _createVersion3(database);
+    if (oldVersion < 4) await _createVersion4(database);
   }
 
   static Future<void> _createVersion1(Database database) async {
@@ -107,5 +108,23 @@ abstract final class ApplicationDatabase {
         sort_mode TEXT NOT NULL
       )
     ''');
+  }
+
+  static Future<void> _createVersion4(Database database) async {
+    await database.execute('''
+      CREATE TABLE directories (
+        id TEXT PRIMARY KEY,
+        path TEXT NOT NULL UNIQUE,
+        parent_id TEXT REFERENCES directories(id) ON DELETE CASCADE
+      )
+    ''');
+
+    await database.execute('ALTER TABLE tracks ADD COLUMN directory_id TEXT REFERENCES directories(id) ON DELETE SET NULL');
+    await database.execute('ALTER TABLE tracks ADD COLUMN size INTEGER');
+    await database.execute('ALTER TABLE tracks ADD COLUMN modified_at INTEGER');
+    await database.execute('ALTER TABLE tracks ADD COLUMN missing_since INTEGER');
+
+    await database.execute('CREATE INDEX idx_directories_parent ON directories(parent_id)');
+    await database.execute('CREATE INDEX idx_tracks_directory ON tracks(directory_id)');
   }
 }

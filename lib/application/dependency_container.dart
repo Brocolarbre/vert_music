@@ -28,6 +28,7 @@ import 'package:vert_music/core/constants/application_files.dart';
 import 'package:path/path.dart' as p;
 
 class DependencyContainer {
+  final MusicDirectoryProvider musicDirectoryProvider;
   final LibraryRepository libraryRepository;
   final MetadataRepository metadataRepository;
   final PlaylistRepository playlistRepository;
@@ -39,9 +40,9 @@ class DependencyContainer {
   final LoaderService loaderService;
   final PlayerService playerService;
   final PermissionService permissionService;
-  final MusicDirectoryProvider musicDirectoryProvider;
 
   DependencyContainer._({
+    required this.musicDirectoryProvider,
     required this.libraryRepository,
     required this.metadataRepository,
     required this.playlistRepository,
@@ -53,13 +54,13 @@ class DependencyContainer {
     required this.loaderService,
     required this.playerService,
     required this.permissionService,
-    required this.musicDirectoryProvider,
   });
 
   static Future<DependencyContainer> create(ApplicationDirectories directories) async {
     final database = await ApplicationDatabase.open(p.join(directories.support, ApplicationFiles.database));
     
-    final libraryRepository = LibraryRepositoryImpl(cachePath: p.join(directories.cache, ApplicationFiles.libraryRepositoryCache));
+    final musicDirectoryProvider = MusicDirectoryProviderFactory.create();
+    final libraryRepository = LibraryRepositoryImpl(musicDirectoryProvider: musicDirectoryProvider, database: database);
     final metadataRepository = MetadataRepositoryImpl(database: database, artworkCacheDirectory: p.join(directories.cache, ApplicationFiles.artworkCacheSubdirectory));
     final playlistRepository = PlaylistRepositoryImpl(database: database);
     final favoriteRepository = FavoriteRepositoryImpl(database: database);
@@ -70,9 +71,9 @@ class DependencyContainer {
     final loaderService = LoaderServiceImpl(metadataRepository: metadataRepository, tagRepository: tagRepository);
     final playerService = PlayerServiceImpl();
     final permissionService = PermissionServiceImpl();
-    final musicDirectoryProvider = MusicDirectoryProviderFactory.create();
 
     return DependencyContainer._(
+      musicDirectoryProvider: musicDirectoryProvider,
       libraryRepository: libraryRepository,
       metadataRepository: metadataRepository,
       playlistRepository: playlistRepository,
@@ -84,7 +85,6 @@ class DependencyContainer {
       playerService: playerService,
       settingsRepository: settingsRepository,
       permissionService: permissionService,
-      musicDirectoryProvider: musicDirectoryProvider,
     );
   }
 }
