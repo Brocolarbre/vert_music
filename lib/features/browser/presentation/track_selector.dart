@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:vert_music/features/browser/domain/track_browser_mode.dart';
-import 'package:vert_music/features/browser/domain/track_sorting.dart';
 import 'package:vert_music/features/browser/presentation/browser.dart';
 import 'package:vert_music/core/theme/dimensions.dart';
 import 'package:vert_music/localization/localization.g.dart';
@@ -12,7 +11,6 @@ class TrackSelector extends StatefulWidget {
   final VoidCallback? onCancel;
   final ValueChanged<String>? onToggle;
   final BrowserMode browserMode;
-  final TrackSorting trackSorting;
 
   const TrackSelector({
     super.key,
@@ -22,7 +20,6 @@ class TrackSelector extends StatefulWidget {
     this.onCancel,
     this.onToggle,
     this.browserMode = BrowserMode.folders,
-    this.trackSorting = TrackSorting.alphabeticalAscending,
   });
 
   @override

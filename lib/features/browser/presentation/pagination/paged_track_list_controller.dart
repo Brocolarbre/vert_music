@@ -11,7 +11,7 @@ import 'package:vert_music/features/library/metadata/domain/metadata_repository.
 
 class PagedTrackListController extends ChangeNotifier {
   final LoaderService loaderService;
-  final MetadataRepository? metadataRepository;
+  final MetadataRepository metadataRepository;
   final int batchSize;
 
   List<String> _sourcePaths = const [];
@@ -22,7 +22,7 @@ class PagedTrackListController extends ChangeNotifier {
   final TrackSortingStorage? sortingStorage;
   Future<void>? _restoringSorting;
 
-  TrackSorting? _sorting;
+  TrackSorting _sorting;
   int _generation = 0;
   bool _disposed = false;
   bool _isPreparing = false;
@@ -30,10 +30,10 @@ class PagedTrackListController extends ChangeNotifier {
   
   PagedTrackListController({
     required this.loaderService,
+    required this.metadataRepository,
     required this.batchSize,
-    this.metadataRepository,
+    required this._sorting,
     this.sortingStorage,
-    this._sorting,
   }) {
     pagination = InfiniteScrollHandler(
       isLoading: () => isLoading,
@@ -51,7 +51,7 @@ class PagedTrackListController extends ChangeNotifier {
   bool get isPreparing => _isPreparing;
   Object? get error => _error ?? _loader?.error;
   bool get isEmpty => trackPaths.isEmpty;
-  TrackSorting get sorting => _sorting ?? TrackSorting.alphabeticalAscending;
+  TrackSorting get sorting => _sorting;
 
   @override
   void dispose() {
@@ -160,14 +160,9 @@ class PagedTrackListController extends ChangeNotifier {
   }
 
   Future<List<String>> _sortPaths(List<String> paths) async {
-    final sorting = _sorting;
-    final repository = metadataRepository;
+    if (_sorting == TrackSorting.custom) return [...paths];
 
-    if (sorting == TrackSorting.custom) return [...paths];
-
-    if (sorting == null || repository == null) return [...paths]..sort();
-
-    final metadata = await repository.getMetadataFor(paths);
+    final metadata = await metadataRepository.getMetadataFor(paths);
     return TrackSorter.sortPaths(paths, metadata, sorting);
   }
 

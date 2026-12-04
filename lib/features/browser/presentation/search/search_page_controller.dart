@@ -32,9 +32,9 @@ class SearchPageController extends ChangeNotifier {
     pagedTrackListController = PagedTrackListController(
       loaderService: loaderService,
       metadataRepository: metadataRepository,
-      sortingStorage: TrackSortingStorage.screen(trackSortingRepository, 'search'),
-      sorting: TrackSorting.alphabeticalAscending,
       batchSize: settingsController.settings.loadBatchSize,
+      sorting: TrackSorting.alphabeticalAscending,
+      sortingStorage: TrackSortingStorage.screen(trackSortingRepository, 'search'),
     );
   }
 

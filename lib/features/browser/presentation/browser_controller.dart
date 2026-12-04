@@ -48,10 +48,10 @@ class BrowserController extends ChangeNotifier {
   }) {
     pagedTrackListController = PagedTrackListController(
       loaderService: loaderService,
-      batchSize: settingsController.settings.loadBatchSize,
       metadataRepository: metadataRepository,
-      sortingStorage: TrackSortingStorage.screen(trackSortingRepository, mode.name),
+      batchSize: settingsController.settings.loadBatchSize,
       sorting: TrackSorting.alphabeticalAscending,
+      sortingStorage: TrackSortingStorage.screen(trackSortingRepository, mode.name),
     );
 
     pagedTrackListController.addListener(_onPagedTrackListChanged);

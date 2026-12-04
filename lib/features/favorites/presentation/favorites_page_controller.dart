@@ -38,9 +38,9 @@ class FavoritesPageController extends ChangeNotifier {
     pagedTrackListController = PagedTrackListController(
       loaderService: loaderService,
       metadataRepository: metadataRepository,
-      sortingStorage: TrackSortingStorage.screen(trackSortingRepository, 'favorites'),
-      sorting: TrackSorting.alphabeticalAscending,
       batchSize: settingsController.settings.loadBatchSize,
+      sorting: TrackSorting.alphabeticalAscending,
+      sortingStorage: TrackSortingStorage.screen(trackSortingRepository, 'favorites'),
     );
 
     favoritesController.addListener(_onFavoritesChanged);

@@ -11,6 +11,7 @@ class FavoriteDataSource {
       SELECT t.path
       FROM favorites f
       JOIN tracks t ON t.id = f.track_id
+      WHERE missing_since IS NULL
     ''');
 
     return rows.map((row) => row['path'] as String).toSet();

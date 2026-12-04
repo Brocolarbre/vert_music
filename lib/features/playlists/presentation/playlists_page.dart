@@ -213,10 +213,10 @@ class _PlaylistsPageViewState extends State<_PlaylistsPageView> with AutomaticKe
         builder: (_) => ChangeNotifierProvider(
           create: (_) => PagedTrackListController(
             loaderService: context.read<LoaderService>(),
-            batchSize: context.read<SettingsController>().settings.loadBatchSize,
             metadataRepository: context.read<MetadataRepository>(),
-            sortingStorage: TrackSortingStorage.playlist(context.read<TrackSortingRepository>(), playlist.name),
+            batchSize: context.read<SettingsController>().settings.loadBatchSize,
             sorting: TrackSorting.custom,
+            sortingStorage: TrackSortingStorage.playlist(context.read<TrackSortingRepository>(), playlist.name),
           )..load(playlist.tracks),
           child: PlaylistPage(playlist: playlist),
         ),

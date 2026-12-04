@@ -31,9 +31,9 @@ class TagFilteringController extends ChangeNotifier {
     pagedTrackListController = PagedTrackListController(
       loaderService: loaderService,
       metadataRepository: metadataRepository,
-      sortingStorage: TrackSortingStorage.screen(trackSortingRepository, 'dynamic_playlists'),
-      sorting: TrackSorting.alphabeticalAscending,
       batchSize: settingsController.settings.loadBatchSize,
+      sorting: TrackSorting.alphabeticalAscending,
+      sortingStorage: TrackSortingStorage.screen(trackSortingRepository, 'dynamic_playlists'),
     );
 
     pagedTrackListController.addListener(_onPagedTrackListChanged);

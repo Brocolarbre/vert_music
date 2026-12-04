@@ -39,6 +39,7 @@ class TagDataSource {
       FROM track_tags tt
       JOIN tracks t ON t.id = tt.track_id
       JOIN tags g ON g.id = tt.tag_id
+      WHERE missing_since IS NULL
       ORDER BY g.rowid
     ''');
 
@@ -57,7 +58,7 @@ class TagDataSource {
       FROM track_tags tt
       JOIN tracks t ON t.id = tt.track_id
       JOIN tags g ON g.id = tt.tag_id
-      WHERE g.name = ?
+      WHERE g.name = ? AND t.missing_since IS NULL
     ''', [tagName]);
 
     return rows.map((row) => row['path'] as String).toSet();
@@ -154,7 +155,11 @@ class TagDataSource {
   Future<void> setTagTracks(String tagName, Set<String> trackPaths) async {
     final batch = _database.batch();
 
-    batch.rawDelete('DELETE FROM track_tags WHERE tag_id = (SELECT id FROM tags WHERE name = ?)', [tagName]);
+    batch.rawDelete('''
+      DELETE FROM track_tags
+      WHERE tag_id = (SELECT id FROM tags WHERE name = ?)
+      AND track_id IN (SELECT id FROM tracks WHERE missing_since IS NULL)
+    ''', [tagName]);
 
     for (final path in trackPaths) {
       TrackIds.insertIfAbsent(batch, path);

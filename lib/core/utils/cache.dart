@@ -16,13 +16,4 @@ class Cache<K, V> {
       _data.clear();
     }
   }
-
-  Future<void> load(Future<Map<K, V>> Function() read) async {
-    _data.clear();
-    _data.addAll(await read());
-  }
-
-  Future<void> save(Future<void> Function(Map<K, V>) write) async {
-    await write(_data);
-  }
 }

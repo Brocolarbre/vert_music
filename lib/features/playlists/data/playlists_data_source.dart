@@ -13,7 +13,7 @@ class PlaylistsDataSource {
       SELECT p.name, p.color, t.path
       FROM playlists p
       LEFT JOIN playlist_tracks pt ON pt.playlist_id = p.id
-      LEFT JOIN tracks t ON t.id = pt.track_id
+      LEFT JOIN tracks t ON t.id = pt.track_id AND t.missing_since IS NULL
       ORDER BY p.rowid, pt.position
     ''');
 
@@ -73,11 +73,11 @@ class PlaylistsDataSource {
         whereArgs: [playlistId],
       );
 
-      await transaction.delete(
-        'playlist_tracks',
-        where: 'playlist_id = ?',
-        whereArgs: [playlistId],
-      );
+      await transaction.rawDelete('''
+        DELETE FROM playlist_tracks
+        WHERE playlist_id = ?
+        AND track_id IN (SELECT id FROM tracks WHERE missing_since IS NULL)
+      ''', [playlistId]);
 
       await _insertTracks(transaction, playlistId, newPlaylist.tracks);
     });
