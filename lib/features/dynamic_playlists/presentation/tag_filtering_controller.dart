@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:vert_music/features/browser/domain/track_sorting.dart';
 import 'package:vert_music/features/browser/domain/track_sorting_repository.dart';
@@ -13,8 +14,9 @@ import 'package:vert_music/features/tags/domain/tag.dart';
 class TagFilteringController extends ChangeNotifier {
   late final PagedTrackListController pagedTrackListController;
   
-  final Set<String> allTrackPaths;
-  final Map<String, Set<Tag>> tracksTags;
+  Set<String> _allTrackPaths;
+  Map<String, Set<Tag>> _tracksTags;
+  TagFilter? _filter;
 
   bool _disposed = false;
 
@@ -25,10 +27,9 @@ class TagFilteringController extends ChangeNotifier {
     required SettingsController settingsController,
     required Set<String> trackPaths,
     required Map<String, Set<Tag>> tracksTags,
-  }) :
-    allTrackPaths = Set.unmodifiable(trackPaths),
-    tracksTags = Map.unmodifiable(tracksTags.map((path, tags) => MapEntry(path, Set<Tag>.unmodifiable(tags)))) {
-      pagedTrackListController = PagedTrackListController(
+  }) : _allTrackPaths = Set.unmodifiable(trackPaths),
+       _tracksTags = _freeze(tracksTags) {
+    pagedTrackListController = PagedTrackListController(
       loaderService: loaderService,
       metadataRepository: metadataRepository,
       sortingStorage: TrackSortingStorage.screen(trackSortingRepository, 'dynamic_playlists'),
@@ -39,8 +40,12 @@ class TagFilteringController extends ChangeNotifier {
     pagedTrackListController.addListener(_onPagedTrackListChanged);
   }
 
+  Set<String> get allTrackPaths => _allTrackPaths;
+  Map<String, Set<Tag>> get tracksTags => _tracksTags;
+
   List<Track> get tracks => pagedTrackListController.tracks;
   List<String> get matchingPaths => pagedTrackListController.trackPaths;
+
   TrackSorting get sorting => pagedTrackListController.sorting;
 
   @override
@@ -53,19 +58,47 @@ class TagFilteringController extends ChangeNotifier {
     super.dispose();
   }
 
+  Future<void> setSorting(TrackSorting sorting) => pagedTrackListController.setSorting(sorting);
+
   Future<void> applyFilter(TagFilter filter) async {
     if (_disposed) return;
 
-    final matchingPaths = allTrackPaths.where((path) {
-      final tags = tracksTags[path] ?? <Tag>{};
+    _filter = filter;
 
-      return filter.matches(tags.map((tag) => tag.name));
-    });
+    await pagedTrackListController.load(_matchingPaths(filter));
+  }
+  
+  Future<void> updateLibrary({
+    required Set<String> trackPaths,
+    required Map<String, Set<Tag>> tracksTags,
+    Set<String> modified = const {},
+  }) async {
+    if (_disposed) return;
 
-    await pagedTrackListController.load(matchingPaths);
+    _allTrackPaths = Set.unmodifiable(trackPaths);
+    _tracksTags = _freeze(tracksTags);
+
+    final filter = _filter;
+    if (filter == null) return;
+
+    final matching = _matchingPaths(filter).toSet();
+    final displayed = pagedTrackListController.trackPaths.toSet();
+
+    if (setEquals(matching, displayed) && !modified.any(matching.contains)) return;
+
+    await pagedTrackListController.load(matching);
   }
 
-  Future<void> setSorting(TrackSorting sorting) => pagedTrackListController.setSorting(sorting);
+  Iterable<String> _matchingPaths(TagFilter filter) {
+    return _allTrackPaths.where((path) {
+      final tags = _tracksTags[path] ?? <Tag>{};
+      return filter.matches(tags.map((tag) => tag.name));
+    });
+  }
+
+  static Map<String, Set<Tag>> _freeze(Map<String, Set<Tag>> tracksTags) {
+    return Map.unmodifiable(tracksTags.map((path, tags) => MapEntry(path, Set<Tag>.unmodifiable(tags))));
+  }
 
   void _onPagedTrackListChanged() {
     if (_disposed) return;

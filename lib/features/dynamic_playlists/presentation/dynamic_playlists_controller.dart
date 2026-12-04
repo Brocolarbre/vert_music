@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:vert_music/core/platform/music_directory_provider/music_directory_provider.dart';
 import 'package:vert_music/features/browser/domain/track_sorting.dart';
 import 'package:vert_music/features/browser/domain/track_sorting_repository.dart';
+import 'package:vert_music/features/library/library/domain/library_changes.dart';
 import 'package:vert_music/features/library/library/domain/library_directory.dart';
 import 'package:vert_music/features/library/library/domain/library_repository.dart';
 import 'package:vert_music/features/library/loader/domain/loader_service.dart';
@@ -41,6 +44,8 @@ class DynamicPlaylistsController extends ChangeNotifier {
 
   TagFilteringController? _tagFilteringController;
 
+  StreamSubscription<LibraryChanges>? _librarySubscription;
+
   DynamicPlaylistsController({
     required this._permissionService,
     required this._loaderService,
@@ -53,7 +58,9 @@ class DynamicPlaylistsController extends ChangeNotifier {
     required this._musicDirectoryProvider,
     required this._createDynamicPlaylistUseCase,
     required this._editDynamicPlaylistUseCase,
-  });
+  }) {
+    _librarySubscription = _libraryRepository.changes.listen(_onLibraryChanged);
+  }
 
   Set<Tag> get tags => Set.unmodifiable(_tags);
   Set<DynamicPlaylist> get dynamicPlaylists => Set.unmodifiable(_dynamicPlaylists);
@@ -72,6 +79,8 @@ class DynamicPlaylistsController extends ChangeNotifier {
   void dispose() {
     _tagFilteringController?.removeListener(_onFilteringChanged);
     _tagFilteringController?.dispose();
+
+    _librarySubscription?.cancel();
 
     super.dispose();
   }
@@ -121,18 +130,6 @@ class DynamicPlaylistsController extends ChangeNotifier {
     await _tagFilteringController?.setSorting(sorting);
   }
 
-  void _replaceFilteringController(TagFilteringController controller) {
-    _tagFilteringController?.removeListener(_onFilteringChanged);
-    _tagFilteringController?.dispose();
-
-    _tagFilteringController = controller;
-    controller.addListener(_onFilteringChanged);
-  }
-
-  void _onFilteringChanged() {
-    notifyListeners();
-  }
-
   Future<void> applyFilter(TagFilter filter) async {
     final tagFilteringController = _tagFilteringController;
     if (tagFilteringController == null) return;
@@ -171,5 +168,43 @@ class DynamicPlaylistsController extends ChangeNotifier {
 
     _dynamicPlaylists = await _dynamicPlaylistRepository.getDynamicPlaylists();
     return true;
+  }
+
+  void _replaceFilteringController(TagFilteringController controller) {
+    _tagFilteringController?.removeListener(_onFilteringChanged);
+    _tagFilteringController?.dispose();
+
+    _tagFilteringController = controller;
+    controller.addListener(_onFilteringChanged);
+  }
+
+  void _onFilteringChanged() {
+    notifyListeners();
+  }
+
+  Future<void> _onLibraryChanged(LibraryChanges changes) async {
+    final tagFilteringController = _tagFilteringController;
+    if (_isLoading || tagFilteringController == null) return;
+
+    try {
+      final results = await Future.wait([
+        _libraryRepository.getDirectories(_musicDirectoryProvider.getMusicDirectory()),
+        _tagRepository.getTracksTags(),
+      ]);
+
+      if (tagFilteringController != _tagFilteringController) return;
+
+      final directory = results[0] as LibraryDirectory;
+      final tracksTags = results[1] as Map<String, Set<Tag>>;
+
+      await tagFilteringController.updateLibrary(
+        trackPaths: directory.allTracks,
+        tracksTags: tracksTags,
+        modified: changes.modified,
+      );
+    } catch (error, stackTrace) {
+      debugPrint('Failed to refresh after a library change: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
   }
 }

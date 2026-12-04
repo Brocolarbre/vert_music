@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:vert_music/features/browser/domain/track_sorting.dart';
 import 'package:vert_music/features/browser/presentation/item/edit_track_tags_menu_action.dart';
 import 'package:vert_music/features/browser/presentation/pagination/paged_track_list_controller.dart';
 import 'package:vert_music/features/browser/presentation/pagination/paged_track_list_view.dart';
+import 'package:vert_music/features/library/library/domain/library_changes.dart';
+import 'package:vert_music/features/library/library/domain/library_repository.dart';
 import 'package:vert_music/features/playlists/domain/playlist.dart';
 import 'package:vert_music/features/playlists/domain/playlist_repository.dart';
 import 'package:vert_music/features/browser/presentation/item/track_menu_action.dart';
@@ -26,6 +30,8 @@ class PlaylistPage extends StatefulWidget {
 class _PlaylistPageState extends State<PlaylistPage> {
   late Playlist _playlist;
 
+  StreamSubscription<LibraryChanges>? _librarySubscription;
+
   @override
   void initState() {
     super.initState();
@@ -36,6 +42,14 @@ class _PlaylistPageState extends State<PlaylistPage> {
 
       context.read<PagedTrackListController>().pagination.loadUntilScrollable();
     });
+
+    _librarySubscription = context.read<LibraryRepository>().changes.listen(_onLibraryChanged);
+  }
+
+  @override
+  void dispose() {
+    _librarySubscription?.cancel();
+    super.dispose();
   }
 
   @override
@@ -116,5 +130,14 @@ class _PlaylistPageState extends State<PlaylistPage> {
     });
 
     await context.read<PagedTrackListController>().load(updatedPlaylist.tracks);
+  }
+
+  Future<void> _onLibraryChanged(LibraryChanges changes) async {
+    try {
+      await _reloadPlaylist();
+    } catch (error, stackTrace) {
+      debugPrint('Failed to refresh the playlist after a library change: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
   }
 }

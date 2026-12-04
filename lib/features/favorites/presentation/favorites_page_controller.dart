@@ -5,6 +5,8 @@ import 'package:vert_music/features/browser/domain/track_sorting.dart';
 import 'package:vert_music/features/browser/domain/track_sorting_repository.dart';
 import 'package:vert_music/features/browser/domain/track_sorting_storage.dart';
 import 'package:vert_music/features/browser/presentation/pagination/paged_track_list_controller.dart';
+import 'package:vert_music/features/library/library/domain/library_changes.dart';
+import 'package:vert_music/features/library/library/domain/library_repository.dart';
 import 'package:vert_music/features/library/metadata/domain/metadata_repository.dart';
 import 'package:vert_music/features/settings/presentation/settings_controller.dart';
 import 'package:vert_music/features/favorites/presentation/favorites_controller.dart';
@@ -23,12 +25,15 @@ class FavoritesPageController extends ChangeNotifier {
 
   Future<void>? _initializationFuture;
 
+  StreamSubscription<LibraryChanges>? _librarySubscription;
+
   FavoritesPageController({
     required this.favoritesController,
     required SettingsController settingsController,
     required LoaderService loaderService,
     required MetadataRepository metadataRepository,
     required TrackSortingRepository trackSortingRepository,
+    required LibraryRepository libraryRepository,
   }) {
     pagedTrackListController = PagedTrackListController(
       loaderService: loaderService,
@@ -39,6 +44,7 @@ class FavoritesPageController extends ChangeNotifier {
     );
 
     favoritesController.addListener(_onFavoritesChanged);
+    _librarySubscription = libraryRepository.changes.listen(_onLibraryChanged);
   }
 
   TrackBatchLoader? get loader => pagedTrackListController.loader;
@@ -49,6 +55,8 @@ class FavoritesPageController extends ChangeNotifier {
   void dispose() {
     favoritesController.removeListener(_onFavoritesChanged);
     pagedTrackListController.dispose();
+
+    _librarySubscription?.cancel();
 
     super.dispose();
   }
@@ -93,6 +101,14 @@ class FavoritesPageController extends ChangeNotifier {
     _knownFavorites = newFavorites;
 
     if (_isInitializing) return;
+
+    unawaited(_reloadFavorites());
+  }
+
+  void _onLibraryChanged(LibraryChanges changes) {
+    if (_isInitializing) return;
+
+    if (!changes.modified.any(_knownFavorites.contains)) return;
 
     unawaited(_reloadFavorites());
   }
