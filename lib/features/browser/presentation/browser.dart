@@ -5,6 +5,7 @@ import 'package:vert_music/features/browser/domain/track_sorting_repository.dart
 import 'package:vert_music/features/browser/presentation/item/edit_track_tags_menu_action.dart';
 import 'package:vert_music/features/library/metadata/domain/metadata_repository.dart';
 import 'package:vert_music/features/library/permission/domain/permission_service.dart';
+import 'package:vert_music/features/settings/domain/settings_repository.dart';
 import 'package:vert_music/features/settings/presentation/settings_controller.dart';
 import 'package:vert_music/features/settings/domain/collection_list_item_type.dart';
 import 'package:vert_music/features/library/loader/domain/track.dart';
@@ -51,6 +52,7 @@ class Browser extends StatelessWidget {
     return ChangeNotifierProvider(
       create: (_) => BrowserController(
         permissionService: context.read<PermissionService>(),
+        settingsRepository: context.read<SettingsRepository>(),
         loaderService: context.read<LoaderService>(),
         metadataRepository: context.read<MetadataRepository>(),
         trackSortingRepository: context.read<TrackSortingRepository>(),
@@ -124,6 +126,7 @@ class _BrowserViewState extends State<_BrowserView> {
 
           await browserController.pagedTrackListController.pagination.loadUntilScrollable();
         },
+        onOpenApplicationSettings: browserController.openApplicationSettings,
       );
     }
 

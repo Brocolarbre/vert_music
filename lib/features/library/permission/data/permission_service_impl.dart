@@ -4,28 +4,29 @@ import 'package:permission_handler/permission_handler.dart';
 
 class PermissionServiceImpl implements PermissionService {
   final Map<Permission, Future<PermissionStatus>> _pendingRequests = {};
+  static const Permission _audioPermission = Permission.audio;
 
   @override
-  Future<void> request(Permission permission) async {
-    var status = await permission.status;
+  Future<void> requestAudioAccess() async {
+    var status = await _audioPermission.status;
 
     if (!status.isGranted && !status.isPermanentlyDenied && !status.isRestricted) {
-      status = await _requestPermission(permission);
+      status = await _requestPermission(_audioPermission);
     }
 
     if (!status.isGranted) {
-      throw PermissionDeniedException(permission: permission, status: status);
+      throw PermissionDeniedException(reason: _mapDenialReason(status));
     }
   }
 
   @override
-  Future<bool> isGranted(Permission permission) async {
-    return (await permission.status).isGranted;
+  Future<bool> hasAudioAccess() async {
+    return (await _audioPermission.status).isGranted;
   }
 
   @override
-  Future<bool> shouldShowRationale(Permission permission) {
-    return permission.shouldShowRequestRationale;
+  Future<bool> shouldShowAudioAccessRationale() {
+    return _audioPermission.shouldShowRequestRationale;
   }
 
   Future<PermissionStatus> _requestPermission(Permission permission) {
@@ -46,5 +47,13 @@ class PermissionServiceImpl implements PermissionService {
     _pendingRequests[permission] = request;
 
     return request;
+  }
+
+  PermissionDenialReason _mapDenialReason(PermissionStatus status) {
+    switch (status) {
+      case PermissionStatus.permanentlyDenied: return PermissionDenialReason.permanentlyDenied;
+      case PermissionStatus.restricted: return PermissionDenialReason.restricted;
+      default: return PermissionDenialReason.denied;
+    }
   }
 }

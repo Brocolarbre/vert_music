@@ -1,3 +1,4 @@
+import 'package:permission_handler/permission_handler.dart';
 import 'package:vert_music/features/settings/data/settings_data_source.dart';
 import 'package:vert_music/features/settings/domain/settings.dart';
 import 'package:vert_music/features/settings/domain/settings_repository.dart';
@@ -22,6 +23,11 @@ class SettingsRepositoryImpl implements SettingsRepository {
   Future<void> setSettings(Settings settings) async {
     _settings = settings;
     await _save();
+  }
+
+  @override
+  Future<void> openApplicationSettings() async {
+    await openAppSettings();
   }
 
   Future<void> _load() async {

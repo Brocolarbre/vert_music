@@ -1,18 +1,18 @@
-import 'package:permission_handler/permission_handler.dart';
+enum PermissionDenialReason {
+  denied,
+  permanentlyDenied,
+  restricted,
+}
 
 class PermissionDeniedException implements Exception {
-  final Permission permission;
-  final PermissionStatus status;
+  final PermissionDenialReason reason;
 
-  const PermissionDeniedException({
-    required this.permission,
-    required this.status,
-  });
+  const PermissionDeniedException({required this.reason});
 
-  bool get isPermanentlyDenied => status.isPermanentlyDenied;
+  bool get isPermanentlyDenied => reason == PermissionDenialReason.permanentlyDenied;
 
   @override
   String toString() {
-    return 'Permission denied: $permission ($status)';
+    return 'Permission denied: $reason';
   }
 }

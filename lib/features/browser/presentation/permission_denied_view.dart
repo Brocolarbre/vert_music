@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:vert_music/core/theme/dimensions.dart';
 import 'package:vert_music/features/library/permission/domain/permission_denied_exception.dart';
 import 'package:vert_music/localization/localization.g.dart';
-import 'package:permission_handler/permission_handler.dart';
 
 class PermissionDeniedView extends StatelessWidget {
   final String title;
@@ -10,6 +9,7 @@ class PermissionDeniedView extends StatelessWidget {
   final String permanentlyDeniedDescription;
   final PermissionDeniedException error;
   final VoidCallback onRetry;
+  final VoidCallback onOpenApplicationSettings;
 
   const PermissionDeniedView({
     super.key,
@@ -18,6 +18,7 @@ class PermissionDeniedView extends StatelessWidget {
     required this.permanentlyDeniedDescription,
     required this.error,
     required this.onRetry,
+    required this.onOpenApplicationSettings,
   });
 
   @override
@@ -50,9 +51,7 @@ class PermissionDeniedView extends StatelessWidget {
             const SizedBox(height: ApplicationDimensions.spacingLarge),
             if (permanentlyDenied) ...[
               FilledButton.icon(
-                onPressed: () async {
-                  await openAppSettings();
-                },
+                onPressed: onOpenApplicationSettings,
                 icon: const Icon(Icons.settings_outlined),
                 label: Text(t.openSettings),
               ),

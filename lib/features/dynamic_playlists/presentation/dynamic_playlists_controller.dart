@@ -20,7 +20,6 @@ import 'package:vert_music/features/dynamic_playlists/domain/use_cases/edit_dyna
 import 'package:vert_music/features/dynamic_playlists/presentation/tag_filtering_controller.dart';
 import 'package:vert_music/features/tags/domain/tag.dart';
 import 'package:vert_music/features/tags/domain/tag_repository.dart';
-import 'package:permission_handler/permission_handler.dart';
 
 class DynamicPlaylistsController extends ChangeNotifier {
   final PermissionService _permissionService;
@@ -91,7 +90,7 @@ class DynamicPlaylistsController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      await _permissionService.request(Permission.audio);
+      await _permissionService.requestAudioAccess();
 
       final results = await Future.wait([
         _libraryRepository.getDirectories(_musicDirectoryProvider.getMusicDirectory()),

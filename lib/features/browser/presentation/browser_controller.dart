@@ -9,16 +9,17 @@ import 'package:vert_music/features/browser/presentation/pagination/paged_track_
 import 'package:vert_music/features/library/library/domain/library_changes.dart';
 import 'package:vert_music/features/library/metadata/domain/metadata_repository.dart';
 import 'package:vert_music/features/library/permission/domain/permission_service.dart';
+import 'package:vert_music/features/settings/domain/settings_repository.dart';
 import 'package:vert_music/features/settings/presentation/settings_controller.dart';
 import 'package:vert_music/features/library/loader/domain/track.dart';
 import 'package:vert_music/features/library/loader/domain/loader_service.dart';
 import 'package:vert_music/features/library/library/domain/library_directory.dart';
 import 'package:vert_music/features/library/library/domain/library_repository.dart';
 import 'package:vert_music/features/library/permission/domain/permission_denied_exception.dart';
-import 'package:permission_handler/permission_handler.dart';
 
 class BrowserController extends ChangeNotifier {
   final PermissionService permissionService;
+  final SettingsRepository settingsRepository;
   final LibraryRepository libraryRepository;
   late final PagedTrackListController pagedTrackListController;
 
@@ -39,6 +40,7 @@ class BrowserController extends ChangeNotifier {
 
   BrowserController({
     required this.permissionService,
+    required this.settingsRepository,
     required LoaderService loaderService,
     required MetadataRepository metadataRepository,
     required TrackSortingRepository trackSortingRepository,
@@ -120,6 +122,10 @@ class BrowserController extends ChangeNotifier {
     await _openPath(currentPath);
   }
 
+  Future<void> openApplicationSettings() async {
+    await settingsRepository.openApplicationSettings();
+  }
+
   Future<bool> _openPath(String path) async {
     if (_disposed) return false;
 
@@ -134,7 +140,7 @@ class BrowserController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      await permissionService.request(Permission.audio);
+      await permissionService.requestAudioAccess();
 
       final directory = await libraryRepository.getDirectories(path);
 
