@@ -1,3 +1,4 @@
+import 'package:vert_music/core/utils/sort_key.dart';
 import 'package:vert_music/features/library/metadata/domain/metadata.dart';
 
 enum TrackSorting {
@@ -10,9 +11,14 @@ enum TrackSorting {
 
 class TrackSorter {
   static List<String> sortPaths(Iterable<String> paths, Map<String, Metadata> metadata, TrackSorting sorting) {
-    if (sorting == TrackSorting.custom) return paths.toList();
+    final list = paths.toList();
+    if (sorting == TrackSorting.custom) return list;
 
-    int byTitle(String a, String b) => metadata[a]!.title.compareTo(metadata[b]!.title);
+    final isAlphabetical = sorting == TrackSorting.alphabeticalAscending || sorting == TrackSorting.alphabeticalDescending;
+
+    final titleKeys = isAlphabetical ? {for (final path in list) path: SortKey.of(metadata[path]!.title)} : const <String, String>{};
+
+    int byTitle(String a, String b) => titleKeys[a]!.compareTo(titleKeys[b]!);
     int byDuration(String a, String b) => metadata[a]!.duration.compareTo(metadata[b]!.duration);
 
     final int Function(String, String) compare = switch (sorting) {

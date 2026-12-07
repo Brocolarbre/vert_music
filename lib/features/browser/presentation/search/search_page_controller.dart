@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:vert_music/core/utils/sort_key.dart';
 import 'package:vert_music/features/browser/domain/track_sorting.dart';
 import 'package:vert_music/features/browser/domain/track_sorting_repository.dart';
 import 'package:vert_music/features/browser/domain/track_sorting_storage.dart';
@@ -15,6 +16,10 @@ class SearchPageController extends ChangeNotifier {
 
   final Set<String> allTrackPaths;
   late final PagedTrackListController pagedTrackListController;
+
+  late final Map<String, String> _searchKeys = {
+    for (final path in allTrackPaths) path: SortKey.of(p.basenameWithoutExtension(path)),
+  };
 
   Set<String> _matchingPaths = {};
 
@@ -59,7 +64,7 @@ class SearchPageController extends ChangeNotifier {
 
     _debounceTimer?.cancel();
 
-    final trimmedQuery = query.trim().toLowerCase();
+    final trimmedQuery = SortKey.of(query);
 
     if (trimmedQuery.isEmpty) {
       _matchingPaths = {};
@@ -79,10 +84,7 @@ class SearchPageController extends ChangeNotifier {
   Future<void> _performSearch(String query) async {
     if (_disposed) return;
 
-    _matchingPaths = allTrackPaths.where((path) {
-      final filename = p.basenameWithoutExtension(path).toLowerCase();
-      return filename.contains(query);
-    }).toSet();
+    _matchingPaths = allTrackPaths.where((path) => _searchKeys[path]!.contains(query)).toSet();
 
     await pagedTrackListController.load(_matchingPaths);
 

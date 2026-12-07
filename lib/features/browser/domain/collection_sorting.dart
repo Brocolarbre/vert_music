@@ -1,3 +1,5 @@
+import 'package:vert_music/core/utils/sort_key.dart';
+
 enum CollectionSorting {
   alphabeticalAscending,
   alphabeticalDescending,
@@ -10,14 +12,14 @@ class CollectionSorter {
     required String Function(T) getName,
     required int Function(T) getElementCount,
   }) {
-    final sortedCollections = [...collections];
+    var sortedCollections = [...collections];
 
     switch (collectionSorting) {
       case CollectionSorting.alphabeticalAscending:
-        sortedCollections.sort((a, b) => getName(a).compareTo(getName(b)));
+        sortedCollections = _sortByName(sortedCollections, getName, descending: false);
         break;
       case CollectionSorting.alphabeticalDescending:
-        sortedCollections.sort((a, b) => getName(b).compareTo(getName(a)));
+      sortedCollections = _sortByName(sortedCollections, getName, descending: true);
         break;
       case CollectionSorting.trackCountAscending:
         sortedCollections.sort((a, b) => getElementCount(a).compareTo(getElementCount(b)));
@@ -28,5 +30,12 @@ class CollectionSorter {
     }
 
     return sortedCollections;
+  }
+
+  static List<T> _sortByName<T>(List<T> items, String Function(T) getName, {bool descending = false}) {
+    final keyed = [for (final item in items) (SortKey.of(getName(item)), item)];
+    keyed.sort((a, b) => descending ? b.$1.compareTo(a.$1) : a.$1.compareTo(b.$1));
+
+    return [for (final entry in keyed) entry.$2];
   }
 }
