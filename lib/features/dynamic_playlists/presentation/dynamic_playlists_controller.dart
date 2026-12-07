@@ -108,7 +108,7 @@ class DynamicPlaylistsController extends ChangeNotifier {
         loaderService: _loaderService,
         metadataRepository: _metadataRepository,
         trackSortingRepository: _trackSortingRepository,
-        settingsController: _settingsController,
+        loadBatchSize: _settingsController.settings.loadBatchSize,
         trackPaths: trackDirectories.allTracks,
         tracksTags: tracksTags,
       );

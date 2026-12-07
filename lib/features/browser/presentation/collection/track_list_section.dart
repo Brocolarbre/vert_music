@@ -96,7 +96,7 @@ class TrackListSection extends StatelessWidget {
                                     loaderService: context.read<LoaderService>(),
                                     metadataRepository: context.read<MetadataRepository>(),
                                     trackSortingRepository: context.read<TrackSortingRepository>(),
-                                    settingsController: context.read<SettingsController>(),
+                                    loadBatchSize: context.read<SettingsController>().settings.loadBatchSize,
                                   ),
                                   child: const SearchPage(),
                                 ),

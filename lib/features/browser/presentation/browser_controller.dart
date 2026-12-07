@@ -10,7 +10,6 @@ import 'package:vert_music/features/library/library/domain/library_changes.dart'
 import 'package:vert_music/features/library/metadata/domain/metadata_repository.dart';
 import 'package:vert_music/features/library/permission/domain/permission_service.dart';
 import 'package:vert_music/features/settings/domain/settings_repository.dart';
-import 'package:vert_music/features/settings/presentation/settings_controller.dart';
 import 'package:vert_music/features/library/loader/domain/track.dart';
 import 'package:vert_music/features/library/loader/domain/loader_service.dart';
 import 'package:vert_music/features/library/library/domain/library_directory.dart';
@@ -45,13 +44,13 @@ class BrowserController extends ChangeNotifier {
     required MetadataRepository metadataRepository,
     required TrackSortingRepository trackSortingRepository,
     required this.libraryRepository,
-    required SettingsController settingsController,
+    required int loadBatchSize,
     required this.mode,
   }) {
     pagedTrackListController = PagedTrackListController(
       loaderService: loaderService,
       metadataRepository: metadataRepository,
-      batchSize: settingsController.settings.loadBatchSize,
+      batchSize: loadBatchSize,
       sorting: TrackSorting.alphabeticalAscending,
       sortingStorage: TrackSortingStorage.screen(trackSortingRepository, mode.name),
     );

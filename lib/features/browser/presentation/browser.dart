@@ -57,7 +57,7 @@ class Browser extends StatelessWidget {
         metadataRepository: context.read<MetadataRepository>(),
         trackSortingRepository: context.read<TrackSortingRepository>(),
         libraryRepository: context.read<LibraryRepository>(),
-        settingsController: context.read<SettingsController>(),
+        loadBatchSize: context.read<SettingsController>().settings.loadBatchSize,
         mode: mode,
       )..open(path),
       child: _BrowserView(

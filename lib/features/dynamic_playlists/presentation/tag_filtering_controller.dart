@@ -4,7 +4,6 @@ import 'package:vert_music/features/browser/domain/track_sorting_repository.dart
 import 'package:vert_music/features/browser/domain/track_sorting_storage.dart';
 import 'package:vert_music/features/browser/presentation/pagination/paged_track_list_controller.dart';
 import 'package:vert_music/features/library/metadata/domain/metadata_repository.dart';
-import 'package:vert_music/features/settings/presentation/settings_controller.dart';
 import 'package:vert_music/features/dynamic_playlists/domain/tag_filter.dart';
 import 'package:vert_music/features/library/loader/domain/track.dart';
 import 'package:vert_music/features/library/loader/domain/loader_service.dart';
@@ -23,7 +22,7 @@ class TagFilteringController extends ChangeNotifier {
     required LoaderService loaderService,
     required MetadataRepository metadataRepository,
     required TrackSortingRepository trackSortingRepository,
-    required SettingsController settingsController,
+    required int loadBatchSize,
     required Set<String> trackPaths,
     required Map<String, Set<Tag>> tracksTags,
   }) : _allTrackPaths = Set.unmodifiable(trackPaths),
@@ -31,7 +30,7 @@ class TagFilteringController extends ChangeNotifier {
     pagedTrackListController = PagedTrackListController(
       loaderService: loaderService,
       metadataRepository: metadataRepository,
-      batchSize: settingsController.settings.loadBatchSize,
+      batchSize: loadBatchSize,
       sorting: TrackSorting.alphabeticalAscending,
       sortingStorage: TrackSortingStorage.screen(trackSortingRepository, 'dynamic_playlists'),
     );

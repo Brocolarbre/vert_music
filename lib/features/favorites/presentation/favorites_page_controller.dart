@@ -8,7 +8,6 @@ import 'package:vert_music/features/browser/presentation/pagination/paged_track_
 import 'package:vert_music/features/library/library/domain/library_changes.dart';
 import 'package:vert_music/features/library/library/domain/library_repository.dart';
 import 'package:vert_music/features/library/metadata/domain/metadata_repository.dart';
-import 'package:vert_music/features/settings/presentation/settings_controller.dart';
 import 'package:vert_music/features/favorites/presentation/favorites_controller.dart';
 import 'package:vert_music/features/library/loader/domain/loader_service.dart';
 import 'package:vert_music/features/browser/presentation/pagination/infinite_scroll_handler.dart';
@@ -29,7 +28,7 @@ class FavoritesPageController extends ChangeNotifier {
 
   FavoritesPageController({
     required this.favoritesController,
-    required SettingsController settingsController,
+    required int loadBatchSize,
     required LoaderService loaderService,
     required MetadataRepository metadataRepository,
     required TrackSortingRepository trackSortingRepository,
@@ -38,7 +37,7 @@ class FavoritesPageController extends ChangeNotifier {
     pagedTrackListController = PagedTrackListController(
       loaderService: loaderService,
       metadataRepository: metadataRepository,
-      batchSize: settingsController.settings.loadBatchSize,
+      batchSize: loadBatchSize,
       sorting: TrackSorting.alphabeticalAscending,
       sortingStorage: TrackSortingStorage.screen(trackSortingRepository, 'favorites'),
     );

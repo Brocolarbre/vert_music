@@ -74,7 +74,7 @@ class HomePage extends StatelessWidget {
             ChangeNotifierProvider(
               create: (context) => FavoritesPageController(
                   favoritesController: context.read<FavoritesController>(),
-                  settingsController: context.read<SettingsController>(),
+                  loadBatchSize: context.read<SettingsController>().settings.loadBatchSize,
                   loaderService: context.read<LoaderService>(),
                   metadataRepository: context.read<MetadataRepository>(),
                   trackSortingRepository: context.read<TrackSortingRepository>(),
