@@ -60,6 +60,9 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// en: 'Clear'
 	String get clear => 'Clear';
 
+	/// en: 'Error'
+	String get error => 'Error';
+
 	/// en: 'Unknown artist'
 	String get unknownArtist => 'Unknown artist';
 
@@ -172,6 +175,15 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// en: 'Remove from playlist'
 	String get removeFromPlaylist => 'Remove from playlist';
 
+	/// en: 'A playlist name cannot be empty.'
+	String get playlistNameEmptyError => 'A playlist name cannot be empty.';
+
+	/// en: 'A playlist with this name already exists.'
+	String get playlistNameTakenError => 'A playlist with this name already exists.';
+
+	/// en: 'A playlist must contain at least one track.'
+	String get playlistEmptyError => 'A playlist must contain at least one track.';
+
 	/// en: 'Dynamic playlist name'
 	String get dynamicPlaylistName => 'Dynamic playlist name';
 
@@ -183,6 +195,15 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 
 	/// en: 'Dynamic playlist '$name' removed'
 	String dynamicPlaylistRemoved({required Object name}) => 'Dynamic playlist \'${name}\' removed';
+
+	/// en: 'A dynamic playlist name cannot be empty.'
+	String get dynamicPlaylistNameEmptyError => 'A dynamic playlist name cannot be empty.';
+
+	/// en: 'A dynamic playlist with this name already exists.'
+	String get dynamicPlaylistNameTakenError => 'A dynamic playlist with this name already exists.';
+
+	/// en: 'A dynamic playlist filter must contain at least one tag.'
+	String get dynamicPlaylistFilterEmptyError => 'A dynamic playlist filter must contain at least one tag.';
 
 	/// en: 'Edit tags'
 	String get editTags => 'Edit tags';
@@ -262,6 +283,7 @@ extension on Translations {
 			'search' => 'Search',
 			'select' => 'Select',
 			'clear' => 'Clear',
+			'error' => 'Error',
 			'unknownArtist' => 'Unknown artist',
 			'trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'No tracks', one: '${n} track', other: '${n} tracks', ), 
 			'folders' => 'Folders',
@@ -298,10 +320,16 @@ extension on Translations {
 			'playlistRemoved' => ({required Object name}) => 'Playlist \'${name}\' removed',
 			'playlistsRemoved' => ({required Object playlistCount}) => 'Removed ${playlistCount} playlists',
 			'removeFromPlaylist' => 'Remove from playlist',
+			'playlistNameEmptyError' => 'A playlist name cannot be empty.',
+			'playlistNameTakenError' => 'A playlist with this name already exists.',
+			'playlistEmptyError' => 'A playlist must contain at least one track.',
 			'dynamicPlaylistName' => 'Dynamic playlist name',
 			'dynamicPlaylistCreated' => ({required Object name}) => 'Dynamic playlist \'${name}\' created',
 			'dynamicPlaylistUpdated' => ({required Object name}) => 'Dynamic playlist \'${name}\' updated',
 			'dynamicPlaylistRemoved' => ({required Object name}) => 'Dynamic playlist \'${name}\' removed',
+			'dynamicPlaylistNameEmptyError' => 'A dynamic playlist name cannot be empty.',
+			'dynamicPlaylistNameTakenError' => 'A dynamic playlist with this name already exists.',
+			'dynamicPlaylistFilterEmptyError' => 'A dynamic playlist filter must contain at least one tag.',
 			'editTags' => 'Edit tags',
 			'editTrackTags' => 'Edit track tags',
 			'tagsLoadError' => 'Couldn\'t load tags',

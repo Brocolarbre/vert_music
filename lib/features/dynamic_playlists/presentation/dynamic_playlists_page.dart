@@ -3,6 +3,7 @@ import 'package:vert_music/core/platform/music_directory_provider/music_director
 import 'package:vert_music/features/browser/domain/track_sorting_repository.dart';
 import 'package:vert_music/features/browser/presentation/collection/track_list_section.dart';
 import 'package:vert_music/features/browser/presentation/pagination/paged_track_list_view.dart';
+import 'package:vert_music/features/dynamic_playlists/domain/exceptions/dynamic_playlist_exceptions.dart';
 import 'package:vert_music/features/library/library/domain/library_repository.dart';
 import 'package:vert_music/features/library/loader/domain/loader_service.dart';
 import 'package:vert_music/features/library/metadata/domain/metadata_repository.dart';
@@ -375,7 +376,7 @@ class _DynamicPlaylistsPageViewState extends State<_DynamicPlaylistsPageView> wi
     if (!mounted) return false;
 
     if (!success) {
-      _displaySnackBar(dynamicPlaylistsController.error.toString());
+      _displaySnackBar(_getDynamicPlaylistErrorMessage(dynamicPlaylistsController.error!));
       return false;
     }
 
@@ -403,7 +404,7 @@ class _DynamicPlaylistsPageViewState extends State<_DynamicPlaylistsPageView> wi
     if (!mounted) return false;
 
     if (!success) {
-      _displaySnackBar(dynamicPlaylistsController.error.toString());
+      _displaySnackBar(_getDynamicPlaylistErrorMessage(dynamicPlaylistsController.error!));
       return false;
     }
 
@@ -418,5 +419,16 @@ class _DynamicPlaylistsPageViewState extends State<_DynamicPlaylistsPageView> wi
 
   void _displaySnackBar(String text) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  String _getDynamicPlaylistErrorMessage(Object error) {
+    final t = Translations.of(context);
+
+    return switch (error) {
+      DynamicPlaylistNameEmpty() => t.dynamicPlaylistNameEmptyError,
+      DynamicPlaylistNameTaken() => t.dynamicPlaylistNameTakenError,
+      DynamicPlaylistFilterEmpty() => t.dynamicPlaylistFilterEmptyError,
+      _ => t.error,
+    };
   }
 }

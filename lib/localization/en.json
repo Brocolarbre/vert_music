@@ -5,6 +5,7 @@
     "search": "Search",
     "select": "Select",
     "clear": "Clear",
+    "error": "Error",
     "unknownArtist": "Unknown artist",
     "trackCount": {
         "zero": "No tracks",
@@ -52,11 +53,17 @@
     "playlistRemoved": "Playlist '$name' removed",
     "playlistsRemoved": "Removed $playlistCount playlists",
     "removeFromPlaylist": "Remove from playlist",
+    "playlistNameEmptyError": "A playlist name cannot be empty.",
+    "playlistNameTakenError": "A playlist with this name already exists.",
+    "playlistEmptyError": "A playlist must contain at least one track.",
     
     "dynamicPlaylistName": "Dynamic playlist name",
     "dynamicPlaylistCreated": "Dynamic playlist '$name' created",
     "dynamicPlaylistUpdated": "Dynamic playlist '$name' updated",
     "dynamicPlaylistRemoved": "Dynamic playlist '$name' removed",
+    "dynamicPlaylistNameEmptyError": "A dynamic playlist name cannot be empty.",
+    "dynamicPlaylistNameTakenError": "A dynamic playlist with this name already exists.",
+    "dynamicPlaylistFilterEmptyError": "A dynamic playlist filter must contain at least one tag.",
 
     "editTags": "Edit tags",
     "editTrackTags": "Edit track tags",

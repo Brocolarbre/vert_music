@@ -45,6 +45,7 @@ class TranslationsFr extends Translations with BaseTranslations<AppLocale, Trans
 	@override String get search => 'Rechercher';
 	@override String get select => 'Sélectionner';
 	@override String get clear => 'Réinitialiser';
+	@override String get error => 'Erreur';
 	@override String get unknownArtist => 'Artiste inconnu';
 	@override String trackCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
 		zero: 'Aucune piste',
@@ -85,10 +86,16 @@ class TranslationsFr extends Translations with BaseTranslations<AppLocale, Trans
 	@override String playlistRemoved({required Object name}) => 'Liste de lecture \'${name}\' supprimée';
 	@override String playlistsRemoved({required Object playlistCount}) => 'Supprimé ${playlistCount} listes de lecture';
 	@override String get removeFromPlaylist => 'Retirer de la liste de lecture';
+	@override String get playlistNameEmptyError => 'Le nom d\'une liste de lecture ne peut pas être vide.';
+	@override String get playlistNameTakenError => 'Une liste de lecture avec ce nom existe déjà.';
+	@override String get playlistEmptyError => 'Une liste de lecture doit contenir au moins une piste.';
 	@override String get dynamicPlaylistName => 'Nom de la liste de lecture dynamique';
 	@override String dynamicPlaylistCreated({required Object name}) => 'Liste de lecture dynamique \'${name}\' créée';
 	@override String dynamicPlaylistUpdated({required Object name}) => 'Liste de lecture dynamique \'${name}\' modifiée';
 	@override String dynamicPlaylistRemoved({required Object name}) => 'Liste de lecture dynamique \'${name}\' supprimée';
+	@override String get dynamicPlaylistNameEmptyError => 'Le nom d\'une liste de lecture dynamique ne peut pas être vide.';
+	@override String get dynamicPlaylistNameTakenError => 'Une liste de lecture dynamique avec ce nom existe déjà.';
+	@override String get dynamicPlaylistFilterEmptyError => 'Le filtre d\'une liste de lecture dynamique playlist filter doit contenir au moins une étiquette.';
 	@override String get editTags => 'Modifier les étiquettes';
 	@override String get editTrackTags => 'Modifier les étiquettes de la piste';
 	@override String get tagsLoadError => 'Impossible de charger les étiquettes';
@@ -126,6 +133,7 @@ extension on TranslationsFr {
 			'search' => 'Rechercher',
 			'select' => 'Sélectionner',
 			'clear' => 'Réinitialiser',
+			'error' => 'Erreur',
 			'unknownArtist' => 'Artiste inconnu',
 			'trackCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, zero: 'Aucune piste', one: '${n} piste', other: '${n} pistes', ), 
 			'folders' => 'Dossiers',
@@ -162,10 +170,16 @@ extension on TranslationsFr {
 			'playlistRemoved' => ({required Object name}) => 'Liste de lecture \'${name}\' supprimée',
 			'playlistsRemoved' => ({required Object playlistCount}) => 'Supprimé ${playlistCount} listes de lecture',
 			'removeFromPlaylist' => 'Retirer de la liste de lecture',
+			'playlistNameEmptyError' => 'Le nom d\'une liste de lecture ne peut pas être vide.',
+			'playlistNameTakenError' => 'Une liste de lecture avec ce nom existe déjà.',
+			'playlistEmptyError' => 'Une liste de lecture doit contenir au moins une piste.',
 			'dynamicPlaylistName' => 'Nom de la liste de lecture dynamique',
 			'dynamicPlaylistCreated' => ({required Object name}) => 'Liste de lecture dynamique \'${name}\' créée',
 			'dynamicPlaylistUpdated' => ({required Object name}) => 'Liste de lecture dynamique \'${name}\' modifiée',
 			'dynamicPlaylistRemoved' => ({required Object name}) => 'Liste de lecture dynamique \'${name}\' supprimée',
+			'dynamicPlaylistNameEmptyError' => 'Le nom d\'une liste de lecture dynamique ne peut pas être vide.',
+			'dynamicPlaylistNameTakenError' => 'Une liste de lecture dynamique avec ce nom existe déjà.',
+			'dynamicPlaylistFilterEmptyError' => 'Le filtre d\'une liste de lecture dynamique playlist filter doit contenir au moins une étiquette.',
 			'editTags' => 'Modifier les étiquettes',
 			'editTrackTags' => 'Modifier les étiquettes de la piste',
 			'tagsLoadError' => 'Impossible de charger les étiquettes',

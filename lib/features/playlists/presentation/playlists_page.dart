@@ -7,6 +7,7 @@ import 'package:vert_music/features/browser/domain/track_sorting_repository.dart
 import 'package:vert_music/features/browser/domain/track_sorting_storage.dart';
 import 'package:vert_music/features/browser/presentation/pagination/paged_track_list_controller.dart';
 import 'package:vert_music/features/library/metadata/domain/metadata_repository.dart';
+import 'package:vert_music/features/playlists/domain/exceptions/playlist_exceptions.dart';
 import 'package:vert_music/features/playlists/domain/playlist.dart';
 import 'package:vert_music/features/playlists/domain/playlist_repository.dart';
 import 'package:vert_music/features/playlists/domain/use_cases/create_playlist_use_case.dart';
@@ -235,7 +236,7 @@ class _PlaylistsPageViewState extends State<_PlaylistsPageView> with AutomaticKe
     if (!mounted) return false;
 
     if (!success) {
-      _displaySnackBar(playlistsController.error.toString());
+      _displaySnackBar(_getPlaylistErrorMessage(playlistsController.error!));
       return false;
     }
 
@@ -258,7 +259,7 @@ class _PlaylistsPageViewState extends State<_PlaylistsPageView> with AutomaticKe
     if (!mounted) return false;
 
     if (!success) {
-      _displaySnackBar(playlistsController.error.toString());
+      _displaySnackBar(_getPlaylistErrorMessage(playlistsController.error!));
       return false;
     }
 
@@ -285,5 +286,16 @@ class _PlaylistsPageViewState extends State<_PlaylistsPageView> with AutomaticKe
 
   void _displaySnackBar(String text) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  String _getPlaylistErrorMessage(Object error) {
+    final t = Translations.of(context);
+
+    return switch (error) {
+      PlaylistNameEmpty() => t.playlistNameEmptyError,
+      PlaylistNameTaken() => t.playlistNameTakenError,
+      PlaylistEmpty() => t.playlistEmptyError,
+      _ => t.error,
+    };
   }
 }

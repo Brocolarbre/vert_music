@@ -1,5 +1,6 @@
 import 'package:vert_music/features/dynamic_playlists/domain/dynamic_playlist.dart';
 import 'package:vert_music/features/dynamic_playlists/domain/dynamic_playlist_repository.dart';
+import 'package:vert_music/features/dynamic_playlists/domain/exceptions/dynamic_playlist_exceptions.dart';
 
 class EditDynamicPlaylistUseCase {
   final DynamicPlaylistRepository repository;
@@ -10,17 +11,17 @@ class EditDynamicPlaylistUseCase {
     final trimmedName = newDynamicPlaylist.name.trim();
 
     if (trimmedName.isEmpty) {
-      throw ArgumentError('A dynamic playlist name cannot be empty.');
+      throw const DynamicPlaylistNameEmpty();
     }
 
     if (newDynamicPlaylist.filter.tags.isEmpty) {
-      throw ArgumentError('A dynamic playlist filter must contain at least one tag.');
+      throw const DynamicPlaylistFilterEmpty();
     }
 
     final dynamicPlaylists = await repository.getDynamicPlaylists();
 
-    if (newDynamicPlaylist.name != dynamicPlaylist && dynamicPlaylists.any((item) => item.name == trimmedName)) {
-      throw ArgumentError('A dynamic playlist with this name already exists.');
+    if (trimmedName != dynamicPlaylist && dynamicPlaylists.any((item) => item.name == trimmedName)) {
+      throw const DynamicPlaylistNameTaken();
     }
 
     await repository.editDynamicPlaylist(dynamicPlaylist, newDynamicPlaylist);

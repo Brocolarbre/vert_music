@@ -5,6 +5,7 @@
     "search": "Rechercher",
     "select": "Sélectionner",
     "clear": "Réinitialiser",
+    "error": "Erreur",
     "unknownArtist": "Artiste inconnu",
     "trackCount": {
         "zero": "Aucune piste",
@@ -52,11 +53,17 @@
     "playlistRemoved": "Liste de lecture '$name' supprimée",
     "playlistsRemoved": "Supprimé $playlistCount listes de lecture",
     "removeFromPlaylist": "Retirer de la liste de lecture",
+    "playlistNameEmptyError": "Le nom d'une liste de lecture ne peut pas être vide.",
+    "playlistNameTakenError": "Une liste de lecture avec ce nom existe déjà.",
+    "playlistEmptyError": "Une liste de lecture doit contenir au moins une piste.",
     
     "dynamicPlaylistName": "Nom de la liste de lecture dynamique",
     "dynamicPlaylistCreated": "Liste de lecture dynamique '$name' créée",
     "dynamicPlaylistUpdated": "Liste de lecture dynamique '$name' modifiée",
     "dynamicPlaylistRemoved": "Liste de lecture dynamique '$name' supprimée",
+    "dynamicPlaylistNameEmptyError": "Le nom d'une liste de lecture dynamique ne peut pas être vide.",
+    "dynamicPlaylistNameTakenError": "Une liste de lecture dynamique avec ce nom existe déjà.",
+    "dynamicPlaylistFilterEmptyError": "Le filtre d'une liste de lecture dynamique playlist filter doit contenir au moins une étiquette.",
 
     "editTags": "Modifier les étiquettes",
     "editTrackTags": "Modifier les étiquettes de la piste",

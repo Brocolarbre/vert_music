@@ -1,3 +1,4 @@
+import 'package:vert_music/features/playlists/domain/exceptions/playlist_exceptions.dart';
 import 'package:vert_music/features/playlists/domain/playlist.dart';
 import 'package:vert_music/features/playlists/domain/playlist_repository.dart';
 
@@ -10,17 +11,17 @@ class CreatePlaylistUseCase {
     final trimmedName = playlist.name.trim();
 
     if (trimmedName.isEmpty) {
-      throw ArgumentError('A playlist name cannot be empty.');
+      throw const PlaylistNameEmpty();
     }
 
     if (playlist.tracks.isEmpty) {
-      throw ArgumentError('A playlist must contain at least one track.');
+      throw const PlaylistEmpty();
     }
 
     final playlists = await repository.getPlaylists();
 
     if (playlists.any((item) => item.name == trimmedName)) {
-      throw ArgumentError('A playlist with this name already exists.');
+      throw const PlaylistNameTaken();
     }
 
     await repository.createPlaylist(playlist.copyWith(name: trimmedName));
