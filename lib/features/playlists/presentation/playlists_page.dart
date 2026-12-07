@@ -248,11 +248,12 @@ class _PlaylistsPageViewState extends State<_PlaylistsPageView> with AutomaticKe
       return false;
     }
 
-    _displaySnackBar(_isCreatingPlaylist ? t.playlistCreated(name: name) : t.playlistUpdated(name: _selectedPlaylists.first));
+    _displaySnackBar(_isCreatingPlaylist ? t.playlistCreated(name: name) : t.playlistUpdated(name: name));
 
     setState(() {
       _isCreatingPlaylist = false;
       _isEditingPlaylist = false;
+      _selectedPlaylists.clear();
       _selectedTracks.clear();
     });
 
