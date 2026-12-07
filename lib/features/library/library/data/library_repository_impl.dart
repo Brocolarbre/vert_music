@@ -30,9 +30,6 @@ class LibraryRepositoryImpl implements LibraryRepository {
   }) : _persistentDataSource = LibraryRepositoryCacheDataSource(database);
 
   @override
-  Stream<LibraryChanges> get changes => _changes.stream;
-
-  @override
   Future<LibraryChanges> synchronize() {
     _hasSynchronized = true;
 
@@ -101,4 +98,7 @@ class LibraryRepositoryImpl implements LibraryRepository {
       debugPrintStack(stackTrace: stackTrace);
     }
   }
+
+  @override
+  Stream<LibraryChanges> get changes => _changes.stream;
 }
