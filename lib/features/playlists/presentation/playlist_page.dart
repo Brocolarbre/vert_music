@@ -54,7 +54,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
 
   @override
   Widget build(BuildContext context) {
-    final controller = context.read<PagedTrackListController>();
+    final pagedTrackListController = context.read<PagedTrackListController>();
     final t = Translations.of(context);
     
     return Scaffold(
@@ -63,17 +63,17 @@ class _PlaylistPageState extends State<PlaylistPage> {
       ),
       body: SafeArea(
         child: PagedTrackListView(
-          controller: controller,
+          controller: pagedTrackListController,
           emptyMessage: t.playlistEmpty,
           retryButtonText: t.retry,
           builder: (context) => TrackListSection(
-            trackPaths: controller.trackPaths.toSet(),
-            tracks: controller.tracks,
-            sorting: controller.sorting,
-            onSortingChanged: controller.setSorting,
+            trackPaths: pagedTrackListController.trackPaths.toSet(),
+            tracks: pagedTrackListController.tracks,
+            sorting: pagedTrackListController.sorting,
+            onSortingChanged: pagedTrackListController.setSorting,
             availableSortings: TrackSorting.values,
             onTrackTap: (track, tracks) async => await context.openTrackPlayer(tracks, initialTrackPath: track.path),
-            onReorder: controller.sorting == TrackSorting.custom ? _onReorder : null,
+            onReorder: pagedTrackListController.sorting == TrackSorting.custom ? _onReorder : null,
             menuBuilder: (track) => [
               EditTrackTagsMenuAction.build(context: context, track: track),
               TrackMenuAction(
@@ -91,12 +91,12 @@ class _PlaylistPageState extends State<PlaylistPage> {
   }
 
   Future<void> _onReorder(int oldIndex, int newIndex) async {
-    final controller = context.read<PagedTrackListController>();
+    final pagedTrackListController = context.read<PagedTrackListController>();
 
-    controller.moveTrack(oldIndex, newIndex);
+    pagedTrackListController.moveTrack(oldIndex, newIndex);
 
     try {
-      await context.read<PlaylistRepository>().reorderPlaylist(_playlist.name, controller.trackPaths);
+      await context.read<PlaylistRepository>().reorderPlaylist(_playlist.name, pagedTrackListController.trackPaths);
     } catch (error) {
       if (!mounted) return;
 
@@ -107,14 +107,15 @@ class _PlaylistPageState extends State<PlaylistPage> {
   }
 
   Future<void> _removeTrackFromPlaylist(String trackPath) async {
+    final pagedTrackListController = context.read<PagedTrackListController>();
+
     try {
       await context.read<PlaylistRepository>().removeTrackFromPlaylist(trackPath, _playlist.name);
       if (!mounted) return;
 
-      await _reloadPlaylist();
+      pagedTrackListController.removeTrack(trackPath);
     } catch (error) {
       if (!mounted) return;
-
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t.removeTrackError)));
     }
   }

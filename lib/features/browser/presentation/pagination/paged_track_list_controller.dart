@@ -159,6 +159,16 @@ class PagedTrackListController extends ChangeNotifier {
     _sourcePaths = List.of(loader.tracksToLoad);
   }
 
+  void removeTrack(String path) {
+    final loader = _loader;
+    if (_disposed || loader == null) return;
+
+    loader.removeTrack(path);
+    _sourcePaths = List.of(loader.tracksToLoad);
+
+    unawaited(pagination.loadUntilScrollable());
+  }
+
   Future<List<String>> _sortPaths(List<String> paths) async {
     if (_sorting == TrackSorting.custom) return [...paths];
 

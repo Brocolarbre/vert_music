@@ -28,7 +28,7 @@ class PlaylistsController extends ChangeNotifier {
   }
 
   Future<void> loadPlaylists() async {
-    _isLoading = true;
+    _isLoading = _playlists.isEmpty;
     _error = null;
     notifyListeners();
 

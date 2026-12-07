@@ -94,14 +94,19 @@ class FavoritesPageController extends ChangeNotifier {
 
   void _onFavoritesChanged() {
     final newFavorites = favoritesController.favorites;
-
     if (setEquals(_knownFavorites, newFavorites)) return;
 
+    final removed = _knownFavorites.difference(newFavorites);
+    final added = newFavorites.difference(_knownFavorites);
     _knownFavorites = newFavorites;
 
     if (_isInitializing) return;
 
-    unawaited(_reloadFavorites());
+    if (added.isEmpty) {
+      removed.forEach(pagedTrackListController.removeTrack);
+    } else {
+      unawaited(_reloadFavorites());
+    }
   }
 
   void _onLibraryChanged(LibraryChanges changes) {

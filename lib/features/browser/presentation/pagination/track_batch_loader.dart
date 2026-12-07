@@ -86,6 +86,22 @@ class TrackBatchLoader extends ChangeNotifier {
     notifyListeners();
   }
 
+  void removeTrack(String path) {
+    if (_disposed) return;
+
+    final index = _tracksToLoad.indexOf(path);
+    if (index == -1) return;
+
+    _tracksToLoad = List.unmodifiable([..._tracksToLoad]..removeAt(index));
+
+    final alreadyLoadedCount = _tracks.length;
+    _tracks.removeWhere((track) => track.path == path);
+
+    if (_tracks.length != alreadyLoadedCount) _nextPathIndex--;
+
+    notifyListeners();
+  }
+
   void replaceTracksToLoad(List<String> tracks) {
     if (_disposed) return;
 
