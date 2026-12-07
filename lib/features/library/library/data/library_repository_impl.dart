@@ -42,6 +42,9 @@ class LibraryRepositoryImpl implements LibraryRepository {
     return directories[path] ?? LibraryDirectory(path: path, tracks: {}, directories: {});
   }
 
+  @override
+  Stream<LibraryChanges> get changes => _changes.stream;
+
   Future<LibraryChanges> _synchronize() async {
     final snapshot = await _libraryScanner.scanLibrary(_musicDirectoryProvider.getMusicDirectory());
     if (!snapshot.rootExists) return const LibraryChanges();
@@ -98,7 +101,4 @@ class LibraryRepositoryImpl implements LibraryRepository {
       debugPrintStack(stackTrace: stackTrace);
     }
   }
-
-  @override
-  Stream<LibraryChanges> get changes => _changes.stream;
 }
