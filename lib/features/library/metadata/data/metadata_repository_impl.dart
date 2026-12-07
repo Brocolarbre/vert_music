@@ -20,7 +20,7 @@ class MetadataRepositoryImpl implements MetadataRepository {
 
   final MetadataDataSource _dataSource;
   final MetadataCacheDataSource _persistentDataSource;
-  final ArtworkCacheDataSource _artworkPersistentDataSource = ArtworkCacheDataSource();
+  final ArtworkCacheDataSource _artworkPersistentDataSource;
   final Cache<String, Metadata> _cache = Cache();
 
   final Map<String, Future<String?>> _pendingArtworkLoads = {};
@@ -31,7 +31,8 @@ class MetadataRepositoryImpl implements MetadataRepository {
     required this.artworkCacheDirectory,
   })
     : _dataSource = MetadataDataSource(workerPool),
-      _persistentDataSource = MetadataCacheDataSource(database);
+      _persistentDataSource = MetadataCacheDataSource(database),
+      _artworkPersistentDataSource = ArtworkCacheDataSource(workerPool);
 
   @override
   Future<Map<String, Metadata>> getMetadataFor(Iterable<String> tracks) async {
@@ -155,10 +156,7 @@ class MetadataRepositoryImpl implements MetadataRepository {
     }
 
     try {
-      final bytes = await _dataSource.loadArtwork(path);
-      if (bytes == null || bytes.isEmpty) return null;
-
-      final imagePath = await _artworkPersistentDataSource.save(artworkCacheDirectory, path, bytes);
+      final imagePath = await _artworkPersistentDataSource.extractAndSave(artworkCacheDirectory, path);
       if (imagePath == null) return null;
 
       _updateMetadataArtworkPath(path, metadata, imagePath);
