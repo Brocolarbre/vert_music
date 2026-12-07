@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:vert_music/core/platform/music_directory_provider/music_directory_provider.dart';
 import 'package:vert_music/features/browser/domain/track_sorting_repository.dart';
@@ -71,9 +73,13 @@ class _DynamicPlaylistsPageViewState extends State<_DynamicPlaylistsPageView> wi
 
   double _filterPanelHeight = 220.0;
 
+  StreamSubscription<void>? _tagSubscription;
+
   @override
   void initState() {
     super.initState();
+
+    _tagSubscription = context.read<TagRepository>().changes.listen((_) => _onTagsChanged());
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final dynamicPlaylistsController = context.read<DynamicPlaylistsController>();
@@ -83,6 +89,11 @@ class _DynamicPlaylistsPageViewState extends State<_DynamicPlaylistsPageView> wi
       
       await dynamicPlaylistsController.applyFilter(TagFilter(tags: Set<String>.unmodifiable(_selectedTags), mode: _selectedMatchMode));
     });
+  }
+
+  @override void dispose() {
+    _tagSubscription?.cancel();
+    super.dispose();
   }
 
   @override
@@ -423,6 +434,35 @@ class _DynamicPlaylistsPageViewState extends State<_DynamicPlaylistsPageView> wi
       _isCreatingDynamicPlaylist = false;
       _isEditingDynamicPlaylist = false;
     });
+  }
+
+  Future<void> _onTagsChanged() async {
+    final dynamicPlaylistsController = context.read<DynamicPlaylistsController>();
+
+    try {
+      await dynamicPlaylistsController.reloadTags();
+    } catch (error, stackTrace) {
+      debugPrint('Failed to reload tags: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      return;
+    }
+
+    if (!mounted) return;
+
+    setState(() {
+      final active = _activePlaylist;
+
+      if (active != null && dynamicPlaylistsController.hasDynamicPlaylist(active)) {
+        if (!_isCreatingDynamicPlaylist && !_isEditingDynamicPlaylist) {
+          _selectedTags = {...dynamicPlaylistsController.getDynamicPlaylistByName(active).filter.tags};
+        }
+      } else {
+        _activePlaylist = null;
+        _selectedTags.retainAll(dynamicPlaylistsController.tags.map((tag) => tag.name));
+      }
+    });
+
+    await dynamicPlaylistsController.applyFilter(TagFilter(tags: Set.unmodifiable(_selectedTags), mode: _selectedMatchMode));
   }
 
   void _displaySnackBar(String text) {

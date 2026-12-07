@@ -18,4 +18,6 @@ abstract class TagRepository {
 
   Future<void> setTagTracks(String tag, Set<String> tracks);
   Future<void> addTagsToTracks(Set<String> tags, Set<String> tracks);
+
+  Stream<void> get changes;
 }

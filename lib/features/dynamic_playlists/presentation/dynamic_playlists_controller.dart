@@ -153,6 +153,26 @@ class DynamicPlaylistsController extends ChangeNotifier {
     return _runOperation(() => _dynamicPlaylistRepository.removeDynamicPlaylist(dynamicPlaylist));
   }
 
+  bool hasDynamicPlaylist(String name) => _dynamicPlaylists.any((dynamicPlaylist) => dynamicPlaylist.name == name);
+
+  Future<void> reloadTags() async {
+    final tagFilteringController = _tagFilteringController;
+    if (_isLoading || tagFilteringController == null) return;
+
+    final results = await Future.wait([
+      _tagRepository.getTags(),
+      _tagRepository.getTracksTags(),
+      _dynamicPlaylistRepository.getDynamicPlaylists(),
+    ]);
+    if (tagFilteringController != _tagFilteringController) return;
+
+    _tags = results[0] as Set<Tag>;
+    tagFilteringController.updateTracksTags(results[1] as Map<String, Set<Tag>>);
+    _dynamicPlaylists = results[2] as Set<DynamicPlaylist>;
+
+    notifyListeners();
+  }
+
   Future<bool> _runOperation(Future<void> Function() operation) async {
     _error = null;
     notifyListeners();
@@ -166,6 +186,8 @@ class DynamicPlaylistsController extends ChangeNotifier {
     }
 
     _dynamicPlaylists = await _dynamicPlaylistRepository.getDynamicPlaylists();
+    notifyListeners();
+
     return true;
   }
 

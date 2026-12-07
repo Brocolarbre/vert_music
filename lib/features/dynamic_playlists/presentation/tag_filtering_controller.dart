@@ -87,6 +87,10 @@ class TagFilteringController extends ChangeNotifier {
     await pagedTrackListController.load(matching);
   }
 
+  void updateTracksTags(Map<String, Set<Tag>> tracksTags) {
+    _tracksTags = _freeze(tracksTags);
+  }
+
   Iterable<String> _matchingPaths(TagFilter filter) {
     return _allTrackPaths.where((path) {
       final tags = _tracksTags[path] ?? <Tag>{};
