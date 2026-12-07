@@ -1,12 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
-import 'dart:typed_data';
 
 import 'package:audio_metadata_reader/audio_metadata_reader.dart';
 import 'package:crypto/crypto.dart';
 import 'package:image/image.dart' as img;
-import 'package:vert_music/core/utils/file_writer.dart';
 import 'package:path/path.dart' as p;
 import 'package:vert_music/core/utils/worker_pool.dart';
 
