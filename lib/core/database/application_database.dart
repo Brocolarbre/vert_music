@@ -1,7 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 
 abstract final class ApplicationDatabase {
-  static const int _version = 4;
+  static const int _version = 5;
 
   static Future<Database> open(String path) {
     return openDatabase(
@@ -18,6 +18,7 @@ abstract final class ApplicationDatabase {
     if (oldVersion < 2) await _createVersion2(database);
     if (oldVersion < 3) await _createVersion3(database);
     if (oldVersion < 4) await _createVersion4(database);
+    if (oldVersion < 5) await _createVersion5(database);
   }
 
   static Future<void> _createVersion1(Database database) async {
@@ -126,5 +127,10 @@ abstract final class ApplicationDatabase {
 
     await database.execute('CREATE INDEX idx_directories_parent ON directories(parent_id)');
     await database.execute('CREATE INDEX idx_tracks_directory ON tracks(directory_id)');
+  }
+
+  static Future<void> _createVersion5(Database database) async {
+    await database.execute('CREATE INDEX idx_playlist_tracks_track ON playlist_tracks(track_id)');
+    await database.execute('CREATE INDEX idx_dynamic_playlist_tags_tag ON dynamic_playlist_tags(tag_id)');
   }
 }

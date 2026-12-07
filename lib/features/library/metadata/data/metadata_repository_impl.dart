@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:sqflite/sqflite.dart';
+import 'package:vert_music/core/utils/worker_pool.dart';
 import 'package:vert_music/features/library/metadata/data/artwork_cache_data_source.dart';
 import 'package:vert_music/features/library/metadata/data/metadata_cache_data_source.dart';
 import 'package:vert_music/features/library/metadata/data/metadata_data_source.dart';
@@ -17,7 +18,7 @@ class MetadataRepositoryImpl implements MetadataRepository {
 
   final String artworkCacheDirectory;
 
-  final MetadataDataSource _dataSource = MetadataDataSource();
+  final MetadataDataSource _dataSource;
   final MetadataCacheDataSource _persistentDataSource;
   final ArtworkCacheDataSource _artworkPersistentDataSource = ArtworkCacheDataSource();
   final Cache<String, Metadata> _cache = Cache();
@@ -26,8 +27,11 @@ class MetadataRepositoryImpl implements MetadataRepository {
 
   MetadataRepositoryImpl({
     required Database database,
+    required WorkerPool workerPool,
     required this.artworkCacheDirectory,
-  }) : _persistentDataSource = MetadataCacheDataSource(database);
+  })
+    : _dataSource = MetadataDataSource(workerPool),
+      _persistentDataSource = MetadataCacheDataSource(database);
 
   @override
   Future<Map<String, Metadata>> getMetadataFor(Iterable<String> tracks) async {
