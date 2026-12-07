@@ -24,6 +24,7 @@ import 'package:vert_music/core/theme/dimensions.dart';
 import 'package:vert_music/core/utils/color_converter.dart';
 import 'package:vert_music/localization/localization.g.dart';
 import 'package:provider/provider.dart';
+import 'package:vert_music/shared/widgets/tab_pop_scope.dart';
 
 class PlaylistsPage extends StatelessWidget {
   const PlaylistsPage({super.key});
@@ -76,125 +77,132 @@ class _PlaylistsPageViewState extends State<_PlaylistsPageView> with AutomaticKe
     final t = Translations.of(context);
     final playlistsController = context.watch<PlaylistsController>();
 
-    return SafeArea(
-      child: !_isCreatingPlaylist && !_isEditingPlaylist
-        ? CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  if (_selectedPlaylists.isNotEmpty) ...[
-                    if (_selectedPlaylists.length == 1)
+    final hasModeToCancel = _selectedPlaylists.isNotEmpty || _isCreatingPlaylist | _isEditingPlaylist;
+
+    return TabPopScope(
+      tabIndex: 2,
+      canPop: !hasModeToCancel,
+      onBack: _cancelMode,
+      child: SafeArea(
+        child: !_isCreatingPlaylist && !_isEditingPlaylist
+          ? CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    if (_selectedPlaylists.isNotEmpty) ...[
+                      if (_selectedPlaylists.length == 1)
+                        IconButton(
+                          onPressed: () {
+                            setState(() {
+                              _isEditingPlaylist = true;
+                              _selectedTracks.clear();
+                              _selectedTracks.addAll(playlistsController.getPlaylistByName(_selectedPlaylists.first).tracks);
+                            });
+                          },
+                          icon: const Icon(Icons.edit_note),
+                        ),
                       IconButton(
-                        onPressed: () {
-                          setState(() {
-                            _isEditingPlaylist = true;
-                            _selectedTracks.clear();
-                            _selectedTracks.addAll(playlistsController.getPlaylistByName(_selectedPlaylists.first).tracks);
-                          });
-                        },
-                        icon: const Icon(Icons.edit_note),
+                        onPressed: _removePlaylists,
+                        icon: const Icon(Icons.delete),
                       ),
+                    ],
                     IconButton(
-                      onPressed: _removePlaylists,
-                      icon: const Icon(Icons.delete),
+                      onPressed: () {
+                        setState(() => _isCreatingPlaylist = true);
+                      },
+                      icon: const Icon(Icons.add),
                     ),
                   ],
-                  IconButton(
-                    onPressed: () {
-                      setState(() => _isCreatingPlaylist = true);
-                    },
-                    icon: const Icon(Icons.add),
-                  ),
-                ],
-              ),
-            ),
-            if (playlistsController.isLoading)
-              const SliverFillRemaining(
-                hasScrollBody: false,
-                child: Center(
-                  child: CircularProgressIndicator(),
                 ),
-              )
-            else if (playlistsController.error != null)
-              SliverFillRemaining(
-                hasScrollBody: false,
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(ApplicationDimensions.spacingMedium),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(t.playlistsLoadError),
-                        const SizedBox(height: ApplicationDimensions.spacingSmall),
-                        FilledButton(
-                          onPressed: playlistsController.loadPlaylists,
-                          child: Text(t.retry),
-                        ),
-                      ],
+              ),
+              if (playlistsController.isLoading)
+                const SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(
+                    child: CircularProgressIndicator(),
+                  ),
+                )
+              else if (playlistsController.error != null)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(ApplicationDimensions.spacingMedium),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(t.playlistsLoadError),
+                          const SizedBox(height: ApplicationDimensions.spacingSmall),
+                          FilledButton(
+                            onPressed: playlistsController.loadPlaylists,
+                            child: Text(t.retry),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              )
-            else if (playlistsController.playlists.isEmpty)
-              SliverFillRemaining(
-                hasScrollBody: false,
-                child: Center(
-                  child: Text(t.playlistsEmpty),
-                ),
-              )
-            else
-              SliverPadding(
-                padding: const EdgeInsets.all(ApplicationDimensions.spacingExtraSmall),
-                sliver: CollectionSection<Playlist>(
-                  collections: playlistsController.playlists.toList(),
-                  getName: (playlist) => playlist.name,
-                  getElementCount: (playlist) => playlist.tracks.length,
-                  buildItem: (playlist) => CollectionItemData(
-                    title: playlist.name,
-                    subtitle: t.trackCount(n: playlist.tracks.length),
-                    icon: Icons.format_list_bulleted,
-                    onTap: () => _openPlaylist(playlist),
-                    onLongPress: () => _togglePlaylistSelection(playlist.name),
-                    selected: _selectedPlaylists.contains(playlist.name),
+                )
+              else if (playlistsController.playlists.isEmpty)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(
+                    child: Text(t.playlistsEmpty),
                   ),
-                  collectionTypeName: t.playlists,
-                  initialItemsPerRow: itemsPerRow,
-                  viewType: CollectionViewType.grid,
+                )
+              else
+                SliverPadding(
+                  padding: const EdgeInsets.all(ApplicationDimensions.spacingExtraSmall),
+                  sliver: CollectionSection<Playlist>(
+                    collections: playlistsController.playlists.toList(),
+                    getName: (playlist) => playlist.name,
+                    getElementCount: (playlist) => playlist.tracks.length,
+                    buildItem: (playlist) => CollectionItemData(
+                      title: playlist.name,
+                      subtitle: t.trackCount(n: playlist.tracks.length),
+                      icon: Icons.format_list_bulleted,
+                      onTap: () => _openPlaylist(playlist),
+                      onLongPress: () => _togglePlaylistSelection(playlist.name),
+                      selected: _selectedPlaylists.contains(playlist.name),
+                    ),
+                    collectionTypeName: t.playlists,
+                    initialItemsPerRow: itemsPerRow,
+                    viewType: CollectionViewType.grid,
+                  ),
                 ),
-              ),
-          ],
-        )
-        : Column(
-            children: [
-              LabelEditor(
-                onConfirm: _savePlaylist,
-                onCancel: () {
-                  setState(() {
-                    _isCreatingPlaylist = false;
-                    _isEditingPlaylist = false;
-                    _selectedTracks.clear();
-                  });
-                },
-                name: _isEditingPlaylist ? _selectedPlaylists.first : null,
-                color: _isEditingPlaylist ? ColorConverter.hexadecimalToColor(playlistsController.getPlaylistByName(_selectedPlaylists.first).color) : null,
-                hint: t.playlistNameHint,
-              ),
-              Expanded(
-                child: TrackSelector(
-                  path: context.read<MusicDirectoryProvider>().getMusicDirectory(),
-                  initiallySelectedTracks: _selectedTracks,
-                  onToggle: (track) {
-                    if (!_selectedTracks.remove(track)) {
-                      _selectedTracks.add(track);
-                    }
-                  },
-                  browserMode: BrowserMode.tracks,
-                ),
-              ),
             ],
-          ),
+          )
+          : Column(
+              children: [
+                LabelEditor(
+                  onConfirm: _savePlaylist,
+                  onCancel: () {
+                    setState(() {
+                      _isCreatingPlaylist = false;
+                      _isEditingPlaylist = false;
+                      _selectedTracks.clear();
+                    });
+                  },
+                  name: _isEditingPlaylist ? _selectedPlaylists.first : null,
+                  color: _isEditingPlaylist ? ColorConverter.hexadecimalToColor(playlistsController.getPlaylistByName(_selectedPlaylists.first).color) : null,
+                  hint: t.playlistNameHint,
+                ),
+                Expanded(
+                  child: TrackSelector(
+                    path: context.read<MusicDirectoryProvider>().getMusicDirectory(),
+                    initiallySelectedTracks: _selectedTracks,
+                    onToggle: (track) {
+                      if (!_selectedTracks.remove(track)) {
+                        _selectedTracks.add(track);
+                      }
+                    },
+                    browserMode: BrowserMode.tracks,
+                  ),
+                ),
+              ],
+            ),
+      ),
     );
   }
 
@@ -280,6 +288,18 @@ class _PlaylistsPageViewState extends State<_PlaylistsPageView> with AutomaticKe
     setState(() {
       if (!_selectedPlaylists.remove(playlist)) {
         _selectedPlaylists.add(playlist);
+      }
+    });
+  }
+
+  void _cancelMode() {
+    setState(() {
+      if (_isCreatingPlaylist || _isEditingPlaylist) {
+        _isCreatingPlaylist = false;
+        _isEditingPlaylist = false;
+        _selectedTracks.clear();
+      } else {
+        _selectedPlaylists.clear();
       }
     });
   }

@@ -24,6 +24,7 @@ import 'package:vert_music/core/theme/dimensions.dart';
 import 'package:vert_music/localization/localization.g.dart';
 import 'package:path/path.dart' as p;
 import 'package:provider/provider.dart';
+import 'package:vert_music/shared/widgets/tab_pop_scope.dart';
 
 class Browser extends StatelessWidget {
   final String path;
@@ -36,6 +37,8 @@ class Browser extends StatelessWidget {
   final Function(Track track, TrackList tracks)? onTrackTap;
   final ValueChanged<String>? onSelectionChanged;
 
+  final int? tabIndex;
+
   const Browser({
     super.key,
     required this.path,
@@ -45,6 +48,7 @@ class Browser extends StatelessWidget {
     this.selectedTrackPaths = const {},
     this.onTrackTap,
     this.onSelectionChanged,
+    this.tabIndex,
   });
 
   @override
@@ -67,6 +71,7 @@ class Browser extends StatelessWidget {
         selectedTrackPaths: selectedTrackPaths,
         onTrackTap: onTrackTap,
         onSelectionChanged: onSelectionChanged,
+        tabIndex: tabIndex,
       ),
     );
   }
@@ -82,6 +87,8 @@ class _BrowserView extends StatefulWidget {
   final Set<String> selectedTrackPaths;
   final ValueChanged<String>? onSelectionChanged;
 
+  final int? tabIndex;
+
   const _BrowserView({
     required this.mode,
     required this.collectionListItemType,
@@ -89,6 +96,7 @@ class _BrowserView extends StatefulWidget {
     required this.isSelectionEnabled,
     required this.selectedTrackPaths,
     required this.onSelectionChanged,
+    required this.tabIndex,
   });
 
   @override
@@ -136,15 +144,10 @@ class _BrowserViewState extends State<_BrowserView> {
       );
     }
 
-    return PopScope(
+    return TabPopScope(
+      tabIndex: widget.tabIndex,
       canPop: !browserController.canGoBack,
-      onPopInvokedWithResult: (didPop, _) {
-        if (didPop) {
-          return;
-        }
-
-        browserController.goBack();
-      },
+      onBack: browserController.goBack,
       child: RefreshIndicator(
         onRefresh: browserController.synchronizeLibrary,
         child: CustomScrollView(

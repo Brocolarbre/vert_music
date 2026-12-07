@@ -29,6 +29,7 @@ class _FoldersPageState extends State<FoldersPage> with AutomaticKeepAliveClient
         mode: BrowserMode.folders,
         onTrackTap: (track, tracks) async => await context.openTrackPlayer(tracks, initialTrackPath: track.path),
         collectionListItemType: collectionListItemType,
+        tabIndex: 0,
       ),
     );
   }

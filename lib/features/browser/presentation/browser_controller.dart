@@ -99,6 +99,7 @@ class BrowserController extends ChangeNotifier {
 
     if (opened && previousPath != null && previousPath != path) {
       _history.add(previousPath);
+      notifyListeners();
     }
   }
 
@@ -110,6 +111,7 @@ class BrowserController extends ChangeNotifier {
     
     if (!opened && !_disposed) {
       _history.add(previousPath);
+      notifyListeners();
     }
   }
 

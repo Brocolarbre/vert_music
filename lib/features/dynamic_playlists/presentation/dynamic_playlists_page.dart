@@ -18,6 +18,7 @@ import 'package:vert_music/features/dynamic_playlists/presentation/dynamic_playl
 import 'package:vert_music/features/player/presentation/overlay/player_context_extension.dart';
 import 'package:vert_music/features/tags/domain/tag_repository.dart';
 import 'package:vert_music/shared/widgets/label_editor.dart';
+import 'package:vert_music/shared/widgets/tab_pop_scope.dart';
 import 'package:vert_music/shared/widgets/tag_selection_view.dart';
 import 'package:vert_music/core/theme/dimensions.dart';
 import 'package:vert_music/core/utils/color_converter.dart';
@@ -91,249 +92,242 @@ class _DynamicPlaylistsPageViewState extends State<_DynamicPlaylistsPageView> wi
     final dynamicPlaylistsController = context.watch<DynamicPlaylistsController>();
     final t = Translations.of(context);
 
-    return SafeArea(
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final availableHeight = constraints.maxHeight;
-
-          const splitterHeight = 20.0;
-          final maxFilterHeight = (availableHeight - _minTrackListHeight - splitterHeight).clamp(_minFilterHeight, double.infinity);
-
-          final filterHeight = _filterPanelHeight.clamp(_minFilterHeight, maxFilterHeight);
-
-          return Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: ApplicationDimensions.spacingSmall,
-                  vertical: ApplicationDimensions.spacingExtraSmall,
-                ),
-                child: Row(
-                  children: [
-                    if (!_isCreatingDynamicPlaylist && !_isEditingDynamicPlaylist) ...[
-                      Expanded(
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: DropdownButton<String>(
-                                borderRadius: BorderRadius.circular(
-                                  ApplicationDimensions.radiusMedium,
+    return TabPopScope(
+      tabIndex: 3,
+      canPop: !_isCreatingDynamicPlaylist && !_isEditingDynamicPlaylist,
+      onBack: _cancelEditor,
+      child: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final availableHeight = constraints.maxHeight;
+      
+            const splitterHeight = 20.0;
+            final maxFilterHeight = (availableHeight - _minTrackListHeight - splitterHeight).clamp(_minFilterHeight, double.infinity);
+      
+            final filterHeight = _filterPanelHeight.clamp(_minFilterHeight, maxFilterHeight);
+      
+            return Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: ApplicationDimensions.spacingSmall,
+                    vertical: ApplicationDimensions.spacingExtraSmall,
+                  ),
+                  child: Row(
+                    children: [
+                      if (!_isCreatingDynamicPlaylist && !_isEditingDynamicPlaylist) ...[
+                        Expanded(
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: DropdownButton<String>(
+                                  borderRadius: BorderRadius.circular(
+                                    ApplicationDimensions.radiusMedium,
+                                  ),
+                                  isExpanded: true,
+                                  hint: Text(t.select),
+                                  value: _activePlaylist,
+                                  items: dynamicPlaylistsController.dynamicPlaylists.map((dynamicPlaylist) {
+                                    return DropdownMenuItem<String>(
+                                      value: dynamicPlaylist.name,
+                                      child: Row(
+                                        children: [
+                                          Container(
+                                            width: ApplicationDimensions.iconExtraSmall,
+                                            height: ApplicationDimensions.iconExtraSmall,
+                                            decoration: BoxDecoration(
+                                              color: ColorConverter.hexadecimalToColor(dynamicPlaylist.color),
+                                              borderRadius: BorderRadius.circular(ApplicationDimensions.radiusExtraSmall),
+                                            ),
+                                          ),
+                                          const SizedBox(width: ApplicationDimensions.spacingSmall),
+                                          Expanded(
+                                            child: Text(
+                                              dynamicPlaylist.name,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                  }).toList(),
+                                  onChanged: dynamicPlaylistsController.isLoading
+                                      ? null
+                                      : (dynamicPlaylistName) {
+                                          if (dynamicPlaylistName == null) return;
+      
+                                          final dynamicPlaylist = dynamicPlaylistsController.getDynamicPlaylistByName(dynamicPlaylistName);
+      
+                                          setState(() {
+                                            _selectedTags = Set.from(dynamicPlaylist.filter.tags);
+                                            _selectedMatchMode = dynamicPlaylist.filter.mode;
+                                            _activePlaylist = dynamicPlaylistName;
+                                          });
+      
+                                          dynamicPlaylistsController.applyFilter(TagFilter(tags: Set<String>.unmodifiable(_selectedTags), mode: _selectedMatchMode));
+                                        },
                                 ),
-                                isExpanded: true,
-                                hint: Text(t.select),
-                                value: _activePlaylist,
-                                items: dynamicPlaylistsController.dynamicPlaylists.map((dynamicPlaylist) {
-                                  return DropdownMenuItem<String>(
-                                    value: dynamicPlaylist.name,
-                                    child: Row(
-                                      children: [
-                                        Container(
-                                          width: ApplicationDimensions.iconExtraSmall,
-                                          height: ApplicationDimensions.iconExtraSmall,
-                                          decoration: BoxDecoration(
-                                            color: ColorConverter.hexadecimalToColor(dynamicPlaylist.color),
-                                            borderRadius: BorderRadius.circular(ApplicationDimensions.radiusExtraSmall),
-                                          ),
-                                        ),
-                                        const SizedBox(width: ApplicationDimensions.spacingSmall),
-                                        Expanded(
-                                          child: Text(
-                                            dynamicPlaylist.name,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  );
-                                }).toList(),
-                                onChanged: dynamicPlaylistsController.isLoading
-                                    ? null
-                                    : (dynamicPlaylistName) {
-                                        if (dynamicPlaylistName == null) return;
-
-                                        final dynamicPlaylist = dynamicPlaylistsController.getDynamicPlaylistByName(dynamicPlaylistName);
-
-                                        setState(() {
-                                          _selectedTags = Set.from(dynamicPlaylist.filter.tags);
-                                          _selectedMatchMode = dynamicPlaylist.filter.mode;
-                                          _activePlaylist = dynamicPlaylistName;
-                                        });
-
-                                        dynamicPlaylistsController.applyFilter(TagFilter(tags: Set<String>.unmodifiable(_selectedTags), mode: _selectedMatchMode));
-                                      },
                               ),
-                            ),
-                            if (_activePlaylist != null) ...[
-                              IconButton(
-                                visualDensity: VisualDensity.compact,
-                                onPressed: _removeDynamicPlaylist,
-                                icon: const Icon(Icons.delete),
-                              ),
-                              IconButton(
-                                visualDensity: VisualDensity.compact,
-                                onPressed: () {
+                              if (_activePlaylist != null) ...[
+                                IconButton(
+                                  visualDensity: VisualDensity.compact,
+                                  onPressed: _removeDynamicPlaylist,
+                                  icon: const Icon(Icons.delete),
+                                ),
+                                IconButton(
+                                  visualDensity: VisualDensity.compact,
+                                  onPressed: () {
+                                    setState(() {
+                                      _isEditingDynamicPlaylist = true;
+                                    });
+                                  },
+                                  icon: const Icon(Icons.edit),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        FilledButton(
+                          onPressed: dynamicPlaylistsController.isLoading
+                              ? null
+                              : () {
                                   setState(() {
-                                    _isEditingDynamicPlaylist = true;
+                                    _isCreatingDynamicPlaylist = true;
                                   });
                                 },
-                                icon: const Icon(Icons.edit),
-                              ),
-                            ],
-                          ],
+                          child: Text('+'),
                         ),
-                      ),
-                      FilledButton(
-                        onPressed: dynamicPlaylistsController.isLoading
-                            ? null
-                            : () {
-                                setState(() {
-                                  _isCreatingDynamicPlaylist = true;
-                                });
-                              },
-                        child: Text('+'),
-                      ),
-                    ] else
+                      ] else
+                        Expanded(
+                          child: LabelEditor(
+                            onConfirm: _saveDynamicPlaylist,
+                            onCancel: _cancelEditor,
+                            name: _isEditingDynamicPlaylist ? _activePlaylist! : null,
+                            color: _isEditingDynamicPlaylist ? ColorConverter.hexadecimalToColor(dynamicPlaylistsController.getDynamicPlaylistByName(_activePlaylist!).color) : null,
+                            hint: t.dynamicPlaylistName,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: ApplicationDimensions.spacingSmall),
+                  child: Row(
+                    children: [
                       Expanded(
-                        child: LabelEditor(
-                          onConfirm: _saveDynamicPlaylist,
-                          onCancel: () {
-                            setState(() {
-                              if (_isEditingDynamicPlaylist) {
-                                final dynamicPlaylist = dynamicPlaylistsController.getDynamicPlaylistByName(_activePlaylist!);
-
-                                _selectedTags = Set.from(dynamicPlaylist.filter.tags);
-                                _selectedMatchMode = dynamicPlaylist.filter.mode;
-                              }
-
-                              _isCreatingDynamicPlaylist = false;
-                              _isEditingDynamicPlaylist = false;
-                            });
-                          },
-                          name: _isEditingDynamicPlaylist ? _activePlaylist! : null,
-                          color: _isEditingDynamicPlaylist ? ColorConverter.hexadecimalToColor(dynamicPlaylistsController.getDynamicPlaylistByName(_activePlaylist!).color) : null,
-                          hint: t.dynamicPlaylistName,
+                        child: SegmentedButton<TagMatchMode>(
+                          segments: [
+                            ButtonSegment(
+                              value: TagMatchMode.all,
+                              label: Text(t.allTags),
+                              icon: Icon(Icons.filter_list),
+                            ),
+                            ButtonSegment(
+                              value: TagMatchMode.any,
+                              label: Text(t.anyTag),
+                              icon: Icon(Icons.filter_alt),
+                            ),
+                          ],
+                          selected: {_selectedMatchMode},
+                          onSelectionChanged: dynamicPlaylistsController.isLoading
+                              ? null
+                              : (selection) {
+                                  setState(() {
+                                    _selectedMatchMode = selection.first;
+      
+                                    if (!_isEditingDynamicPlaylist) {
+                                      _activePlaylist = null;
+                                    }
+                                  });
+      
+                                  dynamicPlaylistsController.applyFilter(TagFilter(tags: Set<String>.unmodifiable(_selectedTags), mode: _selectedMatchMode));
+                                },
                         ),
                       ),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: ApplicationDimensions.spacingSmall),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: SegmentedButton<TagMatchMode>(
-                        segments: [
-                          ButtonSegment(
-                            value: TagMatchMode.all,
-                            label: Text(t.allTags),
-                            icon: Icon(Icons.filter_list),
-                          ),
-                          ButtonSegment(
-                            value: TagMatchMode.any,
-                            label: Text(t.anyTag),
-                            icon: Icon(Icons.filter_alt),
-                          ),
-                        ],
-                        selected: {_selectedMatchMode},
-                        onSelectionChanged: dynamicPlaylistsController.isLoading
-                            ? null
-                            : (selection) {
-                                setState(() {
-                                  _selectedMatchMode = selection.first;
-
-                                  if (!_isEditingDynamicPlaylist) {
-                                    _activePlaylist = null;
-                                  }
-                                });
-
-                                dynamicPlaylistsController.applyFilter(TagFilter(tags: Set<String>.unmodifiable(_selectedTags), mode: _selectedMatchMode));
-                              },
+                      TextButton.icon(
+                        onPressed: dynamicPlaylistsController.isLoading || (_selectedTags.isEmpty && _selectedMatchMode == TagMatchMode.all) ? null : _clearFilters,
+                        icon: const Icon(Icons.clear),
+                        label: Text(t.clear),
                       ),
-                    ),
-                    TextButton.icon(
-                      onPressed: dynamicPlaylistsController.isLoading || (_selectedTags.isEmpty && _selectedMatchMode == TagMatchMode.all) ? null : _clearFilters,
-                      icon: const Icon(Icons.clear),
-                      label: Text(t.clear),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              SizedBox(
-                height: filterHeight,
-                child: dynamicPlaylistsController.isLoading
-                    ? const Center(child: CircularProgressIndicator())
-                    : dynamicPlaylistsController.error != null
-                    ? const SizedBox.shrink()
-                    : TagSelectionView(
-                        tags: dynamicPlaylistsController.tags,
-                        selectedTags: _selectedTags,
-                        onToggle: _toggleTag,
-                      ),
-              ),
-              GestureDetector(
-                behavior: HitTestBehavior.translucent,
-                onVerticalDragUpdate: (details) {
-                  setState(() {
-                    _filterPanelHeight = (filterHeight + details.delta.dy).clamp(_minFilterHeight, maxFilterHeight);
-                  });
-                },
-                child: SizedBox(
-                  width: double.infinity,
-                  height: splitterHeight,
-                  child: Center(
-                    child: Container(
-                      width: 45.0,
-                      height: 6.0,
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.primary,
-                        borderRadius: BorderRadius.circular(ApplicationDimensions.radiusSmall),
+                SizedBox(
+                  height: filterHeight,
+                  child: dynamicPlaylistsController.isLoading
+                      ? const Center(child: CircularProgressIndicator())
+                      : dynamicPlaylistsController.error != null
+                      ? const SizedBox.shrink()
+                      : TagSelectionView(
+                          tags: dynamicPlaylistsController.tags,
+                          selectedTags: _selectedTags,
+                          onToggle: _toggleTag,
+                        ),
+                ),
+                GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onVerticalDragUpdate: (details) {
+                    setState(() {
+                      _filterPanelHeight = (filterHeight + details.delta.dy).clamp(_minFilterHeight, maxFilterHeight);
+                    });
+                  },
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: splitterHeight,
+                    child: Center(
+                      child: Container(
+                        width: 45.0,
+                        height: 6.0,
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.primary,
+                          borderRadius: BorderRadius.circular(ApplicationDimensions.radiusSmall),
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              Expanded(
-                child: dynamicPlaylistsController.isLoading
-                    ? const Center(child: CircularProgressIndicator())
-                    : dynamicPlaylistsController.error != null
-                    ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(ApplicationDimensions.spacingMedium),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(t.tracksLoadError),
-                              const SizedBox(height: ApplicationDimensions.spacingSmall),
-                              FilledButton(
-                                onPressed: dynamicPlaylistsController.load,
-                                child: Text(t.retry),
-                              ),
-                            ],
+                Expanded(
+                  child: dynamicPlaylistsController.isLoading
+                      ? const Center(child: CircularProgressIndicator())
+                      : dynamicPlaylistsController.error != null
+                      ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(ApplicationDimensions.spacingMedium),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(t.tracksLoadError),
+                                const SizedBox(height: ApplicationDimensions.spacingSmall),
+                                FilledButton(
+                                  onPressed: dynamicPlaylistsController.load,
+                                  child: Text(t.retry),
+                                ),
+                              ],
+                            ),
                           ),
+                        )
+                      : dynamicPlaylistsController.tagFilteringController == null
+                      ? const SizedBox.shrink()
+                      : PagedTrackListView(
+                          controller: dynamicPlaylistsController.tagFilteringController!.pagedTrackListController,
+                          builder: (context) {
+                            return TrackListSection(
+                              trackPaths: dynamicPlaylistsController.matchingPaths.toSet(),
+                              tracks: dynamicPlaylistsController.tracks,
+                              sorting: dynamicPlaylistsController.sorting,
+                              onSortingChanged: dynamicPlaylistsController.setSorting,
+                              onTrackTap: (track, tracks) async => await context.openTrackPlayer(tracks, initialTrackPath: track.path),
+                            );
+                          },
+                          emptyMessage: t.tagFilterEmptyResult,
+                          retryButtonText: t.retry,
                         ),
-                      )
-                    : dynamicPlaylistsController.tagFilteringController == null
-                    ? const SizedBox.shrink()
-                    : PagedTrackListView(
-                        controller: dynamicPlaylistsController.tagFilteringController!.pagedTrackListController,
-                        builder: (context) {
-                          return TrackListSection(
-                            trackPaths: dynamicPlaylistsController.matchingPaths.toSet(),
-                            tracks: dynamicPlaylistsController.tracks,
-                            sorting: dynamicPlaylistsController.sorting,
-                            onSortingChanged: dynamicPlaylistsController.setSorting,
-                            onTrackTap: (track, tracks) async => await context.openTrackPlayer(tracks, initialTrackPath: track.path),
-                          );
-                        },
-                        emptyMessage: t.tagFilterEmptyResult,
-                        retryButtonText: t.retry,
-                      ),
-              ),
-            ],
-          );
-        },
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -415,6 +409,20 @@ class _DynamicPlaylistsPageViewState extends State<_DynamicPlaylistsPageView> wi
     });
     
     return true;
+  }
+
+  void _cancelEditor() {
+    setState(() {
+      if (_isEditingDynamicPlaylist) {
+        final dynamicPlaylist = context.read<DynamicPlaylistsController>().getDynamicPlaylistByName(_activePlaylist!);
+
+        _selectedTags = Set.from(dynamicPlaylist.filter.tags);
+        _selectedMatchMode = dynamicPlaylist.filter.mode;
+      }
+
+      _isCreatingDynamicPlaylist = false;
+      _isEditingDynamicPlaylist = false;
+    });
   }
 
   void _displaySnackBar(String text) {

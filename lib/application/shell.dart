@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:vert_music/application/home_page.dart';
 import 'package:vert_music/features/library/library/domain/library_repository.dart';
+import 'package:vert_music/features/player/presentation/controllers/player_overlay_controller.dart';
 import 'package:vert_music/features/player/presentation/overlay/player_overlay.dart';
 
 class Shell extends StatefulWidget {
@@ -16,6 +18,7 @@ class Shell extends StatefulWidget {
 class _ShellState extends State<Shell> with WidgetsBindingObserver {
   static const Duration _minimumInterval = Duration(seconds: 30);
 
+  final _navigatorKey = GlobalKey<NavigatorState>();
   DateTime? _lastSynchronization;
 
   @override
@@ -52,19 +55,32 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Stack(
-        children: [
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) => _onBack(),
+      child: Scaffold(
+        body: Stack(
+          children: [
             Navigator(
-            onGenerateRoute: (_) {
-              return MaterialPageRoute(
-                builder: (_) => const HomePage(),
-              );
-            },
-          ),
-          const PlayerOverlay(),
-        ],
+              key: _navigatorKey,
+              onGenerateRoute: (_) => MaterialPageRoute(builder: (_) => const HomePage()),
+            ),
+            const PlayerOverlay(),
+          ],
+        ),
       ),
     );
+  }
+
+  Future<void> _onBack() async {
+    final overlay = context.read<PlayerOverlayController>();
+
+    if (overlay.isExpanded) {
+      overlay.collapse();
+      return;
+    }
+
+    final handled = await _navigatorKey.currentState?.maybePop() ?? false;
+    if (!handled) SystemNavigator.pop();
   }
 }
