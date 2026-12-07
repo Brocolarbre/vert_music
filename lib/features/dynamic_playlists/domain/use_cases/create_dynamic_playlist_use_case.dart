@@ -14,10 +14,6 @@ class CreateDynamicPlaylistUseCase {
       throw const DynamicPlaylistNameEmpty();
     }
 
-    if (dynamicPlaylist.filter.tags.isEmpty) {
-      throw const DynamicPlaylistFilterEmpty();
-    }
-
     final dynamicPlaylists = await repository.getDynamicPlaylists();
 
     if (dynamicPlaylists.any((item) => item.name == trimmedName)) {

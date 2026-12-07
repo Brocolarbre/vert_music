@@ -5,7 +5,3 @@ class DynamicPlaylistNameEmpty implements Exception {
 class DynamicPlaylistNameTaken implements Exception {
   const DynamicPlaylistNameTaken();
 }
-
-class DynamicPlaylistFilterEmpty implements Exception {
-  const DynamicPlaylistFilterEmpty();
-}

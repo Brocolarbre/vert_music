@@ -202,9 +202,6 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// en: 'A dynamic playlist with this name already exists.'
 	String get dynamicPlaylistNameTakenError => 'A dynamic playlist with this name already exists.';
 
-	/// en: 'A dynamic playlist filter must contain at least one tag.'
-	String get dynamicPlaylistFilterEmptyError => 'A dynamic playlist filter must contain at least one tag.';
-
 	/// en: 'Edit tags'
 	String get editTags => 'Edit tags';
 
@@ -329,7 +326,6 @@ extension on Translations {
 			'dynamicPlaylistRemoved' => ({required Object name}) => 'Dynamic playlist \'${name}\' removed',
 			'dynamicPlaylistNameEmptyError' => 'A dynamic playlist name cannot be empty.',
 			'dynamicPlaylistNameTakenError' => 'A dynamic playlist with this name already exists.',
-			'dynamicPlaylistFilterEmptyError' => 'A dynamic playlist filter must contain at least one tag.',
 			'editTags' => 'Edit tags',
 			'editTrackTags' => 'Edit track tags',
 			'tagsLoadError' => 'Couldn\'t load tags',

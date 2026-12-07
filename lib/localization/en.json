@@ -63,7 +63,6 @@
     "dynamicPlaylistRemoved": "Dynamic playlist '$name' removed",
     "dynamicPlaylistNameEmptyError": "A dynamic playlist name cannot be empty.",
     "dynamicPlaylistNameTakenError": "A dynamic playlist with this name already exists.",
-    "dynamicPlaylistFilterEmptyError": "A dynamic playlist filter must contain at least one tag.",
 
     "editTags": "Edit tags",
     "editTrackTags": "Edit track tags",

@@ -95,7 +95,6 @@ class TranslationsFr extends Translations with BaseTranslations<AppLocale, Trans
 	@override String dynamicPlaylistRemoved({required Object name}) => 'Liste de lecture dynamique \'${name}\' supprimée';
 	@override String get dynamicPlaylistNameEmptyError => 'Le nom d\'une liste de lecture dynamique ne peut pas être vide.';
 	@override String get dynamicPlaylistNameTakenError => 'Une liste de lecture dynamique avec ce nom existe déjà.';
-	@override String get dynamicPlaylistFilterEmptyError => 'Le filtre d\'une liste de lecture dynamique playlist filter doit contenir au moins une étiquette.';
 	@override String get editTags => 'Modifier les étiquettes';
 	@override String get editTrackTags => 'Modifier les étiquettes de la piste';
 	@override String get tagsLoadError => 'Impossible de charger les étiquettes';
@@ -179,7 +178,6 @@ extension on TranslationsFr {
 			'dynamicPlaylistRemoved' => ({required Object name}) => 'Liste de lecture dynamique \'${name}\' supprimée',
 			'dynamicPlaylistNameEmptyError' => 'Le nom d\'une liste de lecture dynamique ne peut pas être vide.',
 			'dynamicPlaylistNameTakenError' => 'Une liste de lecture dynamique avec ce nom existe déjà.',
-			'dynamicPlaylistFilterEmptyError' => 'Le filtre d\'une liste de lecture dynamique playlist filter doit contenir au moins une étiquette.',
 			'editTags' => 'Modifier les étiquettes',
 			'editTrackTags' => 'Modifier les étiquettes de la piste',
 			'tagsLoadError' => 'Impossible de charger les étiquettes',

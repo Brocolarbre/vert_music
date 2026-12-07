@@ -63,7 +63,6 @@
     "dynamicPlaylistRemoved": "Liste de lecture dynamique '$name' supprimée",
     "dynamicPlaylistNameEmptyError": "Le nom d'une liste de lecture dynamique ne peut pas être vide.",
     "dynamicPlaylistNameTakenError": "Une liste de lecture dynamique avec ce nom existe déjà.",
-    "dynamicPlaylistFilterEmptyError": "Le filtre d'une liste de lecture dynamique playlist filter doit contenir au moins une étiquette.",
 
     "editTags": "Modifier les étiquettes",
     "editTrackTags": "Modifier les étiquettes de la piste",

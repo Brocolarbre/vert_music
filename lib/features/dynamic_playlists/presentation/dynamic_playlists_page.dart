@@ -435,7 +435,6 @@ class _DynamicPlaylistsPageViewState extends State<_DynamicPlaylistsPageView> wi
     return switch (error) {
       DynamicPlaylistNameEmpty() => t.dynamicPlaylistNameEmptyError,
       DynamicPlaylistNameTaken() => t.dynamicPlaylistNameTakenError,
-      DynamicPlaylistFilterEmpty() => t.dynamicPlaylistFilterEmptyError,
       _ => t.error,
     };
   }
