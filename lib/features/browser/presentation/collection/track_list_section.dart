@@ -20,9 +20,11 @@ class TrackListSection extends StatelessWidget {
 
   final bool showSearchButton;
   final bool isSelectionEnabled;
+  final bool isReorderEnabled;
   final Set<String> selectedTrackPaths;
   
   final Function(Track track, TrackList tracks)? onTrackTap;
+  final ValueChanged<Track>? onTrackLongPress;
   final ValueChanged<String>? onSelectionChanged;
   final TrackMenuBuilder? menuBuilder;
 
@@ -38,8 +40,10 @@ class TrackListSection extends StatelessWidget {
     required this.tracks,
     this.showSearchButton = true,
     this.isSelectionEnabled = false,
+    this.isReorderEnabled = false,
     this.selectedTrackPaths = const {},
     this.onTrackTap,
+    this.onTrackLongPress,
     this.onSelectionChanged,
     this.menuBuilder,
     this.availableSortings = const [
@@ -131,8 +135,10 @@ class TrackListSection extends StatelessWidget {
           tracks: tracks,
           queuePaths: trackPaths,
           isSelectionEnabled: isSelectionEnabled,
+          isReorderEnabled: isReorderEnabled,
           selectedTrackPaths: selectedTrackPaths,
           onTrackTap: onTrackTap,
+          onTrackLongPress: onTrackLongPress,
           onSelectionChanged: onSelectionChanged,
           onReorder: onReorder,
           menuBuilder: menuBuilder,

@@ -8,6 +8,7 @@ import 'package:vert_music/core/utils/time_converter.dart';
 class TrackItem extends StatelessWidget {
   final Track track;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
   final bool isSelected;
   final VoidCallback? onSelectionToggle;
   final int? reorderIndex;
@@ -17,6 +18,7 @@ class TrackItem extends StatelessWidget {
     super.key,
     required this.track,
     required this.onTap,
+    this.onLongPress,
     this.isSelected = false,
     this.onSelectionToggle,
     this.reorderIndex,
@@ -30,8 +32,9 @@ class TrackItem extends StatelessWidget {
 
     final dragIndex = reorderIndex;
 
-    return InkWell(
+    final Widget item = InkWell(
       onTap: isSelectionMode ? onSelectionToggle : onTap,
+      onLongPress: isSelectionMode ? null : onLongPress,
       borderRadius: BorderRadius.circular(ApplicationDimensions.radiusSmall),
       child: Row(
         children: [
@@ -41,13 +44,10 @@ class TrackItem extends StatelessWidget {
               child: isSelectionMode
                 ? Checkbox(value: isSelected, onChanged: (_) => onSelectionToggle!())
                 : dragIndex != null
-                  ? ReorderableDragStartListener(
-                      index: dragIndex,
-                      child: Icon(
+                  ? Icon(
                         Icons.drag_handle,
                         size: ApplicationDimensions.iconSmall,
                         color: theme.colorScheme.onSurfaceVariant,
-                      ),
                     )
                   : Text('-'),
             ),
@@ -119,5 +119,12 @@ class TrackItem extends StatelessWidget {
         ],
       ),
     );
+
+    return dragIndex != null
+      ? ReorderableDragStartListener(
+          index: dragIndex,
+          child: item,
+        )
+      : item;
   }
 }

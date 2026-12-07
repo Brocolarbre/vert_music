@@ -9,9 +9,11 @@ class TrackListView extends StatelessWidget {
   final Iterable<String>? queuePaths;
 
   final bool isSelectionEnabled;
+  final bool isReorderEnabled;
   final Set<String> selectedTrackPaths;
 
   final Function(Track track, TrackList tracks)? onTrackTap;
+  final ValueChanged<Track>? onTrackLongPress;
   final ValueChanged<String>? onSelectionChanged;
   final TrackMenuBuilder? menuBuilder;
 
@@ -22,8 +24,10 @@ class TrackListView extends StatelessWidget {
     required this.tracks,
     this.queuePaths,
     this.isSelectionEnabled = false,
+    this.isReorderEnabled = false,
     this.selectedTrackPaths = const {},
     this.onTrackTap,
+    this.onTrackLongPress,
     this.onSelectionChanged,
     this.menuBuilder,
     this.onReorder,
@@ -33,7 +37,7 @@ class TrackListView extends StatelessWidget {
   Widget build(BuildContext context) {
     final reorder = onReorder;
 
-    if (reorder != null) {
+    if (reorder != null && isReorderEnabled) {
       return SliverReorderableList(
         itemCount: tracks.length,
         itemBuilder: (context, index) => _buildItem(context, index, reorderable: true),
@@ -60,9 +64,10 @@ class TrackListView extends StatelessWidget {
     return TrackItem(
       key: ValueKey(track.path),
       track: track,
+      onTap: () => onTrackTap?.call(track, TrackList(queuePaths ?? tracks.map((item) => item.path))),
+      onLongPress: onTrackLongPress == null ? null : () => onTrackLongPress!(track),
       isSelected: isSelectionEnabled && selectedTrackPaths.contains(track.path),
       onSelectionToggle: isSelectionEnabled ? () => onSelectionChanged?.call(track.path) : null,
-      onTap: () => onTrackTap?.call(track, TrackList(queuePaths ?? tracks.map((item) => item.path))),
       reorderIndex: reorderable ? index : null,
       menuActions: menuBuilder?.call(track) ?? const [],
     );

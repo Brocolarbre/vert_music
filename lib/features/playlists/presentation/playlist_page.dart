@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:vert_music/features/browser/domain/track_sorting.dart';
 import 'package:vert_music/features/browser/presentation/item/edit_track_tags_menu_action.dart';
 import 'package:vert_music/features/browser/presentation/pagination/paged_track_list_controller.dart';
@@ -31,6 +32,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
   late Playlist _playlist;
 
   StreamSubscription<LibraryChanges>? _librarySubscription;
+  bool _isReordering = false;
 
   @override
   void initState() {
@@ -57,33 +59,60 @@ class _PlaylistPageState extends State<PlaylistPage> {
     final pagedTrackListController = context.read<PagedTrackListController>();
     final t = Translations.of(context);
     
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(_playlist.name),
-      ),
-      body: SafeArea(
-        child: PagedTrackListView(
-          controller: pagedTrackListController,
-          emptyMessage: t.playlistEmpty,
-          retryButtonText: t.retry,
-          builder: (context) => TrackListSection(
-            trackPaths: pagedTrackListController.trackPaths.toSet(),
-            tracks: pagedTrackListController.tracks,
-            sorting: pagedTrackListController.sorting,
-            onSortingChanged: pagedTrackListController.setSorting,
-            availableSortings: TrackSorting.values,
-            onTrackTap: (track, tracks) async => await context.openTrackPlayer(tracks, initialTrackPath: track.path),
-            onReorder: pagedTrackListController.sorting == TrackSorting.custom ? _onReorder : null,
-            menuBuilder: (track) => [
-              EditTrackTagsMenuAction.build(context: context, track: track),
-              TrackMenuAction(
-                label: t.removeFromPlaylist,
-                icon: Icons.remove_circle_outline,
-                onSelected: () {
-                  _removeTrackFromPlaylist(track.path);
-                },
+    return PopScope(
+      canPop: !_isReordering,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) setState(() => _isReordering = false);
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(_playlist.name),
+          actions: [
+            if (_isReordering)
+              IconButton(
+                icon: const Icon(Icons.check),
+                onPressed: () => setState(() => _isReordering = false),
               ),
-            ],
+          ],
+        ),
+        body: SafeArea(
+          child: PagedTrackListView(
+            controller: pagedTrackListController,
+            emptyMessage: t.playlistEmpty,
+            retryButtonText: t.retry,
+            builder: (context) {
+              final isCustom = pagedTrackListController.sorting == TrackSorting.custom;
+
+              return TrackListSection(
+                trackPaths: pagedTrackListController.trackPaths.toSet(),
+                tracks: pagedTrackListController.tracks,
+                sorting: pagedTrackListController.sorting,
+                isReorderEnabled: _isReordering,
+                onSortingChanged: (sorting) {
+                  setState(() => _isReordering = false);
+                  pagedTrackListController.setSorting(sorting);
+                },
+                availableSortings: TrackSorting.values,
+                onTrackTap: (track, tracks) async => await context.openTrackPlayer(tracks, initialTrackPath: track.path),
+                onTrackLongPress: isCustom && !_isReordering
+                  ? (_) {
+                      HapticFeedback.selectionClick();
+                      setState(() => _isReordering = true);
+                    }
+                  : null,
+                onReorder: isCustom && _isReordering ? _onReorder : null,
+                menuBuilder: (track) => [
+                  EditTrackTagsMenuAction.build(context: context, track: track),
+                  TrackMenuAction(
+                    label: t.removeFromPlaylist,
+                    icon: Icons.remove_circle_outline,
+                    onSelected: () {
+                      _removeTrackFromPlaylist(track.path);
+                    },
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ),

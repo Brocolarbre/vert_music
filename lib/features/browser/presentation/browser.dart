@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:vert_music/features/browser/domain/collection_view_type.dart';
 import 'package:vert_music/features/browser/domain/track_browser_mode.dart';
+import 'package:vert_music/features/browser/domain/track_sorting.dart';
 import 'package:vert_music/features/browser/domain/track_sorting_repository.dart';
 import 'package:vert_music/features/browser/presentation/item/edit_track_tags_menu_action.dart';
 import 'package:vert_music/features/library/metadata/domain/metadata_repository.dart';
@@ -250,6 +251,7 @@ class _BrowserViewState extends State<_BrowserView> {
       trackPaths: controller.trackPaths.toSet(),
       tracks: controller.tracks,
       isSelectionEnabled: widget.isSelectionEnabled,
+      isReorderEnabled: false,
       selectedTrackPaths: widget.selectedTrackPaths,
       onTrackTap: widget.onTrackTap,
       onSelectionChanged: widget.onSelectionChanged,
@@ -258,6 +260,9 @@ class _BrowserViewState extends State<_BrowserView> {
       ],
       sorting: controller.sorting,
       onSortingChanged: controller.setSorting,
+      onReorder: controller.sorting == TrackSorting.custom
+        ? (oldIndex, newIndex) => controller.pagedTrackListController.moveTrack(oldIndex, newIndex)
+        : null,
     );
   }
 
