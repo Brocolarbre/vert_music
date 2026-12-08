@@ -98,6 +98,7 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
             child: Stack(
               children: [
                 _buildFullPlayer(),
+                _buildMiniPlayer(),
               ],
             ),
           ),
@@ -137,7 +138,6 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
                                   offset: Offset(0.0, bottomOffset),
                                   child: child!,
                                 ),
-                                _buildMiniPlayer(bottomOffset),
                                 AnimatedArtwork(
                                   progress: progress,
                                   miniRect: miniRect,
@@ -173,11 +173,11 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
     _overlayController.collapse();
   }
 
-  Widget _buildMiniPlayer(double bottomOffset) {
+  Widget _buildMiniPlayer() {
     return Positioned(
       left: 0.0,
       right: 0.0,
-      bottom: MediaQuery.viewPaddingOf(context).bottom - bottomOffset,
+      bottom: MediaQuery.viewPaddingOf(context).bottom,
       height: miniPlayerHeight,
       child: IgnorePointer(
         ignoring: _animationController.value >= 0.45,
