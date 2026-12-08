@@ -6,6 +6,7 @@ import 'package:vert_music/features/browser/presentation/item/track_menu_action.
 import 'package:vert_music/features/browser/presentation/collection/track_list_section.dart';
 import 'package:vert_music/features/library/loader/domain/track.dart';
 import 'package:vert_music/features/player/presentation/controllers/player_controller.dart';
+import 'package:vert_music/features/player/presentation/controllers/player_overlay_controller.dart';
 import 'package:vert_music/features/player/presentation/overlay/player_context_extension.dart';
 import 'package:vert_music/localization/localization.g.dart';
 import 'package:provider/provider.dart';
@@ -22,6 +23,7 @@ class _FavoritesPageState extends State<FavoritesPage> with AutomaticKeepAliveCl
   Widget build(BuildContext context) {
     super.build(context);
 
+    final playerOverlayController = context.watch<PlayerOverlayController>();
     final t = Translations.of(context);
     
     return Scaffold(
@@ -44,6 +46,7 @@ class _FavoritesPageState extends State<FavoritesPage> with AutomaticKeepAliveCl
                   trackPaths: pagedTrackListController.trackPaths.toSet(),
                   tracks: pagedTrackListController.tracks,
                   playingTrack: currentTrack?.path,
+                  bottomOffset: playerOverlayController.isVisible ? 70.0 : null,
                   onTrackTap: (track, tracks) async => await context.openTrackPlayer(tracks, initialTrackPath: track.path),
                   menuBuilder: (track) => [
                     EditTrackTagsMenuAction.build(context: context, track: track),

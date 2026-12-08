@@ -49,10 +49,17 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
     _borderRadius = Tween<double>(begin: ApplicationDimensions.radiusExtraLarge, end: 0.0).animate(_progress);
 
     _overlayController.addListener(_onOverlayStateChanged);
+
+    final playerController = context.read<PlayerController>();
+
+    playerController.addListener(_onPlayerStateChanged);
+
+    _onPlayerStateChanged();
   }
 
   @override
   void dispose() {
+    context.read<PlayerController>().removeListener(_onPlayerStateChanged);
     _overlayController.removeListener(_onOverlayStateChanged);
     _animationController.dispose();
     super.dispose();
@@ -60,6 +67,14 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
   
   @override
   Widget build(BuildContext context) {
+    final isVisible = context.select<PlayerOverlayController, bool>(
+      (controller) => controller.isVisible,
+    );
+
+    if (!isVisible) {
+      return const SizedBox.shrink();
+    }
+
     final currentTrack = context.select<PlayerController, Track?>(
       (player) => player.currentTrack,
     );
@@ -230,6 +245,16 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
       _animationController.forward();
     } else {
       _animationController.reverse();
+    }
+  }
+
+  void _onPlayerStateChanged() {
+    final hasTrack = context.read<PlayerController>().currentTrack != null;
+
+    if (hasTrack) {
+      _overlayController.show();
+    } else {
+      _overlayController.hide();
     }
   }
 

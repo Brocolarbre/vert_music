@@ -5,6 +5,7 @@ import 'package:vert_music/features/browser/presentation/search/search_page_cont
 import 'package:vert_music/core/theme/dimensions.dart';
 import 'package:vert_music/features/library/loader/domain/track.dart';
 import 'package:vert_music/features/player/presentation/controllers/player_controller.dart';
+import 'package:vert_music/features/player/presentation/controllers/player_overlay_controller.dart';
 import 'package:vert_music/features/player/presentation/overlay/player_context_extension.dart';
 import 'package:vert_music/localization/localization.g.dart';
 import 'package:provider/provider.dart';
@@ -34,6 +35,7 @@ class _SearchPageState extends State<SearchPage> {
   @override
   Widget build(BuildContext context) {
     final searchPageController = context.watch<SearchPageController>();
+    final playerOverlayController = context.watch<PlayerOverlayController>();
     final currentTrack = context.select<PlayerController, Track?>(
       (player) => player.currentTrack,
     );
@@ -81,6 +83,7 @@ class _SearchPageState extends State<SearchPage> {
                         trackPaths: pagedController.trackPaths.toSet(),
                         tracks: pagedController.tracks,
                         playingTrack: currentTrack?.path,
+                        bottomOffset: playerOverlayController.isVisible ? 70.0 : null,
                         sorting: searchPageController.sorting,
                         onSortingChanged: searchPageController.setSorting,
                         showSearchButton: false,

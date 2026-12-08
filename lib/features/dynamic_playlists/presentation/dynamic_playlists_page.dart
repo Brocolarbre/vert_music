@@ -12,6 +12,7 @@ import 'package:vert_music/features/library/loader/domain/track.dart';
 import 'package:vert_music/features/library/metadata/domain/metadata_repository.dart';
 import 'package:vert_music/features/library/permission/domain/permission_service.dart';
 import 'package:vert_music/features/player/presentation/controllers/player_controller.dart';
+import 'package:vert_music/features/player/presentation/controllers/player_overlay_controller.dart';
 import 'package:vert_music/features/settings/presentation/settings_controller.dart';
 import 'package:vert_music/features/dynamic_playlists/domain/tag_filter.dart';
 import 'package:vert_music/features/dynamic_playlists/domain/dynamic_playlist.dart';
@@ -103,6 +104,7 @@ class _DynamicPlaylistsPageViewState extends State<_DynamicPlaylistsPageView> wi
     super.build(context);
     
     final dynamicPlaylistsController = context.watch<DynamicPlaylistsController>();
+    final playerOverlayController = context.watch<PlayerOverlayController>();
     final currentTrack = context.select<PlayerController, Track?>(
       (player) => player.currentTrack,
     );
@@ -332,6 +334,7 @@ class _DynamicPlaylistsPageViewState extends State<_DynamicPlaylistsPageView> wi
                               trackPaths: dynamicPlaylistsController.matchingPaths.toSet(),
                               tracks: dynamicPlaylistsController.tracks,
                               playingTrack: currentTrack?.path,
+                              bottomOffset: playerOverlayController.isVisible ? 70.0 : null,
                               sorting: dynamicPlaylistsController.sorting,
                               onSortingChanged: dynamicPlaylistsController.setSorting,
                               onTrackTap: (track, tracks) async => await context.openTrackPlayer(tracks, initialTrackPath: track.path),

@@ -10,6 +10,7 @@ import 'package:vert_music/features/library/library/domain/library_changes.dart'
 import 'package:vert_music/features/library/library/domain/library_repository.dart';
 import 'package:vert_music/features/library/loader/domain/track.dart';
 import 'package:vert_music/features/player/presentation/controllers/player_controller.dart';
+import 'package:vert_music/features/player/presentation/controllers/player_overlay_controller.dart';
 import 'package:vert_music/features/playlists/domain/playlist.dart';
 import 'package:vert_music/features/playlists/domain/playlist_repository.dart';
 import 'package:vert_music/features/browser/presentation/item/track_menu_action.dart';
@@ -59,6 +60,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
   @override
   Widget build(BuildContext context) {
     final pagedTrackListController = context.read<PagedTrackListController>();
+    final playerOverlayController = context.watch<PlayerOverlayController>();
     final t = Translations.of(context);
     
     return PopScope(
@@ -93,6 +95,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
                 trackPaths: pagedTrackListController.trackPaths.toSet(),
                 tracks: pagedTrackListController.tracks,
                 playingTrack: currentTrack?.path,
+                bottomOffset: playerOverlayController.isVisible ? 70.0 : null,
                 sorting: pagedTrackListController.sorting,
                 isReorderEnabled: _isReordering,
                 onSortingChanged: (sorting) {

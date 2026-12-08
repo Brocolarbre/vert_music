@@ -7,6 +7,7 @@ import 'package:vert_music/features/browser/presentation/item/edit_track_tags_me
 import 'package:vert_music/features/library/metadata/domain/metadata_repository.dart';
 import 'package:vert_music/features/library/permission/domain/permission_service.dart';
 import 'package:vert_music/features/player/presentation/controllers/player_controller.dart';
+import 'package:vert_music/features/player/presentation/controllers/player_overlay_controller.dart';
 import 'package:vert_music/features/settings/domain/settings_repository.dart';
 import 'package:vert_music/features/settings/presentation/settings_controller.dart';
 import 'package:vert_music/features/settings/domain/collection_list_item_type.dart';
@@ -248,6 +249,7 @@ class _BrowserViewState extends State<_BrowserView> {
   }
 
   Widget _buildTracks(BrowserController controller) {
+    final playerOverlayController = context.watch<PlayerOverlayController>();
     final currentTrack = context.select<PlayerController, Track?>(
       (player) => player.currentTrack,
     );
@@ -259,6 +261,7 @@ class _BrowserViewState extends State<_BrowserView> {
       isReorderEnabled: false,
       selectedTrackPaths: widget.selectedTrackPaths,
       playingTrack: currentTrack?.path,
+      bottomOffset: playerOverlayController.isVisible ? 70.0 : null,
       onTrackTap: widget.onTrackTap,
       onSelectionChanged: widget.onSelectionChanged,
       menuBuilder: (track) => [

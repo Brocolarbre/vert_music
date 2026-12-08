@@ -16,6 +16,7 @@ class TrackListView extends StatelessWidget {
   final Function(Track track, TrackList tracks)? onTrackTap;
   final ValueChanged<Track>? onTrackLongPress;
   final ValueChanged<String>? onSelectionChanged;
+  final double? bottomOffset;
   final TrackMenuBuilder? menuBuilder;
 
   final void Function(int oldIndex, int newIndex)? onReorder;
@@ -31,6 +32,7 @@ class TrackListView extends StatelessWidget {
     this.onTrackTap,
     this.onTrackLongPress,
     this.onSelectionChanged,
+    this.bottomOffset,
     this.menuBuilder,
     this.onReorder,
   });
@@ -40,23 +42,37 @@ class TrackListView extends StatelessWidget {
     final reorder = onReorder;
 
     if (reorder != null && isReorderEnabled) {
-      return SliverReorderableList(
-        itemCount: tracks.length,
-        itemBuilder: (context, index) => _buildItem(context, index, reorderable: true),
-        onReorderItem: (oldIndex, newIndex) => reorder(oldIndex, newIndex),
-        proxyDecorator: (child, index, animation) => Material(
-          elevation: 4,
-          color: Theme.of(context).colorScheme.surface,
-          child: child,
-        ),
+      return SliverMainAxisGroup(
+        slivers: [
+          SliverReorderableList(
+            itemCount: tracks.length,
+            itemBuilder: (context, index) => _buildItem(context, index, reorderable: true),
+            onReorderItem: (oldIndex, newIndex) => reorder(oldIndex, newIndex),
+            proxyDecorator: (child, index, animation) => Material(
+              elevation: 4,
+              color: Theme.of(context).colorScheme.surface,
+              child: child,
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: SizedBox(height: bottomOffset),
+          ),
+        ],
       );
     }
 
-    return SliverList(
-      delegate: SliverChildBuilderDelegate(
-        (context, index) => _buildItem(context, index),
-        childCount: tracks.length,
-      ),
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverList(
+          delegate: SliverChildBuilderDelegate(
+            (context, index) => _buildItem(context, index),
+            childCount: tracks.length,
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: SizedBox(height: bottomOffset),
+        ),
+      ],
     );
   }
 

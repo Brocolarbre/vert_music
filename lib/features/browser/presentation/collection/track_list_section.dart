@@ -27,6 +27,7 @@ class TrackListSection extends StatelessWidget {
   final Function(Track track, TrackList tracks)? onTrackTap;
   final ValueChanged<Track>? onTrackLongPress;
   final ValueChanged<String>? onSelectionChanged;
+  final double? bottomOffset;
   final TrackMenuBuilder? menuBuilder;
 
   final List<TrackSorting> availableSortings;
@@ -47,6 +48,7 @@ class TrackListSection extends StatelessWidget {
     this.onTrackTap,
     this.onTrackLongPress,
     this.onSelectionChanged,
+    this.bottomOffset,
     this.menuBuilder,
     this.availableSortings = const [
       TrackSorting.alphabeticalAscending,
@@ -144,6 +146,7 @@ class TrackListSection extends StatelessWidget {
           onTrackLongPress: onTrackLongPress,
           onSelectionChanged: onSelectionChanged,
           onReorder: onReorder,
+          bottomOffset: bottomOffset,
           menuBuilder: menuBuilder,
         ),
       ],
