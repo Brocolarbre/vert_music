@@ -34,7 +34,11 @@
     "sortingAlphabeticalDescending": "Titre (Z-A)",
     "sortingDurationAscending": "Durée (croissante)",
     "sortingDurationDescending": "Durée (décroissante)",
+    "sortingTrackCountAscending": "Nombre de pistes (croissant)",
+    "sortingTrackCountDescending": "Nombre de pistes (décroissant)",
     "sortingCustom": "Ordre personnalisé",
+    "layoutHorizontal": "Horizontal",
+    "layoutVertical": "Vertical",
 
     "tracksLoadError": "Impossible de charger les pistes",
     "removeTrackError": "Impossible de retirer la piste",

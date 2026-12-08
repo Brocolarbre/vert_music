@@ -127,8 +127,20 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// en: 'Duration (Decreasing)'
 	String get sortingDurationDescending => 'Duration (Decreasing)';
 
+	/// en: 'Track count (ascending)'
+	String get sortingTrackCountAscending => 'Track count (ascending)';
+
+	/// en: 'Track count (descending)'
+	String get sortingTrackCountDescending => 'Track count (descending)';
+
 	/// en: 'Custom order'
 	String get sortingCustom => 'Custom order';
+
+	/// en: 'Horizontal'
+	String get layoutHorizontal => 'Horizontal';
+
+	/// en: 'Vertical'
+	String get layoutVertical => 'Vertical';
 
 	/// en: 'Couldn't load tracks'
 	String get tracksLoadError => 'Couldn\'t load tracks';
@@ -301,7 +313,11 @@ extension on Translations {
 			'sortingAlphabeticalDescending' => 'Title (Z-A)',
 			'sortingDurationAscending' => 'Duration (Increasing)',
 			'sortingDurationDescending' => 'Duration (Decreasing)',
+			'sortingTrackCountAscending' => 'Track count (ascending)',
+			'sortingTrackCountDescending' => 'Track count (descending)',
 			'sortingCustom' => 'Custom order',
+			'layoutHorizontal' => 'Horizontal',
+			'layoutVertical' => 'Vertical',
 			'tracksLoadError' => 'Couldn\'t load tracks',
 			'removeTrackError' => 'Couldn\'t remove track',
 			'favoritesLoadError' => 'Couldn\'t load favorites',

@@ -6,6 +6,7 @@ import 'package:vert_music/features/browser/domain/collection_sorting.dart';
 import 'package:vert_music/features/browser/presentation/collection/collection_grid_view.dart';
 import 'package:vert_music/features/browser/presentation/collection/collection_list_view.dart';
 import 'package:vert_music/core/theme/dimensions.dart';
+import 'package:vert_music/localization/localization.g.dart';
 
 class CollectionSection<T> extends StatefulWidget {
   final List<T> collections;
@@ -71,6 +72,7 @@ class _CollectionSectionState<T> extends State<CollectionSection<T>> {
 
   @override
   Widget build(BuildContext context) {
+    final t = Translations.of(context);
     final theme = Theme.of(context);
 
     return SliverMainAxisGroup(
@@ -103,8 +105,8 @@ class _CollectionSectionState<T> extends State<CollectionSection<T>> {
                             },
                           ),
                           itemBuilder: (context) => [
-                            _listItemTypeItem(CollectionListItemType.horizontal, 'Horizontal'),
-                            _listItemTypeItem(CollectionListItemType.vertical, 'Vertical'),
+                            _listItemTypeItem(CollectionListItemType.horizontal, t.layoutHorizontal),
+                            _listItemTypeItem(CollectionListItemType.vertical, t.layoutVertical),
                           ],
                         ),
 
@@ -140,10 +142,10 @@ class _CollectionSectionState<T> extends State<CollectionSection<T>> {
                           },
                         ),
                         itemBuilder: (context) => [
-                          _sortingItem(CollectionSorting.alphabeticalAscending, 'Name (A-Z)'),
-                          _sortingItem(CollectionSorting.alphabeticalDescending, 'Name (Z-A)'),
-                          _sortingItem(CollectionSorting.trackCountAscending, 'Track count (ascending)'),
-                          _sortingItem(CollectionSorting.trackCountDescending, 'Track count (descending)'),
+                          _sortingItem(CollectionSorting.alphabeticalAscending, t.sortingAlphabeticalAscending),
+                          _sortingItem(CollectionSorting.alphabeticalDescending, t.sortingAlphabeticalDescending),
+                          _sortingItem(CollectionSorting.trackCountAscending, t.sortingTrackCountAscending),
+                          _sortingItem(CollectionSorting.trackCountDescending, t.sortingTrackCountDescending),
                         ],
                       ),
                     ],

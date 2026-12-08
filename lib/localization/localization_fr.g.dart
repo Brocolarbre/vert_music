@@ -70,7 +70,11 @@ class TranslationsFr extends Translations with BaseTranslations<AppLocale, Trans
 	@override String get sortingAlphabeticalDescending => 'Titre (Z-A)';
 	@override String get sortingDurationAscending => 'Durée (croissante)';
 	@override String get sortingDurationDescending => 'Durée (décroissante)';
+	@override String get sortingTrackCountAscending => 'Nombre de pistes (croissant)';
+	@override String get sortingTrackCountDescending => 'Nombre de pistes (décroissant)';
 	@override String get sortingCustom => 'Ordre personnalisé';
+	@override String get layoutHorizontal => 'Horizontal';
+	@override String get layoutVertical => 'Vertical';
 	@override String get tracksLoadError => 'Impossible de charger les pistes';
 	@override String get removeTrackError => 'Impossible de retirer la piste';
 	@override String get favoritesLoadError => 'Impossible de charger les favoris';
@@ -153,7 +157,11 @@ extension on TranslationsFr {
 			'sortingAlphabeticalDescending' => 'Titre (Z-A)',
 			'sortingDurationAscending' => 'Durée (croissante)',
 			'sortingDurationDescending' => 'Durée (décroissante)',
+			'sortingTrackCountAscending' => 'Nombre de pistes (croissant)',
+			'sortingTrackCountDescending' => 'Nombre de pistes (décroissant)',
 			'sortingCustom' => 'Ordre personnalisé',
+			'layoutHorizontal' => 'Horizontal',
+			'layoutVertical' => 'Vertical',
 			'tracksLoadError' => 'Impossible de charger les pistes',
 			'removeTrackError' => 'Impossible de retirer la piste',
 			'favoritesLoadError' => 'Impossible de charger les favoris',
