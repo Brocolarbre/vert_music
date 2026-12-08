@@ -19,6 +19,8 @@ class CollectionSection<T> extends StatefulWidget {
   final int initialItemsPerRow;
   final CollectionViewType viewType;
   final CollectionListItemType listItemType;
+  
+  final ValueChanged<CollectionListItemType>? onListItemTypeChanged;
 
   const CollectionSection({
     super.key,
@@ -30,7 +32,8 @@ class CollectionSection<T> extends StatefulWidget {
     this.initialSorting = CollectionSorting.alphabeticalAscending,
     this.initialItemsPerRow = 2,
     this.viewType = CollectionViewType.grid,
-    this.listItemType = CollectionListItemType.vertical,    
+    this.listItemType = CollectionListItemType.vertical,
+    this.onListItemTypeChanged,    
   });
 
   @override
@@ -89,6 +92,22 @@ class _CollectionSectionState<T> extends State<CollectionSection<T>> {
                   ),
                   Row(
                     children: [
+                      if (widget.onListItemTypeChanged != null)
+                        PopupMenuButton<CollectionListItemType>(
+                          initialValue: widget.listItemType,
+                          onSelected: widget.onListItemTypeChanged,
+                          icon: Icon(
+                            switch (widget.listItemType) {
+                              CollectionListItemType.horizontal => Icons.keyboard_arrow_right,
+                              CollectionListItemType.vertical => Icons.keyboard_arrow_down,
+                            },
+                          ),
+                          itemBuilder: (context) => [
+                            _listItemTypeItem(CollectionListItemType.horizontal, 'Horizontal'),
+                            _listItemTypeItem(CollectionListItemType.vertical, 'Vertical'),
+                          ],
+                        ),
+
                       if (widget.viewType == CollectionViewType.grid)
                         PopupMenuButton<int>(
                           initialValue: _itemsPerRow,
@@ -105,6 +124,7 @@ class _CollectionSectionState<T> extends State<CollectionSection<T>> {
                             _itemsPerRowItem(6),
                           ],
                         ),
+
                       PopupMenuButton<CollectionSorting>(
                         initialValue: _sorting,
                         onSelected: (sorting) {
@@ -161,6 +181,22 @@ class _CollectionSectionState<T> extends State<CollectionSection<T>> {
           Expanded(child: Text(itemsPerRow.toString())),
           if (itemsPerRow == _itemsPerRow)
             const Icon(Icons.check, size: ApplicationDimensions.iconSmall),
+        ],
+      ),
+    );
+  }
+
+  PopupMenuItem<CollectionListItemType> _listItemTypeItem(CollectionListItemType itemType, String label) {
+    return PopupMenuItem(
+      value: itemType,
+      child: Row(
+        children: [
+          Expanded(child: Text(label)),
+          if (itemType == widget.listItemType)
+            const Icon(
+              Icons.check,
+              size: ApplicationDimensions.iconSmall,
+            ),
         ],
       ),
     );

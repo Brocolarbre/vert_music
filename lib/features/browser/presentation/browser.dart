@@ -22,7 +22,6 @@ import 'package:vert_music/features/browser/presentation/item/collection_item_da
 import 'package:vert_music/features/browser/presentation/collection/track_list_section.dart';
 import 'package:vert_music/features/player/domain/track_list.dart';
 import 'package:vert_music/features/browser/presentation/permission_denied_view.dart';
-import 'package:vert_music/core/theme/colors.dart';
 import 'package:vert_music/core/theme/dimensions.dart';
 import 'package:vert_music/localization/localization.g.dart';
 import 'package:path/path.dart' as p;
@@ -158,9 +157,6 @@ class _BrowserViewState extends State<_BrowserView> {
           controller: browserController.pagedTrackListController.pagination.scrollController,
           slivers: [
             if (widget.mode == BrowserMode.folders)
-              _buildPath(browserController),
-            
-            if (widget.mode == BrowserMode.folders)
               _buildFolders(browserController),
         
             _buildTracks(browserController),
@@ -176,51 +172,6 @@ class _BrowserViewState extends State<_BrowserView> {
               ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildPath(BrowserController controller) {
-    final theme = Theme.of(context);
-
-    return SliverToBoxAdapter(
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(ApplicationDimensions.spacingSmall),
-            decoration: BoxDecoration(
-              border: Border(
-                bottom: BorderSide(
-                  color: theme.dividerColor.withValues(alpha: ApplicationColors.opacitySubtle),
-                  width: ApplicationDimensions.borderThin,
-                ),
-              ),
-            ),
-            child: Text(
-              controller.path ?? '',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyLarge,
-            ),
-          ),
-          PopupMenuButton<CollectionListItemType>(
-            initialValue: widget.collectionListItemType,
-            onSelected: (itemType) {
-              context.read<SettingsController>().setCollectionListItemType(itemType);
-            },
-            icon: Icon(
-              switch (widget.collectionListItemType) {
-                CollectionListItemType.horizontal => Icons.keyboard_arrow_right,
-                CollectionListItemType.vertical => Icons.keyboard_arrow_down,
-              },
-            ),
-            itemBuilder: (context) => [
-              _listItemTypeItem(CollectionListItemType.horizontal, 'Horizontal'),
-              _listItemTypeItem(CollectionListItemType.vertical, 'Vertical'),
-            ],
-          ),
-        ],
       ),
     );
   }
@@ -245,6 +196,9 @@ class _BrowserViewState extends State<_BrowserView> {
       initialSorting: CollectionSorting.alphabeticalAscending,
       viewType: CollectionViewType.list,
       listItemType: widget.collectionListItemType,
+      onListItemTypeChanged: (itemType) {
+        context.read<SettingsController>().setCollectionListItemType(itemType);
+      },
     );
   }
 
@@ -280,18 +234,5 @@ class _BrowserViewState extends State<_BrowserView> {
     if (!mounted || controller.error != null) return;
 
     await controller.pagedTrackListController.pagination.loadUntilScrollable();
-  }
-
-  PopupMenuItem<CollectionListItemType> _listItemTypeItem(CollectionListItemType listItemType, String label) {
-    return PopupMenuItem(
-      value: listItemType,
-      child: Row(
-        children: [
-          Expanded(child: Text(label)),
-          if (listItemType ==  widget.collectionListItemType)
-            const Icon(Icons.check, size: ApplicationDimensions.iconSmall),
-        ],
-      ),
-    );
   }
 }
