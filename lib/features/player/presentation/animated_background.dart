@@ -4,12 +4,10 @@ import 'package:flutter/material.dart';
 
 class AnimatedBackground extends StatefulWidget {
   final Widget child;
-  final bool enabled;
 
   const AnimatedBackground({
     super.key,
     required this.child,
-    this.enabled = true,
   });
 
   @override
@@ -26,24 +24,7 @@ class _AnimatedBackgroundState extends State<AnimatedBackground> with SingleTick
     _controller = AnimationController(
       vsync: this,
       duration: Duration(seconds: 12),
-    );
-
-    if (widget.enabled) {
-      _controller.repeat();
-    }
-  }
-
-  @override
-  void didUpdateWidget(covariant AnimatedBackground oldWidget) {
-    super.didUpdateWidget(oldWidget);
-
-    if (oldWidget.enabled != widget.enabled) {
-      if (widget.enabled) {
-        _controller.repeat();
-      } else {
-        _controller.stop();
-      }
-    }
+    )..repeat();
   }
 
   @override
@@ -56,6 +37,9 @@ class _AnimatedBackgroundState extends State<AnimatedBackground> with SingleTick
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _controller,
+      child: RepaintBoundary(
+        child: widget.child,
+      ),
       builder: (context, child) {
         final progress = _controller.value * 2.0 * math.pi;
     
@@ -80,12 +64,9 @@ class _AnimatedBackgroundState extends State<AnimatedBackground> with SingleTick
               stops: const [0.0, 0.25, 0.50, 0.75, 1.0],
             ),
           ),
-          child: RepaintBoundary(
-            child: child,
-          ),
+          child: child,
         );
       },
-      child: widget.child,
     );
   }
 }

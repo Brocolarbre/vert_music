@@ -16,12 +16,10 @@ class FullPlayerContent extends StatelessWidget {
   static const double artworkSize = 200.0;
 
   final VoidCallback onCollapse;
-  final bool backgroundAnimationEnabled;
 
   const FullPlayerContent({
     super.key,
     required this.onCollapse,
-    this.backgroundAnimationEnabled = true,
   });
 
   @override
@@ -47,7 +45,6 @@ class FullPlayerContent extends StatelessWidget {
     final playerController = context.read<PlayerController>();
 
     return AnimatedBackground(
-      enabled: backgroundAnimationEnabled,
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(ApplicationDimensions.spacingMedium),

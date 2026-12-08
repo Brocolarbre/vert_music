@@ -203,21 +203,20 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
       child: AnimatedBuilder(
         animation: _animationController,
         builder: ((context, child) {
+          final isVisible = _animationController.value >= 0.45;
+
           return IgnorePointer(
-            ignoring: _animationController.value < 0.45,
+            ignoring: !isVisible,
             child: TickerMode(
-              enabled: _animationController.isCompleted,
+              enabled: isVisible,
               child: child!,
             ),
           );
         }),
-        child: TickerMode(
-          enabled: false,
-          child: FadeTransition(
-            opacity: _fullOpacity,
-            child: FullPlayerContent(
-              onCollapse: collapse,
-            ),
+        child: FadeTransition(
+          opacity: _fullOpacity,
+          child: FullPlayerContent(
+            onCollapse: collapse,
           ),
         ),
       ),
