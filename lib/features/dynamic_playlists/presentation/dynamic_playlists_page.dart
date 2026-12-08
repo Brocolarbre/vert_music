@@ -8,8 +8,10 @@ import 'package:vert_music/features/browser/presentation/pagination/paged_track_
 import 'package:vert_music/features/dynamic_playlists/domain/exceptions/dynamic_playlist_exceptions.dart';
 import 'package:vert_music/features/library/library/domain/library_repository.dart';
 import 'package:vert_music/features/library/loader/domain/loader_service.dart';
+import 'package:vert_music/features/library/loader/domain/track.dart';
 import 'package:vert_music/features/library/metadata/domain/metadata_repository.dart';
 import 'package:vert_music/features/library/permission/domain/permission_service.dart';
+import 'package:vert_music/features/player/presentation/controllers/player_controller.dart';
 import 'package:vert_music/features/settings/presentation/settings_controller.dart';
 import 'package:vert_music/features/dynamic_playlists/domain/tag_filter.dart';
 import 'package:vert_music/features/dynamic_playlists/domain/dynamic_playlist.dart';
@@ -101,6 +103,9 @@ class _DynamicPlaylistsPageViewState extends State<_DynamicPlaylistsPageView> wi
     super.build(context);
     
     final dynamicPlaylistsController = context.watch<DynamicPlaylistsController>();
+    final currentTrack = context.select<PlayerController, Track?>(
+      (player) => player.currentTrack,
+    );
     final t = Translations.of(context);
 
     return TabPopScope(
@@ -326,6 +331,7 @@ class _DynamicPlaylistsPageViewState extends State<_DynamicPlaylistsPageView> wi
                             return TrackListSection(
                               trackPaths: dynamicPlaylistsController.matchingPaths.toSet(),
                               tracks: dynamicPlaylistsController.tracks,
+                              playingTrack: currentTrack?.path,
                               sorting: dynamicPlaylistsController.sorting,
                               onSortingChanged: dynamicPlaylistsController.setSorting,
                               onTrackTap: (track, tracks) async => await context.openTrackPlayer(tracks, initialTrackPath: track.path),

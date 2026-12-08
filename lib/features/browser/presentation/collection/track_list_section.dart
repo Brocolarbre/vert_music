@@ -22,6 +22,7 @@ class TrackListSection extends StatelessWidget {
   final bool isSelectionEnabled;
   final bool isReorderEnabled;
   final Set<String> selectedTrackPaths;
+  final String? playingTrack;
   
   final Function(Track track, TrackList tracks)? onTrackTap;
   final ValueChanged<Track>? onTrackLongPress;
@@ -42,6 +43,7 @@ class TrackListSection extends StatelessWidget {
     this.isSelectionEnabled = false,
     this.isReorderEnabled = false,
     this.selectedTrackPaths = const {},
+    this.playingTrack,
     this.onTrackTap,
     this.onTrackLongPress,
     this.onSelectionChanged,
@@ -137,6 +139,7 @@ class TrackListSection extends StatelessWidget {
           isSelectionEnabled: isSelectionEnabled,
           isReorderEnabled: isReorderEnabled,
           selectedTrackPaths: selectedTrackPaths,
+          playingTrack: playingTrack,
           onTrackTap: onTrackTap,
           onTrackLongPress: onTrackLongPress,
           onSelectionChanged: onSelectionChanged,

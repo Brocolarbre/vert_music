@@ -3,6 +3,8 @@ import 'package:vert_music/features/browser/presentation/collection/track_list_s
 import 'package:vert_music/features/browser/presentation/pagination/paged_track_list_view.dart';
 import 'package:vert_music/features/browser/presentation/search/search_page_controller.dart';
 import 'package:vert_music/core/theme/dimensions.dart';
+import 'package:vert_music/features/library/loader/domain/track.dart';
+import 'package:vert_music/features/player/presentation/controllers/player_controller.dart';
 import 'package:vert_music/features/player/presentation/overlay/player_context_extension.dart';
 import 'package:vert_music/localization/localization.g.dart';
 import 'package:provider/provider.dart';
@@ -32,6 +34,9 @@ class _SearchPageState extends State<SearchPage> {
   @override
   Widget build(BuildContext context) {
     final searchPageController = context.watch<SearchPageController>();
+    final currentTrack = context.select<PlayerController, Track?>(
+      (player) => player.currentTrack,
+    );
     final t = Translations.of(context);
 
     return Scaffold(
@@ -75,6 +80,7 @@ class _SearchPageState extends State<SearchPage> {
                       return TrackListSection(
                         trackPaths: pagedController.trackPaths.toSet(),
                         tracks: pagedController.tracks,
+                        playingTrack: currentTrack?.path,
                         sorting: searchPageController.sorting,
                         onSortingChanged: searchPageController.setSorting,
                         showSearchButton: false,

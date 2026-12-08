@@ -6,6 +6,7 @@ import 'package:vert_music/features/browser/domain/track_sorting_repository.dart
 import 'package:vert_music/features/browser/presentation/item/edit_track_tags_menu_action.dart';
 import 'package:vert_music/features/library/metadata/domain/metadata_repository.dart';
 import 'package:vert_music/features/library/permission/domain/permission_service.dart';
+import 'package:vert_music/features/player/presentation/controllers/player_controller.dart';
 import 'package:vert_music/features/settings/domain/settings_repository.dart';
 import 'package:vert_music/features/settings/presentation/settings_controller.dart';
 import 'package:vert_music/features/settings/domain/collection_list_item_type.dart';
@@ -247,12 +248,17 @@ class _BrowserViewState extends State<_BrowserView> {
   }
 
   Widget _buildTracks(BrowserController controller) {
+    final currentTrack = context.select<PlayerController, Track?>(
+      (player) => player.currentTrack,
+    );
+    
     return TrackListSection(
       trackPaths: controller.trackPaths.toSet(),
       tracks: controller.tracks,
       isSelectionEnabled: widget.isSelectionEnabled,
       isReorderEnabled: false,
       selectedTrackPaths: widget.selectedTrackPaths,
+      playingTrack: currentTrack?.path,
       onTrackTap: widget.onTrackTap,
       onSelectionChanged: widget.onSelectionChanged,
       menuBuilder: (track) => [

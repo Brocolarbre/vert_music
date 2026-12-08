@@ -4,6 +4,8 @@ import 'package:vert_music/features/browser/presentation/pagination/paged_track_
 import 'package:vert_music/features/favorites/presentation/favorites_page_controller.dart';
 import 'package:vert_music/features/browser/presentation/item/track_menu_action.dart';
 import 'package:vert_music/features/browser/presentation/collection/track_list_section.dart';
+import 'package:vert_music/features/library/loader/domain/track.dart';
+import 'package:vert_music/features/player/presentation/controllers/player_controller.dart';
 import 'package:vert_music/features/player/presentation/overlay/player_context_extension.dart';
 import 'package:vert_music/localization/localization.g.dart';
 import 'package:provider/provider.dart';
@@ -29,6 +31,10 @@ class _FavoritesPageState extends State<FavoritesPage> with AutomaticKeepAliveCl
       body: SafeArea(
         child: Consumer<FavoritesPageController>(
           builder: (context, controller, _) {
+            final currentTrack = context.select<PlayerController, Track?>(
+              (player) => player.currentTrack,
+            );
+            
             return PagedTrackListView(
               controller: controller.pagedTrackListController,
               builder: (context) {
@@ -37,6 +43,7 @@ class _FavoritesPageState extends State<FavoritesPage> with AutomaticKeepAliveCl
                 return TrackListSection(
                   trackPaths: pagedTrackListController.trackPaths.toSet(),
                   tracks: pagedTrackListController.tracks,
+                  playingTrack: currentTrack?.path,
                   onTrackTap: (track, tracks) async => await context.openTrackPlayer(tracks, initialTrackPath: track.path),
                   menuBuilder: (track) => [
                     EditTrackTagsMenuAction.build(context: context, track: track),

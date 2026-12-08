@@ -11,6 +11,7 @@ class TrackListView extends StatelessWidget {
   final bool isSelectionEnabled;
   final bool isReorderEnabled;
   final Set<String> selectedTrackPaths;
+  final String? playingTrack;
 
   final Function(Track track, TrackList tracks)? onTrackTap;
   final ValueChanged<Track>? onTrackLongPress;
@@ -26,6 +27,7 @@ class TrackListView extends StatelessWidget {
     this.isSelectionEnabled = false,
     this.isReorderEnabled = false,
     this.selectedTrackPaths = const {},
+    this.playingTrack,
     this.onTrackTap,
     this.onTrackLongPress,
     this.onSelectionChanged,
@@ -67,6 +69,7 @@ class TrackListView extends StatelessWidget {
       onTap: () => onTrackTap?.call(track, TrackList(queuePaths ?? tracks.map((item) => item.path))),
       onLongPress: onTrackLongPress == null ? null : () => onTrackLongPress!(track),
       isSelected: isSelectionEnabled && selectedTrackPaths.contains(track.path),
+      isPlaying: playingTrack == track.path,
       onSelectionToggle: isSelectionEnabled ? () => onSelectionChanged?.call(track.path) : null,
       reorderIndex: reorderable ? index : null,
       menuActions: menuBuilder?.call(track) ?? const [],

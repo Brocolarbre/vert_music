@@ -8,6 +8,8 @@ import 'package:vert_music/features/browser/presentation/pagination/paged_track_
 import 'package:vert_music/features/browser/presentation/pagination/paged_track_list_view.dart';
 import 'package:vert_music/features/library/library/domain/library_changes.dart';
 import 'package:vert_music/features/library/library/domain/library_repository.dart';
+import 'package:vert_music/features/library/loader/domain/track.dart';
+import 'package:vert_music/features/player/presentation/controllers/player_controller.dart';
 import 'package:vert_music/features/playlists/domain/playlist.dart';
 import 'package:vert_music/features/playlists/domain/playlist_repository.dart';
 import 'package:vert_music/features/browser/presentation/item/track_menu_action.dart';
@@ -83,9 +85,14 @@ class _PlaylistPageState extends State<PlaylistPage> {
             builder: (context) {
               final isCustom = pagedTrackListController.sorting == TrackSorting.custom;
 
+              final currentTrack = context.select<PlayerController, Track?>(
+                (player) => player.currentTrack,
+              );
+
               return TrackListSection(
                 trackPaths: pagedTrackListController.trackPaths.toSet(),
                 tracks: pagedTrackListController.tracks,
+                playingTrack: currentTrack?.path,
                 sorting: pagedTrackListController.sorting,
                 isReorderEnabled: _isReordering,
                 onSortingChanged: (sorting) {

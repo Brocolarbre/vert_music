@@ -10,6 +10,7 @@ class TrackItem extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
   final bool isSelected;
+  final bool isPlaying;
   final VoidCallback? onSelectionToggle;
   final int? reorderIndex;
   final List<TrackMenuAction> menuActions;
@@ -20,6 +21,7 @@ class TrackItem extends StatelessWidget {
     required this.onTap,
     this.onLongPress,
     this.isSelected = false,
+    this.isPlaying = false,
     this.onSelectionToggle,
     this.reorderIndex,
     this.menuActions = const [],
@@ -67,19 +69,26 @@ class TrackItem extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Expanded(child:
-                      Text(
+                    Expanded(
+                      child: Text(
                         track.metadata.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyLarge,
+                        style: theme.textTheme.bodyLarge?.copyWith(color: isPlaying ? ApplicationColors.primary : null),
                       ),
                     ),
                     SizedBox(width: ApplicationDimensions.spacingMedium),
+                    if (isPlaying)
+                      Icon(
+                        Icons.play_arrow_rounded,
+                        color: ApplicationColors.primary,
+                        size: ApplicationDimensions.iconSmall,
+                      ),
+                    SizedBox(width: ApplicationDimensions.spacingSmall),
                     Text(
                       TimeConverter.timeToString(track.metadata.duration),
                       style: TextStyle(
-                        color: theme.colorScheme.onSurfaceVariant,
+                        color: isPlaying ? ApplicationColors.primary : theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
                     if (!isSelectionMode && menuActions.isNotEmpty) ...[
