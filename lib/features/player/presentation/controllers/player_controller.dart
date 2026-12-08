@@ -107,6 +107,7 @@ class PlayerController extends ChangeNotifier {
   int get playbackProgress => position.value.inMilliseconds;
   bool get isPlaying => _isPlaying;
   bool get isSeeking => _isSeeking;
+  bool get isReplacingQueue => _isReplacingQueue;
 
   String? get currentTrackPath {
     if (_currentIndex < 0 || _currentIndex >= _trackList.length) {
@@ -170,14 +171,16 @@ class PlayerController extends ChangeNotifier {
         _duration = Duration.zero;
         _bufferedPosition = Duration.zero;
 
+        notifyListeners();
+
         try {
           await _playerService.stop();
         } finally {
           _isReplacingQueue = false;
         }
 
-        notifyListeners();
-        return;
+        if (requestId != _queueRequestId) return;
+        await _loadCurrentTrack(force: true);
       }
 
       final initialIndex = initialTrackPath == null ? 0 : trackList.paths.indexOf(initialTrackPath);
@@ -190,7 +193,6 @@ class PlayerController extends ChangeNotifier {
 
       _trackList = trackList;
       _currentIndex = initialIndex;
-      _currentTrack = null;
       _trackRequestId++;
 
       position.value = Duration.zero;
@@ -206,7 +208,6 @@ class PlayerController extends ChangeNotifier {
       }
 
       if (requestId != _queueRequestId) return;
-
       await _loadCurrentTrack(force: true);
     });
 
@@ -330,14 +331,18 @@ class PlayerController extends ChangeNotifier {
 
     try {
       final tracks = await _loaderService.loadTracks({path});
+
       if (requestId != _trackRequestId) return;
 
-      _currentTrack = tracks.single;
+      final loadedTrack = tracks.single;
+      if (loadedTrack.path != path) return;
+
+      _currentTrack = loadedTrack;
+
+      notifyListeners();
     } catch (error, stackTrace) {
       debugPrint('Failed to load track "$path": $error');
       debugPrintStack(stackTrace: stackTrace);
     }
-
-    notifyListeners();
   }
 }

@@ -74,13 +74,13 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
       return const SizedBox.shrink();
     }
 
-    final currentTrack = context.select<PlayerController, Track?>(
-      (player) => player.currentTrack,
-    );
-
     final currentTrackPath = context.select<PlayerController, String?>(
       (player) => player.currentTrackPath,
     );
+
+    /*if (currentTrackPath == null) {
+      return const SizedBox.shrink();
+    }*/
     
     final previousTrackPath = context.select<PlayerController, String?>(
       (player) => player.previousTrackPath,
@@ -90,7 +90,7 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
       (player) => player.nextTrackPath,
     );
 
-    if (currentTrack == null || currentTrackPath == null || previousTrackPath == null || nextTrackPath == null) {
+    if (previousTrackPath == null || nextTrackPath == null) {
       return const SizedBox.shrink();
     }
 
@@ -155,7 +155,7 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
                                   progress: progress,
                                   miniRect: miniRect,
                                   fullRect: fullRect,
-                                  track: currentTrackPath,
+                                  track: currentTrackPath!,
                                   previousTrack: previousTrackPath,
                                   nextTrack: nextTrackPath,
                                   onNext: playerController.playNextTrack,
@@ -248,9 +248,11 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
   }
 
   void _onPlayerStateChanged() {
-    final hasTrack = context.read<PlayerController>().currentTrack != null;
+    final player = context.read<PlayerController>();
 
-    if (hasTrack) {
+    if (player.isReplacingQueue) return;
+
+    if (player.currentTrackPath != null) {
       _overlayController.show();
     } else {
       _overlayController.hide();
