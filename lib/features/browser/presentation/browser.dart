@@ -261,7 +261,7 @@ class _BrowserViewState extends State<_BrowserView> {
       isReorderEnabled: false,
       selectedTrackPaths: widget.selectedTrackPaths,
       playingTrack: currentTrack?.path,
-      bottomOffset: playerOverlayController.isVisible ? 70.0 : null,
+      bottomOffset: playerOverlayController.isVisible ? ApplicationDimensions.miniPlayerOverlayHeight : null,
       onTrackTap: widget.onTrackTap,
       onSelectionChanged: widget.onSelectionChanged,
       menuBuilder: (track) => [

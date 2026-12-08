@@ -19,7 +19,6 @@ class PlayerOverlay extends StatefulWidget {
 }
 
 class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProviderStateMixin {
-  static const double miniPlayerHeight = 70.0;
   static const double fullPlayerArtworkPosition = 130.0;
 
   late final PlayerOverlayController _overlayController;
@@ -102,7 +101,7 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
         final screenWidth = constraints.maxWidth;
         final screenHeight = constraints.maxHeight;
 
-        final miniRect = Rect.fromLTWH(ApplicationDimensions.spacingMedium, screenHeight - miniPlayerHeight + (miniPlayerHeight - ApplicationDimensions.iconMedium) / 2, ApplicationDimensions.iconMedium, ApplicationDimensions.iconMedium);
+        final miniRect = Rect.fromLTWH(ApplicationDimensions.spacingMedium, screenHeight - ApplicationDimensions.miniPlayerOverlayHeight + (ApplicationDimensions.miniPlayerOverlayHeight - ApplicationDimensions.iconMedium) / 2, ApplicationDimensions.iconMedium, ApplicationDimensions.iconMedium);
         final fullRect = Rect.fromLTWH((screenWidth - FullPlayerContent.artworkSize) / 2.0, fullPlayerArtworkPosition, FullPlayerContent.artworkSize, FullPlayerContent.artworkSize);
 
         return AnimatedBuilder(
@@ -121,7 +120,7 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
     
             final borderRadius = BorderRadius.circular(_borderRadius.value);
             final progress = _progress.value;
-            final height = lerpDouble(miniPlayerHeight, screenHeight, progress)!;
+            final height = lerpDouble(ApplicationDimensions.miniPlayerOverlayHeight, screenHeight, progress)!;
             final bottomOffset = lerpDouble(bottomInset, 0.0, progress)!;
 
             return Stack(
@@ -192,7 +191,7 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
       left: 0.0,
       right: 0.0,
       bottom: MediaQuery.viewPaddingOf(context).bottom,
-      height: miniPlayerHeight,
+      height: ApplicationDimensions.miniPlayerOverlayHeight,
       child: AnimatedBuilder(
         animation: _animationController,
         builder: (context, child) {

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:vert_music/core/theme/dimensions.dart';
 import 'package:vert_music/features/browser/domain/track_sorting.dart';
 import 'package:vert_music/features/browser/presentation/item/edit_track_tags_menu_action.dart';
 import 'package:vert_music/features/browser/presentation/pagination/paged_track_list_controller.dart';
@@ -95,7 +96,7 @@ class _PlaylistPageState extends State<PlaylistPage> {
                 trackPaths: pagedTrackListController.trackPaths.toSet(),
                 tracks: pagedTrackListController.tracks,
                 playingTrack: currentTrack?.path,
-                bottomOffset: playerOverlayController.isVisible ? 70.0 : null,
+                bottomOffset: playerOverlayController.isVisible ? ApplicationDimensions.miniPlayerOverlayHeight : null,
                 sorting: pagedTrackListController.sorting,
                 isReorderEnabled: _isReordering,
                 onSortingChanged: (sorting) {

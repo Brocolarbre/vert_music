@@ -19,4 +19,6 @@ abstract final class ApplicationDimensions {
   static const iconSmall = 18.0;
   static const iconMedium = 32.0;
   static const iconLarge = 48.0;
+
+  static const miniPlayerOverlayHeight = 70.0;
 }

@@ -334,7 +334,7 @@ class _DynamicPlaylistsPageViewState extends State<_DynamicPlaylistsPageView> wi
                               trackPaths: dynamicPlaylistsController.matchingPaths.toSet(),
                               tracks: dynamicPlaylistsController.tracks,
                               playingTrack: currentTrack?.path,
-                              bottomOffset: playerOverlayController.isVisible ? 70.0 : null,
+                              bottomOffset: playerOverlayController.isVisible ? ApplicationDimensions.miniPlayerOverlayHeight : null,
                               sorting: dynamicPlaylistsController.sorting,
                               onSortingChanged: dynamicPlaylistsController.setSorting,
                               onTrackTap: (track, tracks) async => await context.openTrackPlayer(tracks, initialTrackPath: track.path),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vert_music/core/theme/dimensions.dart';
 import 'package:vert_music/features/browser/presentation/item/edit_track_tags_menu_action.dart';
 import 'package:vert_music/features/browser/presentation/pagination/paged_track_list_view.dart';
 import 'package:vert_music/features/favorites/presentation/favorites_page_controller.dart';
@@ -46,7 +47,7 @@ class _FavoritesPageState extends State<FavoritesPage> with AutomaticKeepAliveCl
                   trackPaths: pagedTrackListController.trackPaths.toSet(),
                   tracks: pagedTrackListController.tracks,
                   playingTrack: currentTrack?.path,
-                  bottomOffset: playerOverlayController.isVisible ? 70.0 : null,
+                  bottomOffset: playerOverlayController.isVisible ? ApplicationDimensions.miniPlayerOverlayHeight : null,
                   onTrackTap: (track, tracks) async => await context.openTrackPlayer(tracks, initialTrackPath: track.path),
                   menuBuilder: (track) => [
                     EditTrackTagsMenuAction.build(context: context, track: track),

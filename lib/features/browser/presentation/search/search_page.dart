@@ -83,7 +83,7 @@ class _SearchPageState extends State<SearchPage> {
                         trackPaths: pagedController.trackPaths.toSet(),
                         tracks: pagedController.tracks,
                         playingTrack: currentTrack?.path,
-                        bottomOffset: playerOverlayController.isVisible ? 70.0 : null,
+                        bottomOffset: playerOverlayController.isVisible ? ApplicationDimensions.miniPlayerOverlayHeight : null,
                         sorting: searchPageController.sorting,
                         onSortingChanged: searchPageController.setSorting,
                         showSearchButton: false,
