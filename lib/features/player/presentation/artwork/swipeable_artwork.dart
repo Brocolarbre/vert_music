@@ -134,19 +134,21 @@ class _SwipeableArtworkState extends State<SwipeableArtwork> with SingleTickerPr
     return Transform.translate(
       key: key,
       offset: Offset(offset, 0.0),
-      child: Opacity(
-        opacity: opacity,
-        child: SizedBox(
-          width: widget.size,
-          height: widget.size,
-          child: Card(
-            margin: EdgeInsets.zero,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(widget.borderRadius)),
-            clipBehavior: Clip.antiAlias,
-            child: Artwork(
-              track: track,
-              size: widget.size,
-              decodeSize: widget.decodeSize,
+      child: RepaintBoundary(
+        child: Opacity(
+          opacity: opacity,
+          child: SizedBox(
+            width: widget.size,
+            height: widget.size,
+            child: Card(
+              margin: EdgeInsets.zero,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(widget.borderRadius)),
+              clipBehavior: Clip.antiAlias,
+              child: Artwork(
+                track: track,
+                size: widget.size,
+                decodeSize: widget.decodeSize,
+              ),
             ),
           ),
         ),

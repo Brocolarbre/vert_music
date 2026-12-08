@@ -25,6 +25,11 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
   late final PlayerOverlayController _overlayController;
   late final AnimationController _animationController;
 
+  late final Animation<double> _progress;
+  late final Animation<double> _miniOpacity;
+  late final Animation<double> _fullOpacity;
+  late final Animation<double> _borderRadius;
+
   bool _isDragging = false;
 
   @override
@@ -32,10 +37,16 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
     super.initState();
 
     _overlayController = context.read<PlayerOverlayController>();
+
     _animationController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 150),
     );
+
+    _progress = CurvedAnimation(parent: _animationController, curve: Curves.easeInOutCubic);
+    _miniOpacity = Tween<double>(begin: 1.0, end: 0.0).animate(CurvedAnimation(parent: _animationController, curve: const Interval(0.15, 0.45, curve: Curves.easeIn)));
+    _fullOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(CurvedAnimation(parent: _animationController, curve: const Interval(0.45, 0.85, curve: Curves.easeOut)));
+    _borderRadius = Tween<double>(begin: ApplicationDimensions.radiusExtraLarge, end: 0.0).animate(_progress);
 
     _overlayController.addListener(_onOverlayStateChanged);
   }
@@ -68,23 +79,35 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
     if (currentTrack == null || currentTrackPath == null || previousTrackPath == null || nextTrackPath == null) {
       return const SizedBox.shrink();
     }
+
+    final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
         
     return LayoutBuilder(
       builder: (context, constraints) {
+        final screenWidth = constraints.maxWidth;
+        final screenHeight = constraints.maxHeight;
+        final borderRadius = BorderRadius.circular(_borderRadius.value);
+
+        final miniRect = Rect.fromLTWH(ApplicationDimensions.spacingMedium, screenHeight - miniPlayerHeight + (miniPlayerHeight - ApplicationDimensions.iconMedium) / 2, ApplicationDimensions.iconMedium, ApplicationDimensions.iconMedium);
+        final fullRect = Rect.fromLTWH((screenWidth - FullPlayerContent.artworkSize) / 2.0, fullPlayerArtworkPosition, FullPlayerContent.artworkSize, FullPlayerContent.artworkSize);
+
         return AnimatedBuilder(
           animation: _animationController,
+          child: Material(
+            color: ApplicationColors.primary,
+            child: Stack(
+              children: [
+                _buildFullPlayer(),
+              ],
+            ),
+          ),
           builder: (context, child) {
             final playerController = context.read<PlayerController>();
     
-            final progress = Curves.easeInOutQuad.transform(_animationController.value);
-            final height = lerpDouble(miniPlayerHeight, constraints.maxHeight, progress)!;
-            final borderRadius = BorderRadius.lerp(BorderRadius.circular(ApplicationDimensions.radiusExtraLarge), BorderRadius.zero, progress)!;
-            final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
+            final progress = _progress.value;
+            final height = lerpDouble(miniPlayerHeight, screenHeight, progress)!;
             final bottomOffset = lerpDouble(bottomInset, 0.0, progress)!;
-    
-            final miniRect = Rect.fromLTWH(ApplicationDimensions.spacingMedium, constraints.maxHeight - miniPlayerHeight + (miniPlayerHeight - ApplicationDimensions.iconMedium) / 2, ApplicationDimensions.iconMedium, ApplicationDimensions.iconMedium);
-            final fullRect = Rect.fromLTWH((constraints.maxWidth - FullPlayerContent.artworkSize) / 2.0, fullPlayerArtworkPosition, FullPlayerContent.artworkSize, FullPlayerContent.artworkSize);
-    
+
             return Stack(
               children: [
                 Positioned(
@@ -93,7 +116,7 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
                   bottom: bottomOffset,
                   height: height,
                   child: GestureDetector(
-                    onTap: expand,
+                    onTap: _animationController.value < 0.45 ? expand : null,
                     onVerticalDragUpdate: _onDragUpdate,
                     onVerticalDragEnd: _onDragEnd,
                     child: SizedBox(
@@ -108,25 +131,22 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
                           child: SizedBox(
                             width: double.infinity,
                             height: constraints.maxHeight,
-                            child: Material(
-                              color: ApplicationColors.primary,
-                              child: Stack(
-                                children: [
-                                  _buildMiniPlayer(_animationController.value, bottomOffset),
-                                  _buildFullPlayer(_animationController.value),
-                                  AnimatedArtwork(
-                                    progress: progress,
-                                    miniRect: miniRect,
-                                    fullRect: fullRect,
-                                    track: currentTrackPath,
-                                    previousTrack: previousTrackPath,
-                                    nextTrack: nextTrackPath,
-                                    onNext: playerController.playNextTrack,
-                                    onPrevious: playerController.skipToPreviousTrack,
-                                    swipeEnabled: _animationController.isCompleted,
-                                  ),
-                                ],
-                              ),
+                            child: Stack(
+                              children: [
+                                child!,
+                                _buildMiniPlayer(bottomOffset),
+                                AnimatedArtwork(
+                                  progress: progress,
+                                  miniRect: miniRect,
+                                  fullRect: fullRect,
+                                  track: currentTrackPath,
+                                  previousTrack: previousTrackPath,
+                                  nextTrack: nextTrackPath,
+                                  onNext: playerController.playNextTrack,
+                                  onPrevious: playerController.skipToPreviousTrack,
+                                  swipeEnabled: _animationController.isCompleted,
+                                ),
+                              ],
                             ),
                           ),
                         ),
@@ -150,38 +170,39 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
     _overlayController.collapse();
   }
 
-  Widget _buildMiniPlayer(double value, double bottomOffset) {
-    final opacity = 1.0 - Curves.easeIn.transform(const Interval(0.15, 0.45).transform(value));
-
+  Widget _buildMiniPlayer(double bottomOffset) {
     return Positioned(
-      left: 0,
-      right: 0,
+      left: 0.0,
+      right: 0.0,
       bottom: MediaQuery.viewPaddingOf(context).bottom - bottomOffset,
       height: miniPlayerHeight,
       child: IgnorePointer(
-        ignoring: value >= 0.45,
-        child: Opacity(
-          opacity: opacity,
+        ignoring: _animationController.value >= 0.45,
+        child: FadeTransition(
+          opacity: _miniOpacity,
           child: const MiniPlayerContent(),
         ),
       ),
     );
   }
 
-  Widget _buildFullPlayer(double value) {
-    final opacity = Curves.easeOut.transform(const Interval(0.45, 0.85).transform(value));
-
-    if (value <= 0.0) {
-      return const SizedBox.shrink();
-    }
-
+  Widget _buildFullPlayer() {
     return Positioned.fill(
-      child: TickerMode(
-        enabled: value > 0.0,
-        child: IgnorePointer(
-          ignoring: value < 0.45,
-          child: Opacity(
-            opacity: opacity,
+      child: AnimatedBuilder(
+        animation: _animationController,
+        builder: ((context, child) {
+          return IgnorePointer(
+            ignoring: _animationController.value < 0.45,
+            child: TickerMode(
+              enabled: _animationController.isCompleted,
+              child: child!,
+            ),
+          );
+        }),
+        child: TickerMode(
+          enabled: false,
+          child: FadeTransition(
+            opacity: _fullOpacity,
             child: FullPlayerContent(
               onCollapse: collapse,
             ),
