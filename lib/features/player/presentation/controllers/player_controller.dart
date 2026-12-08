@@ -29,6 +29,10 @@ class PlayerController extends ChangeNotifier {
   Duration? _pendingSeekPosition;
   Exception? _error;
 
+  bool _isReplacingQueue = false;
+  int _queueRequestId = 0;
+  Future<void> _queueOperation = Future.value();
+
   late final StreamSubscription<Duration> _positionSubscription;
   late final StreamSubscription<Duration?> _durationSubscription;
   late final StreamSubscription<Duration> _bufferSubscription;
@@ -65,6 +69,8 @@ class PlayerController extends ChangeNotifier {
     });
 
     _indexSubscription = _playerService.currentIndexStream.listen((index) {
+      if (_isReplacingQueue) return;
+
       final newIndex = index ?? -1;
 
       if (newIndex == _currentIndex) return;
@@ -147,34 +153,68 @@ class PlayerController extends ChangeNotifier {
   }
 
   Future<void> setTrackList(TrackList trackList, {String? initialTrackPath}) async {
-    _trackList = trackList;
+    final requestId = ++_queueRequestId;
 
-    if (trackList.isEmpty) {
-      _currentIndex = -1;
+    final operation = _queueOperation.then((_) async {
+      if (requestId != _queueRequestId) return;
+
+      if (trackList.isEmpty) {
+        _isReplacingQueue = true;
+
+        _trackList = trackList;
+        _currentIndex = -1;
+        _currentTrack = null;
+        _trackRequestId++;
+
+        position.value = Duration.zero;
+        _duration = Duration.zero;
+        _bufferedPosition = Duration.zero;
+
+        try {
+          await _playerService.stop();
+        } finally {
+          _isReplacingQueue = false;
+        }
+
+        notifyListeners();
+        return;
+      }
+
+      final initialIndex = initialTrackPath == null ? 0 : trackList.paths.indexOf(initialTrackPath);
+
+      if (initialIndex < 0 || initialIndex >= trackList.length) {
+        throw ArgumentError('Selected track does not belong to this track list.');
+      }
+
+      _isReplacingQueue = true;
+
+      _trackList = trackList;
+      _currentIndex = initialIndex;
       _currentTrack = null;
       _trackRequestId++;
+
       position.value = Duration.zero;
       _duration = Duration.zero;
       _bufferedPosition = Duration.zero;
 
-      await _playerService.stop();
       notifyListeners();
-      return;
-    }
 
-    final initialIndex = initialTrackPath == null ? 0 : trackList.paths.indexOf(initialTrackPath);
-    if (initialIndex < 0 || initialIndex >= trackList.length) {
-      throw ArgumentError('Selected track does not belong to this track list.');
-    }
+      try {
+        await _playerService.setQueue(trackList.paths, initialIndex: initialIndex);
+      } finally {
+        _isReplacingQueue = false;
+      }
 
-    _currentIndex = initialIndex;
+      if (requestId != _queueRequestId) return;
 
-    position.value = Duration.zero;
-    _duration = Duration.zero;
-    _bufferedPosition = Duration.zero;
+      await _loadCurrentTrack(force: true);
+    });
 
-    await _loadCurrentTrack(force: true);
-    await _playerService.setQueue(trackList.paths, initialIndex: initialIndex);
+    _queueOperation = operation.catchError((Object error) {
+      debugPrint('Queue operation failed: $error');
+    });
+
+    return operation;
   }
 
   Future<void> play() async {
