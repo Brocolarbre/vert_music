@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:vert_music/features/library/loader/domain/track.dart';
@@ -6,6 +8,8 @@ import 'package:vert_music/features/player/domain/player_service.dart';
 import 'package:vert_music/features/player/presentation/controllers/player_controller.dart';
 
 class AudioHandler extends BaseAudioHandler {
+  static const Duration _multiClickThreshold = Duration(milliseconds: 150);
+
   final PlayerController playerController;
   final MetadataRepository metadataRepository;
 
@@ -16,6 +20,9 @@ class AudioHandler extends BaseAudioHandler {
   int _artworkRequestId = 0;
   
   DateTime _lastPositionUpdate = DateTime.fromMillisecondsSinceEpoch(0);
+
+  Timer? _mediaButtonTimer;
+  int _mediaButtonClickCount = 0;
 
   static Future<AudioHandler> initialize(PlayerController controller, MetadataRepository metadataRepository) {
     return AudioService.init(
@@ -36,18 +43,20 @@ class AudioHandler extends BaseAudioHandler {
   }
 
   void dispose() {
+    _mediaButtonTimer?.cancel();
+
     playerController.removeListener(_onControllerUpdated);
     playerController.position.removeListener(_onPositionUpdated);
   }
 
   @override
-  Future<void> play() {
-    return playerController.play();
+  Future<void> play() async {
+    _handleMediaButtonClick();
   }
 
   @override
-  Future<void> pause() {
-    return playerController.pause();
+  Future<void> pause() async {
+    _handleMediaButtonClick();
   }
 
   @override
@@ -194,5 +203,33 @@ class AudioHandler extends BaseAudioHandler {
       speed: 1.0,
       updateTime: DateTime.now(),
     ));
+  }
+
+  void _handleMediaButtonClick() {
+    _mediaButtonClickCount++;
+
+    _mediaButtonTimer?.cancel();
+    _mediaButtonTimer = Timer(_multiClickThreshold, () {
+      final clickCount = _mediaButtonClickCount;
+
+      _mediaButtonClickCount = 0;
+      _mediaButtonTimer = null;
+
+      switch (clickCount) {
+        case 1:
+          if (playerController.isPlaying) {
+            playerController.pause();
+          } else {
+            playerController.play();
+          }
+          break;
+        case 2:
+          playerController.playNextTrack();
+          break;
+        case 3:
+          playerController.playPreviousTrack();
+          break;
+      }
+    });
   }
 }
