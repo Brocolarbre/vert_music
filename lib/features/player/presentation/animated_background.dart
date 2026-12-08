@@ -37,14 +37,12 @@ class _AnimatedBackgroundState extends State<AnimatedBackground> with SingleTick
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _controller,
-      child: RepaintBoundary(
-        child: widget.child,
-      ),
+      child: RepaintBoundary(child: widget.child),
       builder: (context, child) {
-        final progress = _controller.value * 2.0 * math.pi;
+        final t = _controller.value * 2.0 * math.pi;
     
-        final x = 0.5 + 0.25 * math.cos(progress);
-        final y = 0.25 + 0.12 * math.sin(progress);
+        final x = 0.5 + 0.25 * math.cos(t);
+        final y = 0.25 + 0.12 * math.sin(t);
     
         return Container(
           decoration: BoxDecoration(
