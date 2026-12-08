@@ -117,8 +117,10 @@ class _SwipeableArtworkState extends State<SwipeableArtwork> with SingleTickerPr
                   clipBehavior: Clip.none,
                   alignment: Alignment.center,
                   children: [
-                    _buildArtwork(key: previousTrackKey, track: widget.previousTrack, offset: -cardSpacing + animatedOffset, opacity: widget.adjacentCardsOpacity),
-                    _buildArtwork(key: nextTrackKey, track: widget.nextTrack, offset: cardSpacing + animatedOffset, opacity: widget.adjacentCardsOpacity),
+                    if (widget.adjacentCardsOpacity > 0.0) ...[
+                      _buildArtwork(key: previousTrackKey, track: widget.previousTrack, offset: -cardSpacing + animatedOffset, opacity: widget.adjacentCardsOpacity),
+                      _buildArtwork(key: nextTrackKey, track: widget.nextTrack, offset: cardSpacing + animatedOffset, opacity: widget.adjacentCardsOpacity),
+                    ],
                     _buildArtwork(key: currentTrackKey, track: widget.track, offset: animatedOffset),
                   ],
                 ),
