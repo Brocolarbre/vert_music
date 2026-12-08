@@ -86,7 +86,6 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
       builder: (context, constraints) {
         final screenWidth = constraints.maxWidth;
         final screenHeight = constraints.maxHeight;
-        final borderRadius = BorderRadius.circular(_borderRadius.value);
 
         final miniRect = Rect.fromLTWH(ApplicationDimensions.spacingMedium, screenHeight - miniPlayerHeight + (miniPlayerHeight - ApplicationDimensions.iconMedium) / 2, ApplicationDimensions.iconMedium, ApplicationDimensions.iconMedium);
         final fullRect = Rect.fromLTWH((screenWidth - FullPlayerContent.artworkSize) / 2.0, fullPlayerArtworkPosition, FullPlayerContent.artworkSize, FullPlayerContent.artworkSize);
@@ -105,6 +104,7 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
           builder: (context, child) {
             final playerController = context.read<PlayerController>();
     
+            final borderRadius = BorderRadius.circular(_borderRadius.value);
             final progress = _progress.value;
             final height = lerpDouble(miniPlayerHeight, screenHeight, progress)!;
             final bottomOffset = lerpDouble(bottomInset, 0.0, progress)!;
@@ -246,10 +246,10 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
 
     if (shouldExpand) {
       _animationController.forward();
-       _overlayController.expand();
+      _overlayController.expand();
     } else {
       _animationController.reverse();
-       _overlayController.collapse();
+      _overlayController.collapse();
     }
   }
 }

@@ -142,10 +142,11 @@ class _SwipeableArtworkState extends State<SwipeableArtwork> with SingleTickerPr
           child: SizedBox(
             width: widget.size,
             height: widget.size,
-            child: Card(
-              margin: EdgeInsets.zero,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(widget.borderRadius)),
-              clipBehavior: Clip.antiAlias,
+            child: ClipRRect(
+              //margin: EdgeInsets.zero,
+              //shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(widget.borderRadius)),
+              //clipBehavior: Clip.antiAlias,
+              borderRadius: BorderRadius.circular(widget.borderRadius),
               child: Artwork(
                 track: track,
                 size: widget.size,
