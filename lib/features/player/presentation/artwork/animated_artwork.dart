@@ -33,25 +33,30 @@ class AnimatedArtwork extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rect = Rect.lerp(miniRect, fullRect, progress)!;
-    final borderRadius = lerpDouble(ApplicationDimensions.radiusSmall, ApplicationDimensions.radiusMedium, progress)!;
+    final scale = lerpDouble(miniRect.width / fullRect.width, 1.0, progress);
+    final offset = Offset((miniRect.center.dx - fullRect.center.dx) * (1.0 - progress), (miniRect.center.dy - fullRect.center.dy) * (1.0 - progress));
+
+    final borderRadius = lerpDouble(ApplicationDimensions.radiusExtraLarge, ApplicationDimensions.radiusMedium, progress)!;
     final adjacentCardsOpacity = Curves.easeInOut.transform(((progress - 0.85) / 0.15).clamp(0.0, 1.0));
 
     return Positioned.fromRect(
-      rect: rect,
-      child: Opacity(
-        opacity: 1.0,
-        child: SwipeableArtwork(
-          track: track,
-          previousTrack: previousTrack,
-          nextTrack: nextTrack,
-          onNext: onNext,
-          onPrevious: onPrevious,
-          size: rect.width,
-          decodeSize: fullRect.width,
-          borderRadius: borderRadius,
-          enabled: swipeEnabled,
-          adjacentCardsOpacity: adjacentCardsOpacity,
+      rect: fullRect,
+      child: Transform.translate(
+        offset: offset,
+        child: Transform.scale(
+          scale: scale,
+          child: SwipeableArtwork(
+            track: track,
+            previousTrack: previousTrack,
+            nextTrack: nextTrack,
+            onNext: onNext,
+            onPrevious: onPrevious,
+            size: fullRect.width,
+            decodeSize: fullRect.width,
+            borderRadius: borderRadius,
+            enabled: swipeEnabled,
+            adjacentCardsOpacity: adjacentCardsOpacity,
+          ),
         ),
       ),
     );
