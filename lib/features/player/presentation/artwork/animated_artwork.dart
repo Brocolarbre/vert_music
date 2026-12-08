@@ -41,21 +41,24 @@ class AnimatedArtwork extends StatelessWidget {
 
     return Positioned.fromRect(
       rect: fullRect,
-      child: Transform.translate(
-        offset: offset,
-        child: Transform.scale(
-          scale: scale,
-          child: SwipeableArtwork(
-            track: track,
-            previousTrack: previousTrack,
-            nextTrack: nextTrack,
-            onNext: onNext,
-            onPrevious: onPrevious,
-            size: fullRect.width,
-            decodeSize: fullRect.width,
-            borderRadius: borderRadius,
-            enabled: swipeEnabled,
-            adjacentCardsOpacity: adjacentCardsOpacity,
+      child: IgnorePointer(
+        ignoring: !swipeEnabled,
+        child: Transform.translate(
+          offset: offset,
+          child: Transform.scale(
+            scale: scale,
+            child: SwipeableArtwork(
+              track: track,
+              previousTrack: previousTrack,
+              nextTrack: nextTrack,
+              onNext: onNext,
+              onPrevious: onPrevious,
+              size: fullRect.width,
+              decodeSize: fullRect.width,
+              borderRadius: borderRadius,
+              enabled: swipeEnabled,
+              adjacentCardsOpacity: adjacentCardsOpacity,
+            ),
           ),
         ),
       ),

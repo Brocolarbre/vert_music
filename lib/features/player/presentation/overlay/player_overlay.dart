@@ -117,7 +117,6 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
                   bottom: bottomOffset,
                   height: height,
                   child: GestureDetector(
-                    onTap: _animationController.value < 0.45 ? expand : null,
                     onVerticalDragUpdate: _onDragUpdate,
                     onVerticalDragEnd: _onDragEnd,
                     child: SizedBox(
@@ -179,10 +178,20 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
       right: 0.0,
       bottom: MediaQuery.viewPaddingOf(context).bottom,
       height: miniPlayerHeight,
-      child: IgnorePointer(
-        ignoring: _animationController.value >= 0.45,
-        child: FadeTransition(
-          opacity: _miniOpacity,
+      child: AnimatedBuilder(
+        animation: _animationController,
+        builder: (context, child) {
+          return IgnorePointer(
+            ignoring: _animationController.value >= 0.45,
+            child: FadeTransition(
+              opacity: _miniOpacity,
+              child: child,
+            ),
+          );
+        },
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: expand,
           child: const MiniPlayerContent(),
         ),
       ),
