@@ -133,7 +133,10 @@ class _PlayerOverlayState extends State<PlayerOverlay> with SingleTickerProvider
                             height: constraints.maxHeight,
                             child: Stack(
                               children: [
-                                child!,
+                                Transform.translate(
+                                  offset: Offset(0.0, bottomOffset),
+                                  child: child!,
+                                ),
                                 _buildMiniPlayer(bottomOffset),
                                 AnimatedArtwork(
                                   progress: progress,
