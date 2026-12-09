@@ -13,7 +13,7 @@ import 'package:vert_music/localization/localization.g.dart';
 import 'package:provider/provider.dart';
 
 class FullPlayerContent extends StatelessWidget {
-  static const double artworkSize = 200.0;
+  static const double artworkSize = 250.0;
 
   final VoidCallback onCollapse;
 
@@ -43,6 +43,7 @@ class FullPlayerContent extends StatelessWidget {
     final t = Translations.of(context);
     final textTheme = Theme.of(context).textTheme;
     final playerController = context.read<PlayerController>();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return AnimatedBackground(
       child: SafeArea(
@@ -57,9 +58,9 @@ class FullPlayerContent extends StatelessWidget {
                   IconButton(
                     padding: EdgeInsets.zero,
                     iconSize: ApplicationDimensions.iconLarge,
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.keyboard_arrow_down,
-                      color: ApplicationColors.black,
+                      color: isDark ? ApplicationColors.white : ApplicationColors.black,
                     ),
                     onPressed: onCollapse,
                   ),
@@ -69,7 +70,7 @@ class FullPlayerContent extends StatelessWidget {
                         onPressed: playerController.toggleFavorite,
                         icon: Icon(
                           isFavorite ? Icons.favorite : Icons.favorite_outline,
-                          color: ApplicationColors.black,
+                          color: isDark ? ApplicationColors.white : ApplicationColors.black,
                         ),
                       ),
                       IconButton(
@@ -80,9 +81,9 @@ class FullPlayerContent extends StatelessWidget {
                             ),
                           );
                         },
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.tag,
-                          color: ApplicationColors.black,
+                          color: isDark ? ApplicationColors.white : ApplicationColors.black,
                         ),
                       ),
                     ],
