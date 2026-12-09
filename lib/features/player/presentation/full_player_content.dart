@@ -85,15 +85,6 @@ class FullPlayerContent extends StatelessWidget {
                           color: ApplicationColors.black,
                         ),
                       ),
-                      IconButton(
-                        onPressed: () {
-                          
-                        },
-                        icon: const Icon(
-                          Icons.bar_chart,
-                          color: ApplicationColors.black,
-                        ),
-                      ),
                     ],
                   ),
                 ],
